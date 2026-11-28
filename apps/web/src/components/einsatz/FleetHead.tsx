@@ -1,4 +1,4 @@
-// Truppen → Einsatz, Kopf „Flotte daheim“: Einheiten je Gattung, Kommandopunkte, Missionsplätze, „Mission planen“.
+// Truppen → Einsatz, Kopf „Einheiten daheim“: Einheiten je Gattung, Kommandopunkte, Missionsplätze, „Mission planen“.
 import type { Balance, BaseData } from "../../lib/trpc.ts";
 import { fmtNum, label } from "../../lib/names.ts";
 import { BRANCHES, commandPointsOf, homeByBranch } from "../../lib/strike.ts";
@@ -15,9 +15,9 @@ export function FleetHead({ base, balance, onPlan, onTrain }: { base: BaseData; 
   const used = base.activeMissions;
   const full = used >= slots;
   return (
-    <section className="panel rounded-xl p-3.5 mb-3" aria-label="Flotte daheim">
+    <section className="panel rounded-xl p-3.5 mb-3" aria-label="Einheiten daheim">
       <div className="flex items-baseline justify-between gap-2 mb-2">
-        <h2 className="font-display text-[11px] uppercase text-ink2 tracking-[0.16em]">Flotte daheim</h2>
+        <h2 className="font-display text-[11px] uppercase text-ink2 tracking-[0.16em]">Einheiten daheim</h2>
         <span className="flex items-center gap-1.5 text-xs text-ink2" aria-label={`Missionsplätze ${used} von ${slots} belegt`} title="Missionsplätze">
           <span aria-hidden="true" className="tracking-[0.15em] text-[13px] leading-none">
             {Array.from({ length: slots }, (_, i) => <span key={i} className={i < used ? "text-siegel" : "text-ink2"}>{i < used ? "●" : "○"}</span>)}

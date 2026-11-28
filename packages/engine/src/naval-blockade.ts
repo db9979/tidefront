@@ -145,13 +145,13 @@ export async function blockadeArrive(tx: Tx, m: MissionRowLike, plan: Mission & 
   await scheduleEvent(tx, "blockade_end", endsAt, { blockadeId: b.id }, null);
   const who = await playerName(tx, pid);
   const reportId = await storeNavalReport(tx, {
-    kind: "blockade", title: `Blockade vor ${target.name} bis ${fmtClock(endsAt)}`, attackerPlayerId: pid, defenderPlayerId: target.playerId,
+    kind: "blockade", title: `Blockade vor ${target.name} bis ${fmtClock(endsAt)} Uhr`, attackerPlayerId: pid, defenderPlayerId: target.playerId,
     attackerBaseId: m.baseId, defenderBaseId: target.id,
     report: { blockade: { id: b.id, targetName: target.name, attackerName: who, units: activeUnits(units), endsAtMs: endsAt, factor: blockadeProductionFactor(balance) } }, atMs: due,
   });
   await systemMessage(tx, [target.playerId], `Seeblockade vor ${target.name}`,
-    `${who} blockiert deinen Hafen ${target.name} bis ${fmtClock(endsAt)}. Produktion −${Math.round((1 - blockadeProductionFactor(balance)) * 100)} %, eingehende Lieferungen werden zurückgehalten, Börsenverkäufe sind gesperrt. Greife den Blockadeverband auf der Karte an, um die Blockade zu brechen.`, due);
-  push.push(pushNotice(target.playerId, "attack", `Seeblockade vor ${target.name}`, `${who} blockiert deinen Hafen ${target.name} bis ${fmtClock(endsAt)}.`, "karte", reportId));
+    `${who} blockiert deinen Hafen ${target.name} bis ${fmtClock(endsAt)} Uhr. Produktion −${Math.round((1 - blockadeProductionFactor(balance)) * 100)} %, eingehende Lieferungen werden zurückgehalten, Börsenverkäufe sind gesperrt. Greife den Blockadeverband auf der Karte an, um die Blockade zu brechen.`, due);
+  push.push(pushNotice(target.playerId, "attack", `Seeblockade vor ${target.name}`, `${who} blockiert deinen Hafen ${target.name} bis ${fmtClock(endsAt)} Uhr.`, "karte", reportId));
   notify.push([[target.playerId], "base"], [[target.playerId], "messages"], [[target.playerId], "reports"], [null, "map"]);
 }
 

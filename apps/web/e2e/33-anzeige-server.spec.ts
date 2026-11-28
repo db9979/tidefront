@@ -31,7 +31,7 @@ test("Forschung: Abbruch fragt nach und nennt den Verlust; Abbrechen der Rückfr
   await expect(page.getByRole("heading", { name: "Forschung" })).toBeVisible();
   let msg = "";
   page.once("dialog", (d) => { msg = d.message(); void d.dismiss(); });
-  await page.getByRole("button", { name: "Abbruch" }).click();
+  await page.getByRole("button", { name: "Abbrechen" }).click();
   await expect.poll(() => msg).toContain("abbrechen?");
   expect(msg).toContain("verloren gehen");
   expect((await readState(seed.sql, player.baseId)).research.order).not.toBeNull();
@@ -50,7 +50,7 @@ test("Bauhof: Abbruch der Kommandozentrale nennt auch die Aufträge über ihrem 
   await page.goto("/?sub=hafen");
   let msg = "";
   page.once("dialog", (d) => { msg = d.message(); void d.dismiss(); });
-  await page.getByRole("listitem").filter({ hasText: "Kommandozentrale · Ausbau auf Stufe 6" }).getByRole("button", { name: "Abbruch" }).click();
+  await page.getByRole("listitem").filter({ hasText: "Kommandozentrale · Ausbau auf Stufe 6" }).getByRole("button", { name: "Abbrechen" }).click();
   await expect.poll(() => msg).toContain("Stahlwerk Stufe 9");
   expect((await readState(seed.sql, player.baseId)).buildQueue).toHaveLength(2);
 });

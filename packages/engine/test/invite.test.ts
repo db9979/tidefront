@@ -122,7 +122,7 @@ test("E-Mail: Rendering mit Name, Code, Link, Nachricht, Sperrlink; hell/dunkel 
   assert.ok(m.html.includes("Komm an Bord &lt;b&gt;jetzt&lt;/b&gt;!"), "Nachricht wird maskiert");
   assert.ok(!m.html.includes("<b>jetzt</b>"));
   assert.ok(m.html.includes("prefers-color-scheme: dark"));
-  assert.ok(m.html.includes("Du kennst den Absender nicht? Ignoriere diese Mail"));
+  assert.ok(m.html.includes("Du kennst den Absender nicht? Ignoriere diese E-Mail"));
   assert.ok(m.html.includes("Keine Einladungen mehr an diese Adresse"));
   assert.match(m.html, /\/api\/mail\/invite-block\?t=[0-9a-f]{48}/);
   assert.match(m.headers!["List-Unsubscribe"], /invite-block\?t=[0-9a-f]{48}/);

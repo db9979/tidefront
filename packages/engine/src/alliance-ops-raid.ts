@@ -204,7 +204,7 @@ export function openRaid(
     await scheduleEvent(ctx.tx, "alliance_raid_launch", deadline, { raidId: raid.id }, null);
     const ids = await memberIds(ctx.tx, ms.allianceId);
     const who = await nameOf(ctx.tx, playerId);
-    const body = `${who} ruft zum Sammelangriff auf ${t.name} (Feld ${t.col}/${t.row}). Beitritt bis ${clock(deadline)} Uhr, gewünschte Ankunft ${clock(raid.desiredArriveAt.getTime())} Uhr. Beitreten im Allianz-Bildschirm unter „Sammelangriffe“.`;
+    const body = `${who} ruft zum Sammelangriff auf ${t.name} (Feld ${t.col}/${t.row}). Beitritt bis ${clock(deadline)} Uhr, gewünschte Ankunft ${clock(raid.desiredArriveAt.getTime())} Uhr. Beitreten unter Meldungen → Allianz → Angriffe.`;
     await systemMessage(ctx.tx, ctx.notify, ids, `Sammelangriff auf ${t.name}`, body);
     jobs.push(...pushAll(ids.filter((id) => id !== playerId), `Sammelangriff auf ${t.name}`, `${who} ruft zum Sammelangriff. Beitritt bis ${clock(deadline)} Uhr.`, `raid-${raid.id}`));
     ctx.notify.push([ids, "alliance"]);
@@ -286,7 +286,7 @@ export async function raidsAfterExit(tx: Tx, notes: Notes, playerIds: number[], 
   const remaining = await memberIds(tx, allianceId);
   for (const raid of raids) {
     if (remaining.length === 0) {
-      await abortRaid(tx, notes, raid, "abgebrochen", `Die Allianz besteht nicht mehr: der Sammelangriff auf ${raid.targetName} ist abgebrochen.`, nowMs);
+      await abortRaid(tx, notes, raid, "abgebrochen", `Die Allianz besteht nicht mehr: Der Sammelangriff auf ${raid.targetName} ist abgebrochen.`, nowMs);
       continue;
     }
     for (const m of await raidMembers(tx, raid.id)) {
@@ -318,7 +318,7 @@ export const raidLaunch: Handler = async (tx, ev, due) => {
   const members = await raidMembers(tx, raid.id);
   const general = await targetProblem(tx, -1, raid, due);
   if (general.code) {
-    await abortRaid(tx, notes, raid, "abgebrochen", `Der Sammelangriff auf ${raid.targetName} fällt aus: das Ziel ist nicht mehr angreifbar. Eure Verbände bleiben im Hafen.`, due);
+    await abortRaid(tx, notes, raid, "abgebrochen", `Der Sammelangriff auf ${raid.targetName} fällt aus: Das Ziel ist nicht mehr angreifbar. Eure Verbände bleiben im Hafen.`, due);
     return { notify: notes };
   }
   const keep: { playerId: number; mission: typeof tables.mission.$inferSelect; travelMs: number; stealth: number }[] = [];

@@ -35,7 +35,7 @@ export function fmtPct(pct: number): string {
 function timeLine(n: MarketNewsItem, now: number): string {
   if (now < n.startsAtMs) return `ab in ${fmtDuration(n.startsAtMs - now)}`;
   if (now < n.endsAtMs) return `noch ${fmtDuration(n.endsAtMs - now)}`;
-  if (now < n.fadeEndsAtMs) return `klingt ab, ${fmtDuration(n.fadeEndsAtMs - now)}`;
+  if (now < n.fadeEndsAtMs) return `klingt ab, noch ${fmtDuration(n.fadeEndsAtMs - now)}`;
   return `vorbei seit ${fmtDuration(now - n.fadeEndsAtMs)}`;
 }
 

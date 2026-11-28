@@ -82,7 +82,7 @@ export function ResearchScreen({ base, asOf, onClose }: { base: BaseData; asOf: 
               // Wie Bau und Ausbildung: Rückfrage mit dem Verlust (erstattet wird nur der Anteil der Restzeit).
               const t = Date.now();
               if (confirm(cancelQuestion(`Forschung ${techName(o.techId)} Stufe ${roman(o.targetLevel)}`, cancelLoss(o.cost ?? {}, o.startedAt, o.finishesAt, t)))) void cancel.run({});
-            }}>Abbruch</Button>
+            }}>Abbrechen</Button>
           </div>
         ) : (
           <p className="text-sm text-ink2 flex items-center gap-2"><Icon id="uhr" size={26} className="shrink-0" /> Keine Forschung läuft. Tippe eine Technik an.</p>
@@ -123,7 +123,7 @@ export function ResearchScreen({ base, asOf, onClose }: { base: BaseData; asOf: 
         );
       })}
 
-      <Card title="Wirksame Effekte" collapsible storageKey="forschung-boni" defaultOpen={false} summary={bonuses.length === 0 ? "Noch keine." : `${bonuses.length} ${bonuses.length === 1 ? "Wirkung" : "Wirkungen"} aktiv`}>
+      <Card title="Wirkungen" collapsible storageKey="forschung-boni" defaultOpen={false} summary={bonuses.length === 0 ? "Noch keine." : `${bonuses.length} ${bonuses.length === 1 ? "Wirkung" : "Wirkungen"} aktiv`}>
         {bonuses.length === 0 ? <p className="text-sm text-ink2">Noch keine. Wirkungen (Boni wie Nachteile) gelten bis zum Saisonende.</p> : <StatTable rows={bonuses} />}
       </Card>
 

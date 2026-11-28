@@ -55,9 +55,9 @@ test("Handelsangebot mit Geleit des Anbieters", async ({ page, player, seed }) =
   await page.goto("/");
   await page.getByRole("navigation").getByRole("button", { name: "Börse" }).click();
   await page.getByRole("tab", { name: "Spieler" }).click();
-  await page.getByRole("combobox", { name: "Gebe" }).selectOption("stahl");
+  await page.getByRole("combobox", { name: "Du gibst" }).selectOption("stahl");
   await page.getByRole("textbox", { name: "Menge geben" }).fill("1000");
-  await page.getByRole("combobox", { name: "Will" }).selectOption("elektronik");
+  await page.getByRole("combobox", { name: "Du willst" }).selectOption("elektronik");
   await page.getByRole("textbox", { name: "Menge wollen" }).fill("300");
   const escort = page.getByRole("listitem").filter({ hasText: /^Korvette/ });
   await escort.getByRole("button", { name: "mehr" }).click();

@@ -55,13 +55,13 @@ export function PlayerTrade({ base }: { base: BaseData }) {
       <EffectHint keys={["playerTradeFee"]} className="mb-2" />
       <h3 className="font-display text-[11px] uppercase text-ink2 mb-1.5">Angebot aufgeben</h3>
       <div className="grid grid-cols-[auto_1fr_6.5rem] gap-2 items-center mb-2 rounded-lg bg-inset border border-rule p-2">
-        <span className="text-sm text-siegel font-display uppercase text-[11px] w-9">Gebe</span>
-        <select aria-label="Gebe" className="h-11 rounded-lg field px-2" value={give} onChange={(e) => { setGive(e.target.value); if (e.target.value === want) setWant(assets.find((a) => a !== e.target.value)!); }}>
+        <span className="text-sm text-siegel font-display uppercase text-[11px] w-14 leading-tight">Du gibst</span>
+        <select aria-label="Du gibst" className="h-11 rounded-lg field px-2" value={give} onChange={(e) => { setGive(e.target.value); if (e.target.value === want) setWant(assets.find((a) => a !== e.target.value)!); }}>
           {assets.map((a) => <option key={a} value={a}>{label(a)}</option>)}
         </select>
         <input aria-label="Menge geben" inputMode="numeric" className="h-11 rounded-lg field px-2 mono text-right" value={giveQty} onChange={(e) => setGiveQty(e.target.value.replace(/\D/g, ""))} />
-        <span className="text-sm text-moos font-display uppercase text-[11px] w-9">Will</span>
-        <select aria-label="Will" className="h-11 rounded-lg field px-2" value={want} onChange={(e) => setWant(e.target.value)}>
+        <span className="text-sm text-moos font-display uppercase text-[11px] w-14 leading-tight">Du willst</span>
+        <select aria-label="Du willst" className="h-11 rounded-lg field px-2" value={want} onChange={(e) => setWant(e.target.value)}>
           {assets.filter((a) => a !== give).map((a) => <option key={a} value={a}>{label(a)}</option>)}
         </select>
         <input aria-label="Menge wollen" inputMode="numeric" className="h-11 rounded-lg field px-2 mono text-right" value={wantQty} onChange={(e) => setWantQty(e.target.value.replace(/\D/g, ""))} />
@@ -97,8 +97,8 @@ export function PlayerTrade({ base }: { base: BaseData }) {
         {done && <p className="text-moos text-sm mb-1">{done}</p>}
         <div className="flex items-center gap-3">
           <span className="min-w-0 flex-1 text-[12.5px] leading-tight" title={visibility === "alliance" ? "Nur Allianz" : "Für alle"}>
-            <span className="block truncate"><span className="text-siegel">gebe</span> <span className="mono">{fmtNum(g)}</span> {label(give)}</span>
-            <span className="block truncate"><span className="text-moos">will</span> <span className="mono">{fmtNum(w)}</span> {label(want)}</span>
+            <span className="block truncate"><span className="text-siegel">du gibst</span> <span className="mono">{fmtNum(g)}</span> {label(give)}</span>
+            <span className="block truncate"><span className="text-moos">du willst</span> <span className="mono">{fmtNum(w)}</span> {label(want)}</span>
           </span>
           <Button className="shrink-0 px-3" disabled={!unlocked || create.busy || g < 1 || w < 1 || g > have || ownOpen >= maxOpen}
             onBlocked={blockCode ? () => setBarOpen(!barOpen) : undefined}
@@ -115,7 +115,7 @@ export function PlayerTrade({ base }: { base: BaseData }) {
 
       <div className="flex items-baseline justify-between mt-5 mb-1 border-b-2 border-ink pb-1">
         <h3 className="font-display text-[11px] uppercase text-ink">Angebote ({open.length})</h3>
-        <span className="text-[11px] text-ink2">Wert ggü. Börse für dich</span>
+        <span className="text-[11px] text-ink2">Wert für dich gegenüber der Börse</span>
       </div>
       {open.length === 0 ? (
         <p className="text-sm text-ink2 py-3 text-center font-serif italic">Keine offenen Angebote – stelle das erste ein.</p>
@@ -174,7 +174,7 @@ function OfferRow({ o, fee, base, prices, busy, onAccept, onWithdraw }: { o: Off
             <Button kind="secondary" className="flex-1" onClick={() => setConfirm(false)}>Abbrechen</Button>
             <Button kind={v?.strong ? "danger" : "primary"} className="flex-1" disabled={busy || !base.market.unlocked || have < o.wantQty}
               onClick={() => { setConfirm(false); const e = Object.fromEntries(Object.entries(escort).filter(([, n]) => n > 0)); onAccept(Object.keys(e).length > 0 ? e : undefined); }}>
-              {v?.strong ? "Trotzdem annehmen" : "Annehmen bestätigen"}
+              {v?.strong ? "Trotzdem annehmen" : "Jetzt annehmen"}
             </Button>
           </div>
         </div>

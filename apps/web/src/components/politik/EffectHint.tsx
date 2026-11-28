@@ -1,5 +1,5 @@
 // Weltpolitik: wirkende Verschiebung dort, wo sie wirkt (Order, Verträge, Konvoi, Spielerhandel) – „Gezeit:
-// Börsengebühr 6 % · noch 1 T 4 h (bis morgen 14:00 Uhr), danach 4 %“. Restzeit läuft live.
+// Börsengebühr 6 % · noch 1 Tag 4 h (bis morgen 14:00 Uhr), danach 4 %“. Restzeit läuft live.
 import { useCountdownNow, fmtDuration, fmtTime } from "../../lib/time.ts";
 import { Icon } from "../../icons.tsx";
 import { usePolitik, type EffectKey } from "./use-politik.ts";

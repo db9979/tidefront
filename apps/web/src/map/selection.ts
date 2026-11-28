@@ -3,7 +3,7 @@
 import type { Graphics } from "pixi.js";
 import { HEX_SIZE_KM, hexCenter, hexCenterXY } from "@tidefront/world";
 import { hexPoints, xyOf } from "./terrain.ts";
-import { INK, SIEGEL } from "./symbols.ts";
+import { BRASS as MESSING, INK, SIEGEL } from "./symbols.ts";
 
 export interface HarborOverlay {
   /** Aktiver Hafen (Doppelring, nur bei mehreren eigenen Häfen). */
@@ -14,7 +14,7 @@ export interface HarborOverlay {
   rangeKm: number | null;
 }
 
-const MESSING = 0x8a6424;
+
 
 /** Punkte im Abstand km um (lat, lon) auf der Kugel, in Kartenkoordinaten (Kreis bleibt im Kartenbild korrekt verzerrt). */
 function rangeRing(lat: number, lon: number, km: number, steps = 96): number[] {

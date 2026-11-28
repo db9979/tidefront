@@ -176,7 +176,7 @@ const seeratClose: Handler = async (tx, ev, due) => {
       : aechtung
       ? `Der Seerat hat die Ächtung beschlossen: ${aechtung.count === 1 ? "ein berüchtigter Kapitän ist" : `${aechtung.count} berüchtigte Kapitäne sind`} bis ${whenText(aechtung.untilMs)} geächtet (keine KI-Verträge und Gesuche, Kopfgeld +20 %).`
       : `Der Seerat hat entschieden: ${name} (${whenText(w.startsAt.getTime())} bis ${whenText(w.endsAt.getTime())}).`,
-    tally.quorumMet ? `Stimmen der Kapitäne: ${counts} (${tally.voted} von mindestens ${tally.quorum} nötigen).` : `Zu wenige Stimmen (${tally.voted} von ${tally.quorum} nötigen) – es gilt der Plan.`,
+    tally.quorumMet ? `Stimmen der Kapitäne: ${counts} (${tally.voted} abgegeben, mindestens ${tally.quorum} nötig).` : `Zu wenige Stimmen (${tally.voted} abgegeben, ${tally.quorum} nötig) – es gilt der Plan.`,
     ...(ki ? [`KI-Spieler (zusammen eine Stimme): ${ki}.`] : []),
   ];
   const ids = (await tx.selectDistinct({ id: tables.base.playerId }).from(tables.base)).map((r) => r.id);

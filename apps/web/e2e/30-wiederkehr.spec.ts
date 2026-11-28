@@ -38,7 +38,7 @@ async function planFromNest(page: Page, seed: Seed, player: Player): Promise<voi
   await page.getByRole("navigation").getByRole("button", { name: "Karte" }).click();
   await tapHex(page, player, nest);
   await expect(page.getByText(/Piratennest Stufe \d/)).toBeVisible();
-  await page.getByRole("button", { name: "Mission planen" }).click();
+  await page.getByRole("button", { name: "Planen", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Mission planen" })).toBeVisible();
 }
 
@@ -70,7 +70,7 @@ test.describe("Handy 390 × 844", () => {
 
     await post.getByTestId("lage-post-reply").click();
     await expect(page.getByRole("dialog")).toContainText(`An ${other.name}`);
-    await expect(page.getByRole("textbox", { name: "Betreff" })).toHaveValue("Re: Handel?");
+    await expect(page.getByRole("textbox", { name: "Betreff" })).toHaveValue("AW: Handel?");
     await page.keyboard.press("Escape");
 
     // Ohne Push auf diesem Gerät: „Erinnern“ legt eine Kalenderdatei an.

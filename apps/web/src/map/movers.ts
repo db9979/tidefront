@@ -5,7 +5,7 @@ import { Container, Graphics } from "pixi.js";
 import { hexCenterXY, routePointsXY, routePrefixXY } from "@tidefront/world";
 import { fleetPosition, patrolPoints, type MissionRoute, type PatrolPlan, type RoutedPlan, type SightTurn } from "@tidefront/game-core";
 import { serverNow } from "../lib/time.ts";
-import { INK, SIEGEL, alertRing, planeSymbol, shipSymbol } from "./symbols.ts";
+import { HALO, INK, SIEGEL, alertRing, planeSymbol, shipSymbol } from "./symbols.ts";
 import { sensorRing } from "./sensor-ring.ts";
 import { pinScale } from "./lod.ts";
 import type { Scene } from "../screens/HexMap.tsx";
@@ -148,7 +148,7 @@ export function drawMovers(s: Scene, live: { home?: { col: number; row: number }
       const path = pathOf(m, plan, home, tgt);
       routePoints += path.length;
       polyline(s.routes, path);
-      s.routes.stroke({ color: 0xf4f1e7, width: 5 / sc, alpha: 0.8, cap: "round", join: "round" });
+      s.routes.stroke({ color: HALO, width: 5 / sc, alpha: 0.8, cap: "round", join: "round" });
       for (let i = 1; i < path.length; i++) dashed(s.routes, path[i - 1], path[i], 6 / sc);
       s.routes.stroke({ color, width: 1.8 / sc, alpha: 0.95 });
       s.routes.moveTo(tgt.x - 8 / sc, tgt.y).lineTo(tgt.x + 8 / sc, tgt.y).moveTo(tgt.x, tgt.y - 8 / sc).lineTo(tgt.x, tgt.y + 8 / sc);
@@ -211,7 +211,7 @@ export function buildRouteLayer(hexes: readonly (readonly [number, number])[], c
   const pts = routePointsXY({ hexes });
   if (pts.length >= 2) {
     polyline(g, pts);
-    g.stroke({ color: 0xf4f1e7, width: 9, alpha: 0.8, cap: "round", join: "round" });
+    g.stroke({ color: HALO, width: 9, alpha: 0.8, cap: "round", join: "round" });
     for (let i = 1; i < pts.length; i++) dashed(g, pts[i - 1], pts[i], 14);
     g.stroke({ color: SIEGEL, width: 4, alpha: 0.9 });
   }

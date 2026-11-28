@@ -28,7 +28,7 @@ test("Bauschlange: ausbauen, einreihen, abbrechen, fertigstellen", async ({ page
   // Wartenden Auftrag (Platz 2) abbrechen: Rückfrage bestätigen, Ressourcen voll zurück.
   const before = (await readState(seed.sql, player.baseId)).resources.stahl as number;
   page.once("dialog", (d) => void d.accept());
-  await page.getByRole("listitem").filter({ hasText: "Stahlwerk · Ausbau auf Stufe 1" }).getByRole("button", { name: "Abbruch" }).click();
+  await page.getByRole("listitem").filter({ hasText: "Stahlwerk · Ausbau auf Stufe 1" }).getByRole("button", { name: "Abbrechen" }).click();
   await expect(page.getByText("Stahlwerk · Ausbau auf Stufe 1")).toHaveCount(0);
   await expect(page.getByText("Schlange 1/3")).toBeVisible();
   expect((await readState(seed.sql, player.baseId)).resources.stahl).toBeGreaterThan(before);

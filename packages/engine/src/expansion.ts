@@ -7,7 +7,7 @@ import {
   aircraftSlots, aircraftSlotsUsed, allowedBases, combineModifiers, expansionOf, foundingBlocker, foundingFee, hasResources, planMission,
   subtractResources, type Counts, type MissionRoute, type Modifiers, type ResourceMap,
 } from "@tidefront/game-core";
-import { TRADE_PORTS, hexAtLonLat, hexCenter, hexDistanceKm, isCoast } from "@tidefront/world";
+import { hexCenter, hexDistanceKm, isCoast, tradePortHexes } from "@tidefront/world";
 import { tables, type DbOrTx, type Tx } from "@tidefront/db";
 import { balance, GameError } from "./context.ts";
 import { activeMissionCount, homeBaseOf, scheduleEvent, type BaseRow } from "./store.ts";
@@ -44,7 +44,7 @@ function fail(code: string): never {
   throw new GameError(code);
 }
 
-const TRADE_HEXES = TRADE_PORTS.map(([lon, lat]) => hexAtLonLat(lon, lat));
+const TRADE_HEXES = tradePortHexes(); // Karte 2: nächstes Küstenfeld zur echten Lage
 
 /** Laufende Gründungen des Spielers (ohne `exceptMissionId`). */
 async function pendingFoundings(db: DbOrTx, playerId: number, exceptMissionId?: number): Promise<number> {

@@ -64,7 +64,7 @@ async function dropOwnTreaties(tx: Tx, notes: Notes, playerId: number): Promise<
     const other = d.partyA === own ? d.partyB : d.partyA;
     await tx.delete(tables.diplomacy).where(eq(tables.diplomacy.id, d.id));
     await systemMessage(tx, notes, await partyMembers(tx, other), "Diplomatie: Vertrag erloschen",
-      `${await playerNameOf(tx, playerId)} gehört jetzt einer Allianz an. ${d.kind === "pakt" ? "Der Nichtangriffspakt" : "Der Kriegszustand"} mit ihm ist erloschen.`);
+      `${await playerNameOf(tx, playerId)} gehört jetzt einer Allianz an. ${d.kind === "pakt" ? "Euer Nichtangriffspakt ist damit erloschen." : "Euer Kriegszustand ist damit beendet."}`);
   }
 }
 
@@ -210,7 +210,7 @@ export function leaveAlliance(engine: Engine, playerId: number) {
     await recordTies(tx, [playerId], rest.map((r) => r.playerId), Date.now()); // PvP: kein Kopfgeld unter Ex-Verbündeten
     await allianceOpsExit(tx, notes, [playerId], m.allianceId); // Allianz-Ops: Stationierungen heim, Teilnahmen enden
     if (rest.length === 0) {
-      await removeAlliance(tx, notes, m.allianceId, `[${m.tag}] ${m.name} hat sich aufgelöst: das letzte Mitglied ist ausgetreten.`);
+      await removeAlliance(tx, notes, m.allianceId, `[${m.tag}] ${m.name} hat sich aufgelöst: Das letzte Mitglied ist ausgetreten.`);
     } else {
       let text = `${name} hat die Allianz verlassen.`;
       if (m.role === "fuehrung") {

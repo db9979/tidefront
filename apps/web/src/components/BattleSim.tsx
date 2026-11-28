@@ -43,7 +43,7 @@ export function ProbeKampf({ balance, base, units, versorgungsmangel, modifiers,
 
   if (target.kind === "nest" && target.empty) return <p className="text-sm text-ink2">Das Nest ist verlassen – kein Kampf.</p>;
   if (target.kind === "base") {
-    if (scout.isLoading) return <p className="text-sm text-ink2">Lade Lagebild …</p>;
+    if (scout.isLoading) return <p className="text-sm text-ink2">Lagebild wird geladen …</p>;
     if (!scout.data) {
       return (
         <div className="text-sm space-y-2">

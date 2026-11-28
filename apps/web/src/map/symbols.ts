@@ -1,22 +1,33 @@
 // Kartensymbole im Stil einer Admiralitätskarte (Kupferstich): Tinte, Papier, Siegelrot für Feinde.
 // In Bildschirm-Pixeln um (0, 0); der Aufrufer setzt Position und Gegenskalierung.
 import { Container, Graphics, Text } from "pixi.js";
+import { TEXT_RESOLUTION } from "./density.ts"; // Karte 2: Schrift in Gerätepixeldichte
+import { mapColors, pixi } from "../lib/theme-map.ts";
+import type { Theme } from "../lib/theme.ts";
 
-export const INK = 0x18273a;
-export const PAPER = 0xfbf8f0;
-export const SIEGEL = 0xa8331f;
-export const SEE = 0x2d5b7a;
+// Karte 2 / „Seekarte 2.0“: Farben folgen hell/dunkel (lib/theme-map.ts). Veränderliche Exporte (live bindings):
+// setMapTheme() setzt sie, bevor die Karte (neu) aufgebaut wird; alle Zeichenfunktionen lesen sie beim Zeichnen.
+export let INK = 0x14243a;
+export let PAPER = 0xfffaf0;
+export let SIEGEL = 0xa8321f;
+export let SEE = 0x1e3a5f;
+/** Gedämpfte Schrift und Konturen (unbekannt, verlassen, Gradnetz). */
+export let MUTED = 0x4a5568;
+/** Hof um Schrift und Routen in Meeresfarbe. */
+export let HALO = 0xd6e3e6;
+export let SEA_LABEL = 0x4f6f7c;
+export let LAND_LABEL = 0x7a6c4f;
+export let BRASS = 0xa37f2c;
 /** Farben für Verbände: Hinfahrt Siegelrot, Rückfahrt Tinte. Namen bleiben für ältere Aufrufer. */
-export const FRIEND = SIEGEL;
-export const NEUTRAL = SEE;
-export const HOSTILE = SIEGEL;
+export let FRIEND = SIEGEL;
+export let NEUTRAL = SEE;
+export let HOSTILE = SIEGEL;
 const SERIF = "Fraunces, Georgia, 'Times New Roman', serif";
-const SANS = "'IBM Plex Sans', system-ui, sans-serif";
 const ROMAN = ["", "I", "II", "III", "IV", "V", "VI"];
 
 function txt(s: string, size: number, fill: number, family = SERIF, weight = "600", spacing = 0): Text {
   const t = new Text({ text: s, style: { fontFamily: family, fontSize: size, fill, fontWeight: weight as "600", letterSpacing: spacing } });
-  t.resolution = 2;
+  t.resolution = TEXT_RESOLUTION;
   return t;
 }
 
@@ -52,9 +63,19 @@ export function ownBaseSymbol(): Container {
 /** Verhältnis eines fremden Hafens zum Betrachter (aus der Kartenansicht). */
 export type Relation = "allianz" | "pakt" | "krieg" | "neutral";
 /** Grünspan für die eigene Allianz, Ocker für Paktpartner, Siegelrot für Kriegsgegner, Seeblau neutral. */
-export const ALLY = 0x3d6b4f;
-export const PAKT = 0x9a7424;
+export let ALLY = 0x2f6b4f;
+export let PAKT = 0xa37f2c;
 export const RELATION_COLOR: Record<Relation, number> = { allianz: ALLY, pakt: PAKT, krieg: SIEGEL, neutral: SEE };
+
+/** Farbsatz der Karte setzen (vor dem Aufbau; bei Moduswechsel wird die Karte neu aufgebaut). */
+export function setMapTheme(theme: Theme): void {
+  const c = mapColors(theme);
+  INK = pixi(c.symbolInk); PAPER = pixi(c.symbolFill); SIEGEL = pixi(c.alarm); SEE = pixi(c.accent);
+  MUTED = pixi(c.muted); HALO = pixi(c.sea); SEA_LABEL = pixi(c.seaLabel); LAND_LABEL = pixi(c.landLabel); BRASS = pixi(c.brass);
+  ALLY = pixi(c.good); PAKT = pixi(c.brass);
+  FRIEND = SIEGEL; NEUTRAL = SEE; HOSTILE = SIEGEL;
+  Object.assign(RELATION_COLOR, { allianz: ALLY, pakt: PAKT, krieg: SIEGEL, neutral: SEE });
+}
 
 /**
  * Fremder Spielerhafen: Papierkreis mit Anker in der Farbe des Verhältnisses; Allianz mit innerem Doppelring,
@@ -125,14 +146,14 @@ export function nestSymbol(level: number | null, empty: boolean | null): Contain
         g.moveTo(ax + (bx - ax) * t, ay + (by - ay) * t).lineTo(ax + (bx - ax) * t2, ay + (by - ay) * t2);
       }
     }
-    g.stroke({ color: 0x59636f, width: 1.4 });
+    g.stroke({ color: MUTED, width: 1.4 });
   } else {
     if (level >= 6) g.poly([0, -r - 3.5, r + 3.5, 0, 0, r + 3.5, -r - 3.5, 0]).stroke({ color: SIEGEL, width: 1.2 }); // Stufe VI: Außenraute
     g.poly([0, -r, r, 0, 0, r, -r, 0]).fill({ color: SIEGEL });
     g.poly([0, -r + 3.5, r - 3.5, 0, 0, r - 3.5, -r + 3.5, 0]).stroke({ color: PAPER, width: 0.8 });
   }
   c.addChild(g);
-  const t = txt(roman, roman.length > 2 ? 7.5 : 9, empty ? 0x59636f : PAPER, SERIF, "600");
+  const t = txt(roman, roman.length > 2 ? 7.5 : 9, empty ? MUTED : PAPER, SERIF, "600");
   t.anchor.set(0.5, 0.5);
   t.position.set(0, 0.5);
   c.addChild(t);
@@ -228,8 +249,8 @@ export function compassRose(): Container {
 
 /** Lotung (Wassertiefe in Metern): kleine kursive Zahl. */
 export function sounding(m: number): Text {
-  const t = new Text({ text: String(m), style: { fontFamily: SERIF, fontStyle: "italic", fontWeight: "600", fontSize: 9, fill: 0x5b7486 } });
-  t.resolution = 2;
+  const t = new Text({ text: String(m), style: { fontFamily: SERIF, fontStyle: "italic", fontWeight: "600", fontSize: 9, fill: SEA_LABEL } });
+  t.resolution = TEXT_RESOLUTION;
   t.anchor.set(0.5);
   return t;
 }
@@ -239,16 +260,16 @@ export function mapLabel(name: string, kind: "sea" | "region", size: number): Te
   const t = new Text({
     text: sea ? name : name.toUpperCase(),
     style: {
-      fontFamily: sea ? SERIF : SANS,
+      fontFamily: SERIF, // „Seekarte 2.0“: Landnamen Fraunces-Versalien gesperrt, Meere Fraunces kursiv
       fontStyle: sea ? "italic" : "normal",
       fontWeight: "600",
       fontSize: Math.round((sea ? 12 : 10.5) * size),
       letterSpacing: sea ? 1.5 : 3.5,
-      fill: sea ? SEE : 0x4f5b69,
-      stroke: { color: 0xf4f1e7, width: 3, alpha: 0.85 },
+      fill: sea ? SEA_LABEL : LAND_LABEL,
+      stroke: { color: HALO, width: sea ? 3 : 0, alpha: 0.85 },
     },
   });
-  t.resolution = 2;
+  t.resolution = TEXT_RESOLUTION;
   t.anchor.set(0.5);
   t.alpha = sea ? 0.95 : 0.85;
   return t;

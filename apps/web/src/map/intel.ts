@@ -6,10 +6,11 @@
 // Stufe 3: Satellitenstreifen (live: Nebel weg außer unter Wolken; nächster Überflug: gestrichelt mit Uhrzeit) –
 // ebenfalls nur über die normale Maske am Kartenrahmen beschnitten, keine inversen Masken.
 import { Container, Graphics, Text } from "pixi.js";
+import { TEXT_RESOLUTION } from "./density.ts"; // Karte 2: Schrift in Gerätepixeldichte
 import { COLS, ROWS, HEX_SIZE_KM, hexAtXY, hexCenterXY } from "@tidefront/world";
 import { liveLevelAt, type SensorCircle, type SensorKind } from "@tidefront/game-core";
 import { hexPoints } from "./terrain.ts";
-import { INK, PAPER, RELATION_COLOR, SEE, SIEGEL, type Relation } from "./symbols.ts";
+import { ALLY, INK, PAPER, RELATION_COLOR, SEE, SIEGEL, type Relation } from "./symbols.ts";
 import { sensorRing } from "./sensor-ring.ts";
 import { fmtAt } from "../lib/time.ts";
 
@@ -161,7 +162,7 @@ export function buildIntelLayer(intel: MapIntel, clip: () => Graphics, showSenso
         // Eigene Verbände auf See zeichnet movers.ts mit wanderndem Kreis; hier nur Häfen, Posten und Fremde der Allianz.
         const c = hexCenterXY(s.col, s.row);
         const radar = s.kind === "radar" || s.kind === "posten";
-        const color = radar ? SEE : s.kind === "sonar" ? 0x3d6b4f : INK;
+        const color = radar ? SEE : s.kind === "sonar" ? ALLY : INK;
         const faint = s.kind === "sonar" || s.kind === "flug" ? 0.7 : 1;
         sensorRing(rings, c.x, c.y, s.km, sc, { color, alpha: (s.own ? 0.85 : 0.55) * faint, fill: s.own ? 0.045 : 0.025, dash: s.own ? 12 : 6 });
       }
@@ -188,7 +189,7 @@ export function fleetArrow(f: MapFleetIn): Container {
   arrow.rotation = (f.heading * Math.PI) / 180;
   c.addChild(g, arrow);
   const t = new Text({ text: `${SIZE_LETTER[f.size] ?? "?"}${f.submerged ? "·U" : ""}`, style: { fontFamily: "'IBM Plex Mono', monospace", fontSize: 8, fill: INK, fontWeight: "600" } });
-  t.resolution = 2;
+  t.resolution = TEXT_RESOLUTION;
   t.anchor.set(0.5, 0);
   t.position.set(0, 12 * k);
   c.addChild(t);

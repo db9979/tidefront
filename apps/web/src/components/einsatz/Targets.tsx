@@ -136,7 +136,7 @@ function TargetRow({ row, plan, base, balance, onShowOnMap }: { row: Row; plan: 
   const strong = known && rate !== undefined && (rate === null || rate < 0.5);
   const attack = () => {
     if (known && typeof rate === "number" && rate < 0.1
-      && !window.confirm(`Probekampf: ${pct(rate)} Sieg – aussichtslos. Trotzdem planen?`)) return;
+      && !window.confirm(`Probekampf: ${pct(rate)} Siegchance – aussichtslos. Trotzdem planen?`)) return;
     requestPlan({ target, type: "ueberfall", units });
   };
   return (
@@ -205,7 +205,7 @@ function WorthLine({ nest, plan }: { nest: NestInfo; plan: NestPlan | null | und
   const w = plan?.worth;
   const signed = (v: number) => `${v >= 0 ? "+" : "−"}${fmtNum(Math.abs(Math.round(v / 100) * 100))}`;
   // M-16: Netto steht ausdrücklich „nach Treibstoff“ (hin und zurück, zum Richtpreis) und erwarteten Verlusten.
-  const fuel = w && w.fuel >= 1 ? `, Treibstoff ≈ ${fmtNum(Math.round(w.fuel))} T abgezogen` : "";
+  const fuel = w && w.fuel >= 1 ? `, Treibstoff (etwa ${fmtNum(Math.round(w.fuel))} Taler) abgezogen` : "";
   const net = w ? (Math.abs(w.net[1] - w.net[0]) < 100 ? `Netto etwa ${signed(w.net[0])}${fuel}` : `Netto etwa ${signed(w.net[0])} bis ${signed(w.net[1])}${fuel}`) : null;
   return (
     <div className="text-[11px] mt-0.5 flex flex-wrap gap-x-2" data-testid="ziel-wert">

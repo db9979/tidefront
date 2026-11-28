@@ -39,7 +39,7 @@ export function AdminFinale() {
       <label className="text-sm flex items-center gap-2 mb-3">
         Erscheinen in
         <select className="rounded-lg bg-navy-950 border border-navy-600 px-2 py-2 text-sm" value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} aria-label="Erscheinen in">
-          {CHOICES.map((m) => <option key={m} value={m}>{m === 0 ? "sofort" : m < 60 ? `${m} Minuten` : `${m / 60} Stunden`}</option>)}
+          {CHOICES.map((m) => <option key={m} value={m}>{m === 0 ? "sofort" : m < 60 ? `${m} Minuten` : `${m / 60} ${m === 60 ? "Stunde" : "Stunden"}`}</option>)}
         </select>
       </label>
       <Button disabled={busy} onClick={() => { if (confirm("Saisonfinale jetzt für alle ankündigen? Ein beendetes Finale dieser Saison wird ersetzt.")) void start(); }}>Finale jetzt ankündigen</Button>

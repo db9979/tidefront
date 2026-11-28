@@ -137,7 +137,7 @@ export const KINDS: Record<string, KindDef> = {
   bauschlange: {
     icon: "uhr",
     spec: (t) => (t < 2 ? { param: null, target: t === 0 ? Math.min(2, balance.building.queueSlots) : balance.building.queueSlots } : null),
-    text: (n) => `Nutze die Bauschlange voll aus (${n} Aufträge gleichzeitig)`,
+    text: (n) => `Nutze die Bauschlange voll aus (${n} Ausbauten gleichzeitig)`,
   },
   ausbildung_land: {
     icon: "schuetzen",
@@ -226,7 +226,7 @@ export const KINDS: Record<string, KindDef> = {
   nachricht: {
     icon: "nav-bericht",
     spec: (t, c) => (t === 0 && c.others ? { param: null, target: 1 } : null),
-    text: () => "Schreibe einem Mitspieler eine Nachricht",
+    text: () => "Schicke einem Mitspieler Post",
   },
   beute: {
     icon: "ueberfall",
@@ -255,7 +255,7 @@ export const KINDS: Record<string, KindDef> = {
       const target = round(c.power.capacity * 0.6, 10);
       return target > Math.floor(c.power.stored) && target <= c.power.capacity ? { param: null, target } : null;
     },
-    text: (n) => `Halte einen Stromüberschuss: fülle den Speicher auf ${fmt(n)} Strom`,
+    text: (n) => `Halte einen Stromüberschuss und fülle den Speicher auf ${fmt(n)} Strom`,
   },
   windsolar: {
     icon: "windpark",
@@ -276,7 +276,7 @@ export const KINDS: Record<string, KindDef> = {
       const target = round(c.renewable.peak * 0.4, 10);
       return target > Math.floor(c.renewable.now) ? { param: null, target } : null;
     },
-    text: (n) => `Nutze das Wetter: erzeuge gleichzeitig ${fmt(n)} Strom aus Wind und Sonne`,
+    text: (n) => `Nutze das Wetter und erzeuge gleichzeitig ${fmt(n)} Strom aus Wind und Sonne`,
   },
   sturmfahrt: {
     icon: "sturm",

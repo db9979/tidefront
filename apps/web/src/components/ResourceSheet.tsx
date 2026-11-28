@@ -3,7 +3,7 @@
 import { consumptionRows } from "../lib/resource-rows.ts";
 import { useQuery } from "@tanstack/react-query";
 import { trpc, type BaseData } from "../lib/trpc.ts";
-import { fmtNum, label } from "../lib/names.ts";
+import { fmtNum, label, talerText } from "../lib/names.ts";
 import { fmtDuration, fmtTime, serverNow } from "../lib/time.ts";
 import { Bar, Sheet } from "../ui.tsx";
 import { Icon } from "../icons.tsx";
@@ -112,8 +112,8 @@ export function ResourceSheet({ base, res, amount, onClose }: { base: BaseData; 
           <Row k="Bunkerschutz (vor Beute sicher)" v={fmtNum(Math.min(amount, base.bunkerProtection))} />
           {price !== undefined && (
             <>
-              <Row k="Börsenkurs" v={`${fmtNum(price, 3)} T`} />
-              <Row k="Wert des Bestands" v={`${fmtNum(amount * price)} T`} tone="muted" />
+              <Row k="Börsenkurs" v={talerText(price, 3)} />
+              <Row k="Wert des Bestands" v={talerText(amount * price)} tone="muted" />
             </>
           )}
         </div>

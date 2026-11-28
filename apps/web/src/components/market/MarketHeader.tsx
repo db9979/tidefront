@@ -1,6 +1,6 @@
 // Kopf der Börse: Talerkonto, Kasse (creditLimit) als Balken, Status der Börse, Handelshafen und Lieferzeit.
 // Einklappbar (gemerkt): zugeklappt nur eine Zeile mit Status und Talerkonto; Sperrgründe bleiben immer sichtbar.
-import { fmtNum } from "../../lib/names.ts";
+import { fmtNum, talerText } from "../../lib/names.ts";
 import { fmtDuration } from "../../lib/time.ts";
 import { Icon } from "../../icons.tsx";
 import { ReasonLine } from "../Remedy.tsx";
@@ -31,7 +31,7 @@ export function MarketHeader({ credits, creditLimit, status, port, travelMs, com
         <div className="min-w-0">
           <h1 className="font-display text-2xl leading-none">Börse</h1>
           <div className="text-[11px] text-ink2 font-display uppercase mt-1">
-            {open ? "Kurse in Talern je Einheit" : <>Konto <span className="mono normal-case">{fmtNum(credits, 2)} T</span></>}
+            {open ? "Kurse in Talern je Einheit" : <>Konto <span className="mono normal-case">{talerText(credits, 2)}</span></>}
           </div>
         </div>
         <div className={`flex items-center gap-1.5 font-display uppercase text-[11px] ${text}`} role="status">
@@ -54,7 +54,7 @@ export function MarketHeader({ credits, creditLimit, status, port, travelMs, com
             <div className={`h-full ${near ? "bg-siegel" : "bg-messing"}`} style={{ width: `${share * 100}%` }} />
           </div>
           <div className="flex justify-between text-[11px] text-ink2 mt-0.5">
-            <span>Kasse <span className="mono">{fmtNum(creditLimit)} T</span></span>
+            <span>Kasse <span className="mono">{talerText(creditLimit)}</span></span>
             <span className="mono">{fmtNum(share * 100)} % genutzt</span>
           </div>
         </div>

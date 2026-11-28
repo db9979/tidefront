@@ -23,7 +23,7 @@ export function invalidateRewardsSoon(delayMs = 500): Promise<void> {
     if (flushTimer) clearTimeout(flushTimer);
     flushTimer = setTimeout(() => {
       flushTimer = null;
-      const keys = [trpc.guide, trpc.daily, trpc.achievements, trpc.lage, trpc.base, trpc.social.ranking].map((r) => r.pathFilter().queryKey);
+      const keys = [trpc.guide, trpc.daily, trpc.achievements, trpc.lage, trpc.base, trpc.social.ranking, trpc.rewards].map((r) => r.pathFilter().queryKey);
       void Promise.all(keys.map((queryKey) => queryClient.invalidateQueries({ queryKey }))).then(() => resolve());
     }, delayMs);
   });

@@ -1,6 +1,6 @@
 // Mehrere Häfen im Client: Regeln der Gründung (balance.expansion, Rückfall auf die Planwerte, solange der Server
 // den Block noch nicht liefert) und einfache Vorprüfungen auf der Karte. Die verbindliche Prüfung macht der Server.
-import { TRADE_PORTS, hexAtLonLat, hexDistanceKm, terrainAt } from "@tidefront/world";
+import { hexAtLonLat, hexDistanceKm, terrainAt, tradePortHexes } from "@tidefront/world";
 import type { BaseData, Balance, MapData } from "./trpc.ts";
 
 export const FOUNDING = "gruendung";
@@ -52,7 +52,7 @@ export function foundingState(base: BaseData, rules: ExpansionRules) {
 
 let portHexes: Set<string> | null = null;
 function isTradePort(col: number, row: number): boolean {
-  portHexes ??= new Set(TRADE_PORTS.map(([lon, lat]) => { const h = hexAtLonLat(lon, lat); return `${h.col},${h.row}`; }));
+  portHexes ??= new Set(tradePortHexes().map((h) => `${h.col},${h.row}`));
   return portHexes.has(`${col},${row}`);
 }
 

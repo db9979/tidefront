@@ -76,7 +76,7 @@ test("Aufklärung auf Sicht: Drohne kehrt 200 km vor dem Ziel um, Lagebild genau
   const [n] = await seed.sql`insert into nest (col, row, level) values (${spot!.col}, ${spot!.row}, 3) returning id`;
   try {
     await openMapAt(page, player, spot!);
-    await page.getByRole("button", { name: "Mission planen" }).click();
+    await page.getByRole("button", { name: "Planen", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Mission planen" })).toBeVisible();
     const art = page.getByRole("button", { name: "Aufklärung", exact: true });
     if (await art.isVisible()) await art.click();

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { trpc, trpcClient, type BaseData } from "../../lib/trpc.ts";
 import { useCommand } from "../../lib/command.ts";
-import { errorText, fmtNum, label } from "../../lib/names.ts";
+import { errorText, fmtNum, label, talerText } from "../../lib/names.ts";
 import { fmtDuration } from "../../lib/time.ts";
 import { Icon } from "../../icons.tsx";
 import { ActionBar, ErrorLine } from "../../ui.tsx";
@@ -203,7 +203,7 @@ export function OrderTicket({ r, cfg, nowMs, ctx, base, initial }: { r: MarketRe
           if (res?.ok) setDone(buy ? `Gekauft: ${fmtNum(qty)} ${label(r.id)} – der Konvoi ist unterwegs${esc ? " (mit Geleit)" : ""}.` : `Verkauft: ${fmtNum(qty)} ${label(r.id)}.`);
         }}
       >
-        {buy && blocked && firstWhy?.code === "funds" ? "Erst verkaufen – Was hilft?" : <>{buy ? "Kaufen" : "Verkaufen"}{q ? ` · ${fmtNum(q.totalCredits, 2)} T` : ""}</>}
+        {buy && blocked && firstWhy?.code === "funds" ? "Erst verkaufen – Was hilft?" : <>{buy ? "Kaufen" : "Verkaufen"}{q ? ` · ${talerText(q.totalCredits, 2)}` : ""}</>}
       </button>
       <ErrorLine text={exec.error} code={exec.code} detail={why} />
       {done && <p className="text-moos text-sm mt-1 font-semibold" role="status">{done}</p>}

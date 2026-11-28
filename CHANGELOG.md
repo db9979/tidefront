@@ -2,6 +2,17 @@
 
 Änderungen an TIDEFRONT, neueste zuerst. Die Version steht im Handbuch unten und auf dem Anmeldebildschirm.
 
+## 0.52.0 – 29.11.2026
+
+Neues Design „Seekarte 2.0“ und neue Karte
+- Neues Erscheinungsbild für alle Bildschirme mit hellem und dunklem Modus. Der Modus folgt deinem Gerät; unter Einstellungen → Spiel → Darstellung lässt er sich fest auf Hell oder Dunkel stellen. Lesbarkeit in beiden Modi geprüft.
+- Lage, Gebäudeblatt und die Ansicht auf breiten Bildschirmen im neuen Stil: Rangzeile, Alarmkarte, große Zahlen im Gebäudeblatt („Jetzt“ und „Stufe n“ mit Zuwachs), Rohstoffleiste mit Füllstand.
+- Karte: gestochen scharf auf hochauflösenden Bildschirmen (Küsten, Flachwasser, Tiefenlinien und Raster als Vektoren, Schrift in voller Auflösung).
+- Genauere Küstenlinien mit rund 40 Inseln, durchgehender Ostsee und neuen Meeresnamen. Handelshäfen liegen an der richtigen Küste, Hafen- und Nestzeichen am Ufer. Seewege führen um Halbinseln wie Italien herum statt darüber.
+- Die Karte zeichnet nur noch bei Bedarf – deutlich flüssiger, besonders auf großen Bildschirmen.
+- Auf den Kartenblättern heißt der Knopf jetzt „Planen“.
+- Wenige Häfen, Nester und Rohstofffelder lagen nach der Korrektur auf offener See und wurden auf das nächste Küstenfeld versetzt; betroffene Spieler bekommen eine Nachricht der Hafenmeisterei.
+
 ## 0.51.0 – 28.11.2026
 
 - Ruf: Teilnahme an Weltereignissen bringt Ruf (+4, höchstens +8 je Woche). Minen, die Spieler ohne Krieg treffen, und Sammelangriffe auf Schwächere kosten Ruf. Handel zwischen Menschen zählt, außer bei Absprache.
@@ -26,9 +37,9 @@ Balance v1.38
 
 ## 0.49.0 – 28.11.2026
 
-- Weltpolitik: Neue Gezeit-Art „Sturmzeit“ – 72 Stunden mehr und stärkere Stürme, Schiffe langsamer, Konvois sicherer vor dem Kartell, Schatzschiffe doppelt wertvoll. Je Saison kommen drei der vier Arten.
+- Weltpolitik: Neue Gezeit-Art „Sturmzeit“ – 72 Stunden mehr und stärkere Stürme, Schiffe langsamer, Konvois sicherer vor dem Kartell, Schatzschiffe kommen doppelt so oft. Je Saison kommen drei der vier Arten.
 - Ruf: Neben dem Ansehen bei den KI-Spielern gibt es jetzt deinen Ruf in der ganzen Welt. Er steigt durch Verträge, Gesuche, Handel und Hilfe gegen das Kartell und sinkt durch Angriffe auf Schwächere, Vertragsbruch, Blockaden und Paktbruch. In den ersten 7 Tagen kein Abzug (außer Vertragsbruch). Zu sehen unter Saison → Welt; in der Rangliste stehen „Angesehen“ und „Berüchtigt“. Kein Einfluss auf Preise und Rang.
-- Ächtung: Gibt es Berüchtigte, kann der Seerat in einer Wochensitzung ihre Ächtung beschließen – 72 Stunden keine Verträge und Gesuche bei KI-Spielern, Kopfgeld +0,2.
+- Ächtung: Gibt es Berüchtigte, kann der Seerat in einer Wochensitzung ihre Ächtung beschließen – 72 Stunden keine Verträge und Gesuche bei KI-Spielern, Kopfgeld +20 %.
 - Optischer Satellit: Beim Überflug sieht er im Streifen auch getauchte U-Boote und Verbände auf See (nicht unter Wolken) – auf der Karte mit „·U“.
 
 ## 0.48.3 – 28.11.2026

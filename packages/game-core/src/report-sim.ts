@@ -138,7 +138,7 @@ function fromBattle(kind: string, battle: Obj, data: Obj, mine: Side, opp: Side,
       // Bestände des Ziels sind nicht gespeichert: die tatsächliche Beute dient als feste Beute (schon mit Beute-Boni).
       fixedLoot = loot as ResourceMap;
       fixedLootFinal = true;
-      notes.push("Bestände des Ziels nicht gespeichert – Beute mit der tatsächlichen Beute angesetzt.");
+      notes.push("Bestände des Ziels nicht gespeichert – die Beute stammt aus dem echten Kampf.");
     } else if (winner === "attacker" || mine === "attacker") {
       // Verlorener Überfall (oder Sieg ohne Beute): Beute nicht ableitbar – unbekannt statt 0.
       lootRule = { kind: "unbekannt" };
@@ -172,7 +172,7 @@ function fromBattle(kind: string, battle: Obj, data: Obj, mine: Side, opp: Side,
     notes.push(`Versorgungsmangel eingerechnet (${[sides.attacker.versorgungsmangel ? names[0] : null, sides.defender.versorgungsmangel ? names[1] : null].filter(Boolean).join(", ")}).`);
   }
   if (rule !== "landung") notes.push("Sieg wie im echten Kampf: alle Einheiten des Gegners vernichtet (Truppen ohne Schiffe ertrinken).");
-  if (rule === "halten") notes.push("Getauchte U-Boote halten weder Konvoi noch Feld: bleiben nur sie übrig, ist es verloren.");
+  if (rule === "halten") notes.push("Getauchte U-Boote halten weder Konvoi noch Feld: Bleiben nur sie übrig, gilt der Kampf als verloren.");
   const finale = obj(data.worldEvent)?.kind === "finale";
   if (finale) notes.push("Saisonfinale: Die Schnellboote der Armada jagen U-Boote wie im echten Kampf.");
   return { source: "kampf", ...(finale ? { finale } : {}), mine, names, attacker, defender, ...(weather ? { weather } : {}), luck: avgLuck(battle.phases), winner, rule, loot: lootRule, ...(ownStockNeeded ? { ownStockNeeded } : {}), notes };

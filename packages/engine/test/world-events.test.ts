@@ -13,6 +13,7 @@ import {
   runningSeason, seed, siegeEffects, spawnWorldEvent, trade, worldEventsView, type Engine,
 } from "../src/index.ts";
 import { addSecondHarbor } from "./multi-base.ts";
+import { legacyFreeCoast } from "./legacy-coast.ts";
 
 const url = process.env.TEST_DATABASE_URL;
 const HOUR = 3600000;
@@ -24,25 +25,25 @@ let keyN = 0;
 const key = () => `we${++keyN}-${Date.now()}`;
 
 function freeCoast(skip: number): { col: number; row: number } {
-  const nests = new Set(nestSites().map((n) => `${n.col},${n.row}`));
-  let k = 0;
-  for (let row = 10; row < ROWS; row++) for (let col = 0; col < COLS; col++) {
-    if (isCoast(col, row) && !nests.has(`${col},${row}`) && k++ === skip) return { col, row };
-  }
-  throw new Error("no coast");
+  return legacyFreeCoast(skip); // Karte 2: Lage wie bis 0.50 (legacy-coast.ts)
 }
 
-/** Freies Küstenfeld 100–400 km von `near` entfernt (das skip-te solche Feld). */
+/**
+ * Freies Küstenfeld 100–400 km von `near` entfernt (das skip-te solche Feld, Karte 2: nach Entfernung sortiert – mit den
+ * genaueren Küsten lag das skip-te Feld der Zeilenabtastung sonst oft hinter einer Halbinsel).
+ */
 function coastNear(near: { col: number; row: number }, skip: number): { col: number; row: number } {
   const nests = new Set(nestSites().map((n) => `${n.col},${n.row}`));
-  let k = 0;
+  const out: { col: number; row: number; d: number }[] = [];
   for (let row = Math.max(0, near.row - 5); row <= Math.min(ROWS - 1, near.row + 5); row++) {
     for (let col = Math.max(0, near.col - 5); col <= Math.min(COLS - 1, near.col + 5); col++) {
       const d = hexDistanceKm(near, { col, row });
-      if (isCoast(col, row) && !nests.has(`${col},${row}`) && d >= 100 && d <= 400 && k++ === skip) return { col, row };
+      if (isCoast(col, row) && !nests.has(`${col},${row}`) && d >= 100 && d <= 400) out.push({ col, row, d });
     }
   }
-  throw new Error("no coast near");
+  out.sort((a, b) => a.d - b.d || a.row - b.row || a.col - b.col);
+  if (!out[skip]) throw new Error("no coast near");
+  return { col: out[skip].col, row: out[skip].row };
 }
 
 /** Spieler mit Hafen; ohne Anfängerschutz (Hafen „alt“), außer protectedBeginner. */
@@ -142,7 +143,7 @@ test("Planung: erstes Ereignis nach Saisonbeginn, nie gegen Anfängerschutz, nä
 });
 
 test("Schatzschiff abfangen: Abfangpunkt beim Planen, nur der erste Sieger erhält die Beute", async () => {
-  const a = await newPlayer("Kaperer", 60);
+  const a = await newPlayer("Kaperer", 64); // Karte 2: Südgrönland, offene See (Finnischer Meerbusen ist jetzt fast nur Küste)
   const b = await newPlayer("Spaeter", coastNear(a, 0));
   const id = await spawn("schatzschiff", a.baseId);
   // Langsame Fahrt (48 h), damit beide sicher abfangen können.
@@ -201,7 +202,7 @@ test("Schatzschiff abfangen: Abfangpunkt beim Planen, nur der erste Sieger erhä
 });
 
 test("Großflotte: Ankündigung, Schwächung auf See (Verluste bleiben, Beute und Kampfpunkte), Hafenangriffe mit Schutzregeln", async () => {
-  const a = await newPlayer("Ziel", 90);
+  const a = await newPlayer("Ziel", 66); // Karte 2: Shetland/Schottland – kurzer Seeweg zur Flotte
   const s = await newPlayer("Schild", coastNear(a, 0));
   const c = await newPlayer("Jaeger", coastNear(a, 3));
   // Schild: Schutz nach Niederlage für die ganze Dauer.

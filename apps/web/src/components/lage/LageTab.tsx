@@ -21,7 +21,7 @@ import { useAchievements } from "../../screens/Achievements.tsx";
 import { Icon } from "../../icons.tsx";
 import { Loading } from "../../ui.tsx";
 import type { Target } from "../../App.tsx";
-import { ClaimAllHead, ClaimAllNote, useClaimAll } from "./ClaimAll.tsx";
+import { ClaimAllHead, ClaimAllNote, ClaimAllPreviewLine, useClaimAll } from "./ClaimAll.tsx";
 import { LageGroup, LageLine, type LageJump, type LageRow } from "./LageList.tsx";
 import { PolitikLage } from "../politik/PolitikLine.tsx"; // Weltpolitik: einzeilig oder groß bei Handlungsbedarf
 import { ProgressLine } from "./ProgressLine.tsx";
@@ -147,7 +147,8 @@ export function LageTab({ onShowOnMap, unreadMsgs, seenReport, quests: questBar,
       {(waiting.length > 0 || post.length > 0 || claim.note) && (
         <LageGroup title="Wartet auf dich" count={waiting.length + post.length} testId="lage-waiting"
           action={<ClaimAllHead count={allReady} busy={claim.busy} onRun={() => void claim.run()} />}>
-          {claim.note && <li className="list-none"><ClaimAllNote note={claim.note} /></li>}
+          {claim.note ? <li className="list-none"><ClaimAllNote note={claim.note} /></li>
+            : allReady > 0 && !claim.busy && <li className="list-none"><ClaimAllPreviewLine count={allReady} /></li>}
           {/* Belohnungen zuerst, dann Post mit „Antworten“, dann der Rest. */}
           {waiting.map((r, i) => (
             <Fragment key={r.key}>

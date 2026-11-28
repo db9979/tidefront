@@ -126,20 +126,20 @@ export function PlanSuggest({ target, base, balance, seaOnly, autoApply, onApply
           </div>
         ) : s.running ? (
           <div>
-            <p className="text-sm text-ink2 mb-1">Suche den kleinsten Verband aus deinem Bestand, der 9 von 10 Probekämpfen gewinnt …</p>
+            <p className="text-sm text-ink2 mb-1">Suche läuft: kleinster Verband aus deinem Bestand, der 9 von 10 Probekämpfen gewinnt …</p>
             <Bar value={s.progress} tone="sea" />
           </div>
         ) : s.error ? <p className="text-sm text-siegel">Der Vorschlag ließ sich nicht rechnen.</p>
           : r?.status === "bestand" ? (
           <div className="text-sm space-y-1">
-            <p><strong className="text-moos">Kleinster siegreicher Verband aus deinem Bestand</strong> – {pct(r.winRate)} Sieg im Probekampf (geprüft gegen 300 weitere Würfe{weather ? ", mit Wetter am Ziel" : ""}).</p>
+            <p><strong className="text-moos">Kleinster siegreicher Verband aus deinem Bestand</strong> – {pct(r.winRate)} Siegchance im Probekampf (geprüft gegen 300 weitere Würfe{weather ? ", mit Wetter am Ziel" : ""}).</p>
             {target.kind === "nest" && target.lagebild && <p className="text-xs text-ink2" data-testid="plan-suggest-ankunft">{arriveAtMs ? `Besatzung hochgerechnet auf die Ankunft ${fmtTime(arriveAtMs)} (sie erholt sich bis dahin).` : "Besatzung zum Stand jetzt – bis zur Ankunft erholt sie sich weiter."}</p>}
             <UnitChips counts={r.units} />
             <SmallButton onClick={() => onApply(r.units)}>Vorschlag einsetzen</SmallButton>
           </div>
         ) : r?.status === "fehlt" ? (
           <div className="text-sm space-y-1">
-            <p className="font-semibold text-messing">Dein Bestand reicht nicht für {pct(PLAN_SUGGEST_TARGET)} Sieg.</p>
+            <p className="font-semibold text-messing">Dein Bestand reicht nicht für {pct(PLAN_SUGGEST_TARGET)} Siegchance.</p>
             <p><span className="text-ink2">Es fehlen:</span> <strong data-testid="plan-suggest-extra">{extraText(r.extra)}</strong></p>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><Cost cost={r.extraCost} /><span className="text-xs text-ink2">{fmtSeconds(r.trainSeconds)} Ausbildung</span></div>
             <div className="flex flex-wrap gap-2 pt-1">

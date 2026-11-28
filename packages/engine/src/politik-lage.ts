@@ -67,7 +67,7 @@ export async function politikLage(db: DbOrTx, playerId: number, nowMs: number): 
   }
   // Paktangebote der KI-Spieler (bei „Vertraut“).
   for (const o of await kiPaktOffers(db, playerId)) {
-    out.waiting.push(row({ key: `pakt:${o.id}`, kind: "pakt", icon: "anker", tone: "gut", text: `${o.kiName} (${o.profileText}) bietet dir einen Nichtangriffspakt an`, sub: "Annehmen oder ablehnen unter Weltpolitik", jump: POL }));
+    out.waiting.push(row({ key: `pakt:${o.id}`, kind: "pakt", icon: "anker", tone: "gut", text: `${o.kiName} (${o.profileText}) bietet dir einen Nichtangriffspakt an`, sub: "Annehmen oder ablehnen unter Basis → Lage → Weltpolitik", jump: POL }));
   }
   // Ansehen: Stufe in den letzten 24 h gewechselt.
   const all = await ansehenAll(db, playerId, nowMs, [...kis.keys()]);

@@ -490,7 +490,8 @@ Werte unter `market.news` (seit v1.5), Kern `packages/game-core/src/market/news.
 
 Seit v1.31 (`market.contracts`; Kern `packages/game-core/src/market/contracts.ts`, Server `packages/engine/src/contracts-*.ts`,
 Entscheidungen in `packages/game-core/ENTSCHEIDUNGEN-5.md`). Ein Liefervertrag legt Menge und Preis heute fest; geliefert
-und bezahlt wird bei Fälligkeit. Gegenpartei ist ein KI-Spieler oder ein anderer Spieler. Börse, Reiter „Verträge“.
+und bezahlt wird bei der Abrechnung – beim Konvoi (Regelfall) zur **Abfahrt** 4 h vor der Fälligkeit, die Ware kommt zur
+Fälligkeit an. Gegenpartei ist ein KI-Spieler oder ein anderer Spieler. Börse, Reiter „Verträge“.
 
 - **Arten:** Kauf (Spieler bekommt Ware), Verkauf (Spieler liefert), Laufzeit `durationsDays` (1, 2, 3, 5, 7 Tage); **Abo**
   täglich X für `aboDays` (3–7) Tage, erste Tranche nach 24 h, jede Tranche ein eigener Vertrag mit eigener Laufzeit (Anzeige:
@@ -506,7 +507,8 @@ und bezahlt wird bei Fälligkeit. Gegenpartei ist ein KI-Spieler oder ein andere
   Verträge während der Handelspause der Ressource (`halted`).
 - **Sicherheit:** Käufer `depositShare` (25 %) Anzahlung, Verkäufer 25 % Pfand in Taler, sofort in Treuhand
   (`escrow:mc-<id>`; nicht plünderbar, nicht übertragbar). Eine KI legt als Verkäuferin die ganze Ware, als Käuferin den
-  ganzen Preis in Treuhand. Bei Fälligkeit wird so weit erfüllt, wie Taler (Anzahlung deckt 25 % je erfüllter Einheit) und
+  ganzen Preis in Treuhand. Bei der Abrechnung (Konvoi: Abfahrt = Fälligkeit − 4 h; Taler, Ware und Tageslimit werden dann
+  gebucht) wird so weit erfüllt, wie Taler (Anzahlung deckt 25 % je erfüllter Einheit) und
   Ware reichen; sonst `graceHours` (12) Nachfrist, danach anteilig. Für den nicht erfüllten Teil verfallen `penaltyShare`
   (25 %) seines Werts aus der Sicherheit der säumigen Seite (beide, wenn beide säumig sind); der Rest geht zurück.
   **Kündigung** vor Fälligkeit (auch in der Nachfrist, Abo: alle offenen Tranchen): 25 % des gekündigten Werts verfallen.
@@ -524,12 +526,16 @@ und bezahlt wird bei Fälligkeit. Gegenpartei ist ein KI-Spieler oder ein andere
   (`docs/REGELN-WELTPOLITIK.md`). Keine Verträge zwischen KI-Spielern.
 - **Lieferung:** Alle KI-Profile (`convoy`: Händler, Festung, Freibeuter) und Spielerverträge **als Konvoi über die
   Seewege** (Art `vertrag`, Kartellchance gedämpft wie bei der Börse; ältere Verträge mit `delivery = abstrakt` liefern
-  weiter zur Fälligkeit direkt ins Lager) (Abwicklung und Abfahrt zur Fälligkeit minus Fahrzeit; ist der Seeweg
-  länger als die Laufzeit, fährt er sofort und kommt später): Kartellwürfel, Abfangen durch Kriegsgegner und Minen wie beim
+  weiter zur Fälligkeit direkt ins Lager). **Feste Fahrzeit** `contracts.convoyHours` (4 h, wie die Börse), egal wie weit
+  die Häfen auseinanderliegen: Abwicklung und Abfahrt = Fälligkeit − 4 h (bis dahin bleibt die Ware beim Verkäufer),
+  Ankunft = Fälligkeit. Laufende Verträge behalten ihre gespeicherte Abfahrt (`settle_at`) und kommen spätestens zur
+  Fälligkeit bzw. 4 h nach der Abfahrt an. Fehlt der Wert, gilt die alte Regel (Seeweg mit `convoySpeedKmh`). Kartellwürfel, Abfangen durch Kriegsgegner und Minen wie beim
   Spielerhandel; Geleit des Käufers (beim Abschluss angegeben) läuft bei Abfahrt aus, wenn die Schiffe dann im Hafen sind.
   Verlust trägt der Käufer. **Belagerung** des Käuferhafens bzw. **Blockade** des Verkäuferhafens halten die Abwicklung in
   Stundenschritten höchstens `holdHours` (24 h) zurück. Bei erkanntem Angriff keine neuen Verkaufsverträge (`under_attack`).
-- **Tageslimit:** Jede Vertragslieferung zählt bei Lieferung ins gleitende Tageslimit beider Menschen (scheitert nie daran).
+- **Erinnerung:** `remindHours` (6 h) vor der Abrechnung (Konvoi: vor der Abfahrt), wenn Taler bzw. Ware fehlen; die
+  Nachricht nennt Abfahrt und Ankunft.
+- **Tageslimit:** Jede Vertragslieferung zählt bei der Abrechnung (Abfahrt) ins gleitende Tageslimit beider Menschen (scheitert nie daran).
   Beim Abschluss: Vertragslieferungen einer Ressource in jedem 24-h-Fenster ≤ `limitShare` (50 %) des Tageslimits
   (`daily_limit`). Börse: **freier Rahmen = Tageslimit − Umsatz der letzten 24 h − Vertragslieferungen der nächsten 24 h**
   (`market.get` → `dailyReserved`, Anzeige „davon für Verträge vorgemerkt“).
@@ -538,7 +544,7 @@ und bezahlt wird bei Fälligkeit. Gegenpartei ist ein KI-Spieler oder ein andere
 - **Handelsbilanz:** Vertragslieferungen an bzw. von Menschen zählen bei Lieferung wie Börsenumsatz (Journal `mc-…`), die KI-Seite
   nicht.
 - **Verträge zwischen Spielern:** Angebot an alle oder an einen Spieler, gültig `player.offerHours` (24 h, höchstens bis 1 h vor
-  Fälligkeit), die Sicherheit des Anbietenden geht sofort in Treuhand. Preis im Band `[(1 − band) · min(K, E), (1 + band) ·
+  der Abfahrt des Konvois = Fälligkeit − `contracts.convoyHours` − 1 h – bei 1 Tag Laufzeit also 19 h; `contracts.band` liefert `offerUntilMs`/`offerHours`, das Angebot `offerUntilMs`), die Sicherheit des Anbietenden geht sofort in Treuhand. Preis im Band `[(1 − band) · min(K, E), (1 + band) ·
   max(K, E)]` (±20 %), geprüft beim Angebot und bei der Annahme (`price_band`). Käufer zahlt den Preis, Verkäufer bekommt ihn
   abzüglich `baseFee` (4 %, Gebührentopf). **Paarbremse:** Börsenwert (Menge × Kurs beim Abschluss) aller Verträge eines Paars
   in 7 Tagen ≤ `player.pairWeekValue` (20.000; `pair_limit`). **Verbundene Spieler** (PvP-Absprache, `colluded`: Allianz,

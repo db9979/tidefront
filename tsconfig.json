@@ -14,5 +14,5 @@
     "jsx": "react-jsx",
     "types": ["node"]
   },
-  "include": ["packages/*/src", "packages/*/test", "packages/*/sim", "apps/*/src", "apps/web/vite.config.ts"]
+  "include": ["packages/*/src", "packages/*/test", "packages/*/sim", "packages/*/scripts", "apps/*/src", "apps/web/vite.config.ts"]
 }

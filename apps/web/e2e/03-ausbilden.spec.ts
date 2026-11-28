@@ -25,13 +25,13 @@ test("Truppen: Korvetten und Schützen ausbilden", async ({ page, player, seed }
   await korv.getByRole("button", { name: "mehr" }).click();
   await expect(korv.getByLabel("Anzahl")).toHaveValue("2");
   await expectNoHorizontalOverflow(page, "Truppen mit Kosten");
-  await korv.getByRole("button", { name: "Bauen" }).click();
+  await korv.getByRole("button", { name: "Ausbilden" }).click();
   await expect(page.getByText(/2 × Korvette/)).toBeVisible();
 
   // Schützen: 10 Stück per Eingabe
   const sch = row("Schützen");
   await sch.getByLabel("Anzahl").fill("10");
-  await sch.getByRole("button", { name: "Bauen" }).click();
+  await sch.getByRole("button", { name: "Ausbilden" }).click();
   await expect(page.getByText(/10 × Schützen/)).toBeVisible();
 
   // Info-Blatt einer Einheit
@@ -59,7 +59,7 @@ test("Truppen: Teillieferung – fertige Korvetten stehen sofort im Bestand", as
   await page.getByRole("tab", { name: "Ausbilden" }).click();
   const korv = page.getByRole("listitem").filter({ has: page.getByRole("button", { name: /^Korvette: Info/ }) });
   await korv.getByLabel("Anzahl").fill("3");
-  await korv.getByRole("button", { name: "Bauen" }).click();
+  await korv.getByRole("button", { name: "Ausbilden" }).click();
   const order = page.locator("[data-training-order=korvette]");
   await expect(order).toContainText("3 × Korvette");
   await expect(order).toContainText(/nächste in .* · alle in /);

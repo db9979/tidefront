@@ -252,7 +252,7 @@ export function MapScreen({ base, focus, onFocusUsed, onPlan, onSwitchBase, layo
           {(otherOwn || freeCoast || (info.nest || (info.base && !info.base.own)) || (!info.base && !info.nest && !info.field && terrainAt(sel.col, sel.row) === "sea" && naval.data?.rules.mines && hexDistanceKm(home, sel) <= naval.data.rules.mines.layRadiusKm)) && (
             <div className="shrink-0 px-3 pb-3 pt-2 border-t border-rule flex flex-wrap gap-2">
               {(info.nest || (info.base && !info.base.own)) && (
-                <Button className="flex-1" onClick={() => onPlan(sel)}>Mission planen</Button>
+                <Button className="flex-1" onClick={() => onPlan(sel)}>Planen</Button>
               )}
               {otherOwn && <OwnHarborActions sel={otherOwn} onSwitch={onSwitchBase} onPlan={onPlan} />}
               {freeCoast && <FoundingButton base={base} sel={sel} onPlan={onPlan} />}

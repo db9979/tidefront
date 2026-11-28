@@ -51,7 +51,7 @@ export function DiceRoll({ roll, animate }: { roll: Roll; animate: boolean }) {
   );
 }
 
-/** Wahl der Belohnung nach einem Durchbruch (a: eine Stufe mehr, b: nächste Forschung halb so lang). */
+/** Wahl der Belohnung nach einem Durchbruch (a: eine Stufe mehr, b: nächste Forschung halb so lange). */
 export function BreakthroughChoice({ research, onDone }: { research: Research; onDone?: () => void }) {
   const cmd = useCommand((i: { key: string; choice: "level" | "speed" }) => trpcClient.research.choose.mutate(i), () => [trpc.base.pathFilter().queryKey]);
   const roll = research.lastRoll;
@@ -66,7 +66,7 @@ export function BreakthroughChoice({ research, onDone }: { research: Research; o
       <p className="text-sm mb-2">Wähle deine Belohnung:</p>
       <div className="grid grid-cols-2 gap-2">
         <Button disabled={cmd.busy} onClick={() => void pick("level")}>a) {tech} +1 Stufe</Button>
-        <Button kind="secondary" disabled={cmd.busy} onClick={() => void pick("speed")}>b) Nächste Forschung halb so lang</Button>
+        <Button kind="secondary" disabled={cmd.busy} onClick={() => void pick("speed")}>b) Nächste Forschung halb so lange</Button>
       </div>
       <ErrorLine text={cmd.error} code={cmd.code} />
     </div>

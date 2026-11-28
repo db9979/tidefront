@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { trpc, trpcClient, type BaseData, type Outputs } from "../../lib/trpc.ts";
 import { useCommand } from "../../lib/command.ts";
-import { fmtNum, label } from "../../lib/names.ts";
+import { fmtNum, label, talerText } from "../../lib/names.ts";
 import { fmtDuration, useNow } from "../../lib/time.ts";
 import { Badge, Button, Card, ErrorLine, Loading } from "../../ui.tsx";
 import { Icon } from "../../icons.tsx";
@@ -31,7 +31,7 @@ const STATUS: Record<string, { text: string; tone: "slate" | "brass" | "green" |
   rueckabgewickelt: { text: "rückabgewickelt", tone: "slate" },
 };
 
-export const kr = (n: number) => `${fmtNum(n, 2)} T`;
+export const kr = (n: number) => talerText(n, 2);
 
 export function Contracts({ base }: { base: BaseData }) {
   const q = useQuery({ ...trpc.contracts.list.queryOptions(), refetchInterval: 60000 });
@@ -48,7 +48,7 @@ export function Contracts({ base }: { base: BaseData }) {
         <details className="mt-1 text-xs text-ink2" data-testid="contracts-rules">
           <summary className="cursor-pointer min-h-[44px] flex items-center font-display text-[11px] uppercase tracking-[0.12em]">Regeln: Sicherheit, Nachfrist, Grenze</summary>
           <p className="pb-1">
-            Anzahlung bzw. Pfand {fmtNum(d.cfg.depositShare * 100)} % sofort in Treuhand, der Rest bei Fälligkeit. Reicht es dann nicht:
+            Anzahlung bzw. Pfand {fmtNum(d.cfg.depositShare * 100)} % sofort in Treuhand; Rest, Ware und Tageslimit werden bei der Abfahrt des Konvois gebucht; er kommt zur Fälligkeit an. Reicht es dann nicht:
             {" "}{d.cfg.graceHours} h Nachfrist, danach anteilig – {fmtNum(d.cfg.penaltyShare * 100)} % des nicht erfüllten Werts verfallen.
             Vertragslieferungen je Ressource höchstens {fmtNum(d.contractLimit)} in 24 h ({fmtNum(d.cfg.limitShare * 100)} % des Tageslimits).
           </p>
@@ -116,7 +116,7 @@ function MineRow({ c, now, busy, onCancel, onWithdraw }: { c: Mine & { more: num
       <div className="text-xs text-ink2 mt-1 flex flex-wrap gap-x-3">
         <span className="mono">{fmtNum(c.unitPrice, 3)} je Einheit · {kr(c.totalCredits)}</span>
         {c.tranches > 1 && <span>Abo {c.tranche}/{c.tranches}{c.more > 0 ? ` (+${c.more} weitere)` : ""}</span>}
-        {running && <span>fällig {when(c.dueAtMs, now)} Uhr (in {fmtDuration(Math.max(0, c.dueAtMs - now))})</span>}
+        {running && <span>{c.settleAtMs > now ? <>Abfahrt {when(c.settleAtMs, now)} Uhr (in {fmtDuration(c.settleAtMs - now)}) · </> : null}Ankunft {when(c.dueAtMs, now)} Uhr</span>}
         {c.status === "nachfrist" && c.graceUntilMs && <span className="text-siegel">Nachfrist bis {when(c.graceUntilMs, now)} Uhr</span>}
         {c.status === "angeboten" && c.offerUntilMs && <span>gilt bis {when(c.offerUntilMs, now)} Uhr</span>}
         {c.delivery === "konvoi" && <span>Konvoi über die Seewege{c.deliveryId && c.closedAtMs ? " – unterwegs bzw. eingelaufen (Karte)" : ""}</span>}

@@ -1,6 +1,7 @@
 // Schauplatz: Nordatlantik mit Mittelmeer als Hexraster (spitze Seite oben, ungerade Zeilen eingerückt).
 // Rein und deterministisch; Server und Oberfläche berechnen dasselbe Raster.
-import { ISLANDS, LAND, TRADE_PORTS, WATER, type Ring } from "./coast.ts";
+import { ISLANDS, LAND, WATER, type Ring } from "./coast.ts";
+import { legacyTerrainMap, remapSites, tradePortHexes } from "./site-remap.ts";
 
 export { TRADE_PORTS } from "./coast.ts";
 
@@ -89,7 +90,8 @@ function inRing(lon: number, lat: number, ring: Ring): boolean {
   return inside;
 }
 
-function isLandPoint(lon: number, lat: number): boolean {
+/** Liegt der Punkt (Länge, Breite) auf Land laut Küstenlinien (ohne Inselpunkte)? */
+export function isLandPoint(lon: number, lat: number): boolean {
   if (!LAND.some((ring) => inRing(lon, lat, ring))) return false;
   return !WATER.some((ring) => inRing(lon, lat, ring));
 }
@@ -145,8 +147,8 @@ export function hexDistanceKm(a: Hex, b: Hex): number {
 /** Nächster Handelshafen und Entfernung dorthin. */
 export function nearestTradePort(h: Hex): { name: string; distanceKm: number } {
   let best = { name: "", distanceKm: Infinity };
-  for (const [lon, lat, name] of TRADE_PORTS) {
-    const p = hexAtLonLat(lon, lat);
+  for (const p of tradePortHexes()) {
+    const name = p.name;
     const d = hexDistanceKm(h, p);
     if (d < best.distanceKm) best = { name, distanceKm: d };
   }
@@ -156,7 +158,7 @@ export function nearestTradePort(h: Hex): { name: string; distanceKm: number } {
 let tradeHexKeys: Set<string> | null = null;
 /** Liegt auf diesem Feld ein Handelshafen? Dort darf kein Spielerhafen entstehen (Hafenwahl und Gründung). */
 export function isTradePortHex(col: number, row: number): boolean {
-  tradeHexKeys ??= new Set(TRADE_PORTS.map(([lon, lat]) => { const h = hexAtLonLat(lon, lat); return `${h.col},${h.row}`; }));
+  tradeHexKeys ??= new Set(tradePortHexes().map((h) => `${h.col},${h.row}`));
   return tradeHexKeys.has(`${col},${row}`);
 }
 
@@ -192,10 +194,25 @@ export const LATE_NEST_LEVEL = 6;
  * Feste Nestplätze: auf Küstenfeldern, mindestens 350 km voneinander entfernt (Luftlinie), Stufen 1–5 nach Anteilen
  * verteilt (`count` Plätze), danach die Plätze der Stufe 6 aus LATE_NEST_POINTS (v1.15, angehängt: die ersten `count`
  * Einträge bleiben unverändert). Gleicher Seed, gleiche Liste.
+ * Karte 2: gewürfelt auf dem eingefrorenen Gelände bis 0.50 (legacyTerrainMap), danach auf das aktuelle Gelände
+ * nachgeführt (Küste, kein Handelshafen; site-remap.ts) – Reihenfolge und Stufen bleiben, wenige Plätze rücken ein Feld.
  */
 export function nestSites(seed = 1, count = 70): NestSite[] {
+  const key = `${seed},${count}`;
+  let res = nestCache.get(key);
+  if (!res) {
+    const now = terrainMap();
+    res = remapSites(legacyNestSites(seed, count), (c, r) => now[hexIndex(c, r)] === "coast" && !isTradePortHex(c, r));
+    nestCache.set(key, res);
+  }
+  return res.map((s) => ({ ...s }));
+}
+const nestCache = new Map<string, NestSite[]>();
+
+/** Nestplätze bis 0.50 (altes Gelände, ohne Nachführen) – für das Versetzen bestehender Welten (relocate-bases.ts). */
+export function legacyNestSites(seed = 1, count = 70): NestSite[] {
   const coast: Hex[] = [];
-  const t = terrainMap();
+  const t = legacyTerrainMap();
   for (let row = 0; row < ROWS; row++) for (let col = 0; col < COLS; col++) {
     if (t[hexIndex(col, row)] === "coast") coast.push({ col, row });
   }
@@ -226,8 +243,10 @@ export function nestSites(seed = 1, count = 70): NestSite[] {
   }
   return out;
 }
+
 export * from "./labels.ts";
-export { LAND, WATER, WATER_DRAW, ISLANDS } from "./coast.ts";
-export { fieldSites, type FieldSite } from "./fields.ts"; // Felder
+export { LAND, WATER, WATER_DRAW, ISLANDS, ISLETS } from "./coast.ts";
+export { fieldSites, legacyFieldSites, type FieldSite } from "./fields.ts"; // Felder
 export { COAST_PLACES, PLACE_FAR_KM, PLACE_NEAR_KM, nearestPlace, nearestLabel, placeNameAt, type Place } from "./places.ts"; // Mehrere Häfen: Ortsnamen
 export * from "./searoute.ts"; // Seewege (Wegsuche über Wasserfelder)
+export { fieldSiteOk, legacyTerrainMap, nearestHex, remapSites, tradePortHexes, type TradePortHex } from "./site-remap.ts"; // Karte 2

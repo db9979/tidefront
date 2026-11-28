@@ -25,6 +25,7 @@ import { garrisonAdmiral } from "./fields-admiral.ts";
 import { admiralsAfterBattle } from "./admirals-battle.ts";
 import { fieldWarning } from "./fields-radar.ts";
 import { recordAchievement } from "./achievements.ts";
+import { nOf } from "./names.ts";
 import { balanceNow } from "./politik-core.ts"; // Weltpolitik: Feldertrag (Rohstoffboom), Kartellchance (Kartellfehde)
 
 const none = (): HandlerResult => ({ notify: [] });
@@ -103,7 +104,7 @@ async function fieldTick(tx: Tx, due: number): Promise<HandlerResult> {
         const at = due + r.cartelRaidLeadMinutes * 60000;
         await scheduleEvent(tx, "field_raid", at, { fieldId: f.id, ownerId: f.ownerId, units: raid }, null);
         push.push(pushNotice(f.ownerId!, "attack", `Kartell hält auf ${fieldName(f)} zu`, `Ankunft in etwa ${r.cartelRaidLeadMinutes} Minuten. Deine Besatzung verteidigt (mit Geleitabteilung).`));
-        await systemMessage(tx, notify, [f.ownerId!], `Kartell hält auf ${fieldName(f)} zu`, `Ein Kartellverband (${raid.schnellboot ?? 0} Schnellboote) greift in etwa ${r.cartelRaidLeadMinutes} Minuten dein Feld an.`);
+        await systemMessage(tx, notify, [f.ownerId!], `Kartell hält auf ${fieldName(f)} zu`, `Ein Kartellverband (${nOf(raid.schnellboot ?? 0, "Schnellboot", "Schnellboote")}) greift in etwa ${r.cartelRaidLeadMinutes} Minuten dein Feld an.`);
       }
     }
   }

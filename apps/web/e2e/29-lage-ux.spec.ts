@@ -60,9 +60,16 @@ test.describe("Handy 390 × 844", () => {
     await shot(page, "m-lage-1");
     await shot(page, "m-lage-ganz", true);
 
+    // Summe schon VOR dem Abholen (Server-Probelauf rewards.preview) – und nach dem Abholen dieselbe Summe.
+    const preview = page.getByTestId("claim-all-preview");
+    await expect(preview).toContainText(/^\+\d[\d.]* \p{L}+( · \+\d[\d.]* \p{L}+)*/u);
+    const sum = ((await preview.getByTestId("claim-all-sum").textContent()) ?? "").trim();
+    await page.getByTestId("lage-waiting").screenshot({ path: "/tmp/tf-lek/wartet-auf-dich-vorschau.png" });
     // Abholen mit Summe („+…“), dann Bauen mit einem Tipp.
     await claim.click();
     await expect(page.getByTestId("claim-all-note")).toContainText(/abgeholt: \+\d/);
+    await expect(page.getByTestId("claim-all-note")).toContainText(sum);
+    await expect(preview).toHaveCount(0);
     await shot(page, "m-lage-abgeholt");
     const label = (await next.locator("strong").first().textContent()) ?? "";
     await next.getByTestId("advice-build").click();
@@ -160,11 +167,11 @@ test.describe("Handy 390 × 844", () => {
     await setBuildings(seed.sql, player.baseId, { stahlwerk: 6, kommandozentrale: 6 });
     await page.reload();
     await page.getByRole("button", { name: /^Stahlwerk 6/ }).click();
-    await expect(page.getByRole("dialog").getByRole("button", { name: /^(Einreihen: Stufe 7|Ausbauen auf 7)/ })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("dialog").getByRole("button", { name: /^(Einreihen: Stufe 7|Ausbauen auf Stufe 7)/ })).toBeInViewport({ ratio: 1 });
     await page.keyboard.press("Escape");
     // Danach nie wieder gefragt.
     await page.getByRole("button", { name: /^Stahlwerk 6/ }).click();
-    await page.getByRole("dialog").getByRole("button", { name: /^(Einreihen: Stufe 7|Ausbauen auf 7)/ }).click();
+    await page.getByRole("dialog").getByRole("button", { name: /^(Einreihen: Stufe 7|Ausbauen auf Stufe 7)/ }).click();
     await expect(page.getByTestId("push-ask")).toHaveCount(0);
     void openHafen;
   });

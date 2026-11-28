@@ -61,10 +61,10 @@ function ProposalRow({ p, base, now, busy, onAccept }: { p: Proposal; base: Base
       </div>
       <div className="text-xs text-ink2 mt-0.5 flex flex-wrap gap-x-3">
         <span className="mono">{fmtNum(p.unitPrice, 3)} je Einheit · {kr(p.totalCredits)}</span>
-        <span>fällig {when(p.dueAtMs, now)} Uhr</span>
+        <span>Abfahrt {when(p.departsAtMs, now)} Uhr · Ankunft {when(p.dueAtMs, now)} Uhr</span>
         <span>{p.side === "buy" ? "Anzahlung" : "Pfand"} {kr(p.securityCredits)}</span>
         {!p.counts && <span data-contract-not-counting>Ihr seid verbunden (Allianz, Pakt oder Handel in den letzten Tagen): erlaubt, zählt aber nicht für Erfolge, Tagesbefehle und Ruf.</span>}
-        {!p.inBand && <span className="text-siegel">Preis außerhalb des Bands – nicht mehr annehmbar</span>}
+        {!p.inBand && <span className="text-siegel">Preis außerhalb des Kursbands – nicht mehr annehmbar</span>}
         {p.overLimit && (
           <span className="text-siegel" data-contract-over-limit>
             Zu groß für dich: Vertragslieferungen höchstens {fmtNum(p.room)} {label(p.resource)} in diesem 24-h-Fenster (Vertragsgrenze).
@@ -78,7 +78,7 @@ function ProposalRow({ p, base, now, busy, onAccept }: { p: Proposal; base: Base
       ) : (
         <div className="mt-2 rounded-lg border border-rule p-2" role="group" aria-label="Vertrag annehmen">
           <p className="text-sm">Du {p.side === "buy" ? "zahlst" : "hinterlegst als Pfand"} jetzt <strong className="mono">{kr(p.securityCredits)}</strong>;
-            {p.side === "buy" ? " der Rest wird bei Fälligkeit abgebucht." : " die Ware wird bei Abfahrt des Konvois aus deinem Hafen abgebucht."}</p>
+            {p.side === "buy" ? ` der Rest wird bei der Abfahrt des Konvois (${when(p.departsAtMs, now)} Uhr) abgebucht; die Ware kommt ${when(p.dueAtMs, now)} Uhr an. Den Verlust unterwegs trägst du; Geleitschutz möglich.` : ` die Ware verlässt deinen Hafen bei der Abfahrt (${when(p.departsAtMs, now)} Uhr). Ein Verlust unterwegs geht zulasten des Käufers.`}</p>
           {p.side === "buy" && <EscortPicker base={base} value={escort} onChange={setEscort} hint="Die Schiffe laufen bei Abfahrt des Konvois aus, wenn sie dann im Hafen sind." />}
           {p.side === "buy" && <ContractEscortAdvice base={base} resource={p.resource} qty={p.qty} route={p.route} escort={escort} onApply={setEscort} />}
           <div className="flex gap-2 mt-2">
@@ -119,7 +119,7 @@ function ProposeForm({ base, data }: { base: BaseData; data: ContractsData }) {
       <div className="flex rounded-lg bg-navy-950/70 p-0.5 mb-2" role="radiogroup" aria-label="Richtung">
         {(["sell", "buy"] as const).map((v) => (
           <button key={v} type="button" role="radio" aria-checked={side === v} onClick={() => setSide(v)}
-            className={`tap flex-1 rounded-md text-sm font-semibold ${side === v ? "bg-accent text-on-accent" : "text-slate-400"}`}>{v === "sell" ? "Ich liefere" : "Ich kaufe"}</button>
+            className={`tap flex-1 rounded-md text-sm font-semibold ${side === v ? "bg-accent text-on-accent" : "text-slate-400"}`}>{v === "sell" ? "Du lieferst" : "Du kaufst"}</button>
         ))}
       </div>
       <div className="grid grid-cols-[auto_1fr] gap-2 items-center text-sm">
@@ -139,11 +139,11 @@ function ProposeForm({ base, data }: { base: BaseData; data: ContractsData }) {
         <span className="text-[11px] font-display uppercase text-ink2">An</span>
         <input aria-label="An Spieler (leer: alle)" className="h-11 rounded-lg field px-2" placeholder="alle" value={target} onChange={(e) => setTarget(e.target.value)} />
       </div>
-      {b && <p className={`text-xs mt-1 ${okPrice ? "text-ink2" : "text-siegel"}`}>Erlaubt: {fmtNum(b.min, 3)} bis {fmtNum(b.max, 3)} je Einheit (Kurs {fmtNum(b.course, 3)}).
-        {side === "sell" ? ` Du bekommst ${fmtNum(price * (1 - b.fee), 3)} nach ${fmtNum(b.fee * 100)} % Grundaufschlag.` : ""}</p>}
+      {b && <p className={`text-xs mt-1 ${okPrice ? "text-ink2" : "text-siegel"}`}>Erlaubt: {fmtNum(b.min, 3)} bis {fmtNum(b.max, 3)} je Einheit (Kurs {fmtNum(b.course, 3)}).</p>}
+      {b && okPrice && qty > 0 && <ProposeQuote side={side} qty={qty} price={price} fee={b.fee} course={b.course} depositShare={data.cfg.depositShare} dueAtMs={b.dueAtMs} convoyHours={b.convoyHours} />}
       {side === "buy" && <EscortPicker base={base} value={escort} onChange={setEscort} hint="Die Schiffe laufen bei Abfahrt des Konvois aus, wenn sie dann im Hafen sind." />}
       {side === "buy" && qty > 0 && <ContractEscortAdvice base={base} resource={resource} qty={qty} assumedKm={data.partnerKm} escort={escort} onApply={setEscort} />}
-      <p className="text-xs text-ink2 mt-1">Deine {side === "buy" ? "Anzahlung" : "Pfand"} ({fmtNum(data.cfg.depositShare * 100)} %) geht sofort in Treuhand; das Angebot gilt {data.cfg.offerHours} Stunden.</p>
+      <p className="text-xs text-ink2 mt-1">{side === "buy" ? "Deine Anzahlung" : "Dein Pfand"} ({fmtNum(data.cfg.depositShare * 100)} %) geht sofort in Treuhand; das Angebot gilt {b ? `${fmtNum(b.offerHours)} ${b.offerHours === 1 ? "Stunde" : "Stunden"} (bis ${when(b.offerUntilMs, Date.now())} Uhr)` : `${data.cfg.offerHours} Stunden`}.</p>
       {done && <p className="text-moos text-sm mt-1 font-semibold" role="status">{done}</p>}
       <div className="flex justify-end mt-2">
         <Button disabled={!okPrice || qty < data.cfg.minQty || propose.busy || !base.market.unlocked} onClick={async () => {
@@ -155,5 +155,38 @@ function ProposeForm({ base, data }: { base: BaseData; data: ContractsData }) {
       </div>
       <ErrorLine text={propose.error} code={propose.code} />
     </div>
+  );
+}
+
+/** Vorschau eines eigenen Vertragsangebots: Beträge nach Richtung, Sicherheit, Abfahrt und Ankunft (bei Annahme jetzt). */
+function ProposeQuote({ side, qty, price, fee, course, depositShare, dueAtMs, convoyHours }: {
+  side: "buy" | "sell"; qty: number; price: number; fee: number; course: number; depositShare: number; dueAtMs: number; convoyHours: number | null;
+}) {
+  const now = Date.now();
+  const gross = qty * price;
+  const feeCr = side === "sell" ? gross * fee : 0;
+  const diff = course > 0 ? (price / course - 1) * 100 : 0;
+  const vs = Math.abs(diff) < 0.05 ? "wie der Börsenkurs" : `${fmtNum(Math.abs(diff), 1)} % ${diff > 0 ? "über" : "unter"} Börse`;
+  const departs = convoyHours ? dueAtMs - convoyHours * 3_600_000 : null;
+  return (
+    <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-sm mt-1" data-testid="propose-quote">
+      <dt className="text-ink2">Preis je Einheit</dt><dd className="mono text-right">{fmtNum(price, 3)}<span className="block text-[12px] text-ink2 font-sans">{vs}</span></dd>
+      {side === "sell" ? <>
+        <dt className="text-ink2">Erlös brutto</dt><dd className="mono text-right">{kr(gross)}</dd>
+        <dt className="text-ink2">Gebühr {fmtNum(fee * 100, 1)} %</dt><dd className="mono text-right">− {kr(feeCr)}</dd>
+        <dt className="text-ink2">Erlös netto</dt><dd className="mono text-right font-semibold">{kr(gross - feeCr)}</dd>
+        <dt className="text-ink2">Pfand jetzt</dt><dd className="mono text-right">{kr(gross * depositShare)}</dd>
+      </> : <>
+        <dt className="text-ink2">Preis</dt><dd className="mono text-right">{kr(gross)}</dd>
+        <dt className="text-ink2">Gebühr</dt><dd className="mono text-right">trägt der Verkäufer</dd>
+        <dt className="text-ink2">Gesamt</dt><dd className="mono text-right font-semibold">{kr(gross)}</dd>
+        <dt className="text-ink2">Anzahlung jetzt</dt><dd className="mono text-right">{kr(gross * depositShare)}</dd>
+      </>}
+      {departs !== null && <><dt className="text-ink2">Abfahrt</dt><dd className="text-right">{when(departs, now)} Uhr</dd></>}
+      <dt className="text-ink2">Ankunft</dt><dd className="text-right">{when(dueAtMs, now)} Uhr</dd>
+      <dd className="col-span-2 text-xs text-ink2 mt-0.5">{side === "sell"
+        ? "Das Pfand bekommst du bei Lieferung zurück; es verfällt anteilig, wenn du nicht lieferst. Ein Verlust unterwegs geht zulasten des Käufers."
+        : "Die Anzahlung wird auf den Preis angerechnet; der Rest wird bei der Abfahrt abgebucht. Lieferung per Konvoi – den Verlust unterwegs trägst du; Geleitschutz möglich."}</dd>
+    </dl>
   );
 }

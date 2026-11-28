@@ -44,7 +44,7 @@ test("Probekampf: „Was fehlt zum Sieg?“ nennt, was fehlt; „Ausbilden“ w�
   if (rate < 10) expect(asked).toContain("aussichtslos");
 
   // Einschätzung und Probekampf nennen dieselbe Siegchance.
-  await expect(page.getByTestId("einschaetzung")).toContainText(/Probekampf: \d+ % Sieg|Ohne Landungsschiff/, { timeout: 15000 });
+  await expect(page.getByTestId("einschaetzung")).toContainText(/Probekampf: \d+ % Siegchance|Ohne Landungsschiff/, { timeout: 15000 });
   await page.getByRole("button", { name: "Probekampf", exact: true }).click();
   await expect(page.getByTestId("sim-siegchance")).toBeVisible();
   await page.getByRole("button", { name: "Was fehlt zum Sieg?" }).click();

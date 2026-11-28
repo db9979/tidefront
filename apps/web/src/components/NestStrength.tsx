@@ -70,7 +70,7 @@ export function Strength({ balance, units, level, lagebild, weather, modifiers, 
   }
   const rows: [string, number, number][] = [["See", sea, enemySea], ["Land", land, enemyLand]];
   const noLanding = space === 0 || troops === 0;
-  const probe = rate === null ? "" : ` (Probekampf: ${fmtNum(Math.round(rate * 100))} % Sieg)`;
+  const probe = rate === null ? "" : ` (Probekampf: ${fmtNum(Math.round(rate * 100))} % Siegchance)`;
   const verdict = noLanding ? ["Ohne Landungsschiff und Truppen kein Sieg und keine Beute.", "text-red-300"]
     : rate === null ? ["Einschätzung rechnet …", "text-slate-400"]
     : rate >= 0.8 ? [`Gute Aussichten${probe}.`, "text-emerald-300"] : rate >= 0.5 ? [`Knapp – mit Verlusten rechnen${probe}.`, "text-brass-300"] : rate >= 0.1 ? [`Riskant – der Verband ist wohl zu schwach${probe}.`, "text-red-300"] : [`Aussichtslos – der Verband ist zu schwach${probe}.`, "text-red-300"];

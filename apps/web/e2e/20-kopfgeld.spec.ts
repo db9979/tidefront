@@ -53,7 +53,7 @@ test("Kopfgeld auf die Spitze: Rangliste, Kartenblatt und Missionsplanung", asyn
   await tapHex(page, player, target!);
   await expect(page.getByTestId("pvp-hint").getByText(/Kopfgeld \+50 %/)).toBeVisible({ timeout: 20_000 }); // unter Parallel-Last langsam
   await expectNoHorizontalOverflow(page, "Karte mit Kopfgeld");
-  await page.getByRole("button", { name: "Mission planen" }).click();
+  await page.getByRole("button", { name: "Planen", exact: true }).click();
 
   // Missionsplanung: Kopfgeld, Mutfaktor und die Warnung zum Anfängerschutz.
   await expect(page.getByRole("heading", { name: "Mission planen" })).toBeVisible();

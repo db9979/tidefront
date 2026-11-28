@@ -124,7 +124,7 @@ export function AdminMail() {
         {/* Zwei gleich breite, einzeilige Knöpfe – auch auf schmalen iPhones kein Umbruch. */}
         <div className="grid grid-cols-2 gap-2 mt-1">
           <Button onClick={() => save()} className="whitespace-nowrap px-2 tracking-[0.06em]">Speichern</Button>
-          <Button kind="secondary" onClick={test} className="whitespace-nowrap px-2 tracking-[0.06em]">Testmail</Button>
+          <Button kind="secondary" onClick={test} className="whitespace-nowrap px-2 tracking-[0.06em]">Test-E-Mail senden</Button>
           {d.passwordSet && <Button kind="ghost" onClick={() => save(true)} className="col-span-2 whitespace-nowrap tracking-[0.06em]">Passwort löschen</Button>}
         </div>
         <ErrorLine text={error} />

@@ -13,6 +13,7 @@ import {
 import { raidFinale } from "../src/bots-finale.ts";
 import { botsConfig } from "../src/bots-core.ts";
 import type { TurnCtx } from "../src/bots-war.ts";
+import { legacyFreeCoast } from "./legacy-coast.ts";
 
 const url = process.env.TEST_DATABASE_URL;
 const HOUR = 3600000;
@@ -24,12 +25,7 @@ const key = () => `fin${++keyN}-${Date.now()}`;
 const FLEET = { korvette: 40, zerstoerer: 8 };
 
 function freeCoast(skip: number): { col: number; row: number } {
-  const nests = new Set(nestSites().map((n) => `${n.col},${n.row}`));
-  let k = 0;
-  for (let row = 10; row < ROWS; row++) for (let col = 0; col < COLS; col++) {
-    if (isCoast(col, row) && !nests.has(`${col},${row}`) && k++ === skip) return { col, row };
-  }
-  throw new Error("no coast");
+  return legacyFreeCoast(skip); // Karte 2: Lage wie bis 0.50 (legacy-coast.ts)
 }
 
 async function patchBase(baseId: number, patch: (s: BaseState) => void) {
@@ -266,7 +262,7 @@ test("Versenkung (Finale vorgezogen per Verwaltung): Geschwader, dann Flaggschif
 
 test("Sammelangriff aufs Flaggschiff: ein Kampf aus dem gemeinsamen K, Schatz und Beute nach Beitrag ohne Laderaum, Allianz in der Ruhmeshalle", async () => {
   const x = await newPlayer("Erster", 340);
-  const y = await newPlayer("Zweiter", 342);
+  const y = await newPlayer("Zweiter", 344); // Karte 2: 342 rückt zu nah an „Erster“
   const al = (await createAlliance(engine, x.playerId, { name: "Leviathanjaeger", tag: "LJ" })).allianceId;
   await db.insert(tables.allianceMember).values({ playerId: y.playerId, allianceId: al, role: "mitglied" });
   const r = await startFinaleNow(engine, 0);

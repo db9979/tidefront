@@ -80,7 +80,7 @@ function HelpGroup({ onHandbook }: { onHandbook: () => void }) {
         <ul className="text-sm space-y-2">
           <li><button type="button" className={link} onClick={onHandbook}>Handbuch öffnen</button> – Regeln und Kapitel</li>
           <li><button type="button" className={link} onClick={() => setNews(true)}>Was ist neu?</button> – Änderungen je Version</li>
-          <li><button type="button" className={link} onClick={requestBugReport}>Fehler melden</button> – mit Screenshot (auch im Menü)</li>
+          <li><button type="button" className={link} onClick={requestBugReport}>Fehler melden</button> – mit Bildschirmfoto (auch im Menü)</li>
         </ul>
       </Card>
       <Card title="Tastaturkürzel" collapsible storageKey="einstellungen-kuerzel" defaultOpen={false} summary="1–5 Reiter, A abholen, Esc schließen …">

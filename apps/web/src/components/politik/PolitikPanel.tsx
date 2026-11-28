@@ -6,6 +6,7 @@ import { trpcClient } from "../../lib/trpc.ts";
 import { useCommand } from "../../lib/command.ts";
 import { fmtDuration, fmtRange, fmtTime, useCountdownNow } from "../../lib/time.ts";
 import { Icon } from "../../icons.tsx";
+import { nOf } from "../../lib/names.ts";
 import { Badge, Button, ErrorLine } from "../../ui.tsx";
 import { politikInvalidate, usePolitik, type PolitikOverview } from "./use-politik.ts";
 import { RufCard } from "./RufCard.tsx"; // Stufe 2: globaler Ruf (Saison → Welt)
@@ -106,14 +107,14 @@ function SessionResult({ s, now }: { s: Session; now: number }) {
         <strong className="font-serif text-[16px]">Seerat: {name(s.result ?? t.winner)}</strong>
         {s.effectStartMs !== null && s.effectEndMs !== null && <span className="text-xs text-ink2">{fmtRange(s.effectStartMs, s.effectEndMs, now)}</span>}
       </div>
-      <p className="text-xs text-ink2">{t.quorumMet ? `${t.voted} Stimmen (mindestens ${t.quorum} nötig).` : `Zu wenige Stimmen (${t.voted} von ${t.quorum}) – es gilt die Vorgabe.`}</p>
+      <p className="text-xs text-ink2">{t.quorumMet ? `${nOf(t.voted, "Stimme", "Stimmen")} (mindestens ${t.quorum} nötig).` : `Zu wenige Stimmen (${t.voted} abgegeben, ${t.quorum} nötig) – es gilt die Vorgabe.`}</p>
       <ul className="mt-1 space-y-1">
         {s.options.map((o) => {
           const w = t.weights[o.key] ?? 0;
           return (
             <li key={o.key} className="text-xs">
               <div className="flex justify-between gap-2"><span className={o.key === (s.result ?? t.winner) ? "font-semibold" : ""}>{o.name}</span>
-                <span className="mono">{t.humanVotes[o.key] ?? 0} Stimmen · Gewicht {String(w).replace(".", ",")}</span></div>
+                <span className="mono">{nOf(t.humanVotes[o.key] ?? 0, "Stimme", "Stimmen")} · Gewicht {String(w).replace(".", ",")}</span></div>
               <div className="h-1.5 bg-inset border border-rule"><div className="h-full bg-see" style={{ width: `${(w / total) * 100}%` }} /></div>
             </li>
           );
@@ -130,7 +131,7 @@ function PaktOffer({ offer }: { offer: PolitikOverview["pakte"][number] }) {
   const accept = useCommand((i: { key: string; id: number }) => trpcClient.politik.acceptPakt.mutate({ id: i.id }) as Promise<Res>, politikInvalidate);
   const decline = useCommand((i: { key: string; id: number }) => trpcClient.politik.declinePakt.mutate({ id: i.id }) as Promise<Res>, politikInvalidate);
   return (
-    <div className="mb-2 rounded-lg border border-moos p-2.5" data-testid="pakt-offer" role="group" aria-label={`Paktangebot ${offer.kiName}`}>
+    <div className="mb-2 rounded-lg border border-moos p-2.5" data-testid="pakt-offer" role="group" aria-label={`Paktangebot von ${offer.kiName}`}>
       <p className="text-sm"><strong>{offer.kiName}</strong> ({offer.profileText}) bietet dir einen <strong>Nichtangriffspakt</strong> an – dein Ansehen bei ihm ist „Vertraut“. Gegenseitige Überfälle sind dann ausgeschlossen; Kündigung mit 24 h Frist.</p>
       <div className="flex flex-wrap gap-2 mt-2 justify-end">
         <Button kind="ghost" className="whitespace-nowrap px-3" disabled={decline.busy || accept.busy} onClick={() => void decline.run({ id: offer.id })}>Ablehnen</Button>

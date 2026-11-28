@@ -41,7 +41,7 @@ export function ConvoyProbe({ cargo, escort, base }: { cargo: Counts; escort: Co
             <span className={`block ${result.probe.winRate >= ESCORT_TARGET ? "text-moos" : "text-siegel"}`}>
               Geleit (<CountsLine counts={escort} />) hält in <strong>{pct(result.probe.winRate)}</strong> der Probekämpfe
               {result.probe.winRate < 1 ? <>; unterliegt es, gehen {pct(lossShare(b!, true))} der Ladung verloren</> : null}.
-              {result.probe.avgLostValue >= 0.5 ? <> Erwartete Schiffsverluste je Überfall ~{fmtNum(Math.round(result.probe.avgLostValue))} T.</> : null}
+              {result.probe.avgLostValue >= 0.5 ? <> Erwartete Schiffsverluste je Überfall etwa {fmtNum(Math.round(result.probe.avgLostValue))} Taler.</> : null}
             </span>
           ) : <span className="block text-ink2">Unbekannte Einheit – kein Probekampf.</span>}
           <span className="block text-ink2">Probekampf ohne Wetter, {fmtNum(ESCORT_VERIFY_RUNS)} Läufe; Kriegsgegner sind nicht eingerechnet.</span>

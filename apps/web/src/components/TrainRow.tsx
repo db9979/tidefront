@@ -74,7 +74,7 @@ export function TrainGroup({ builtIn, title, base, balance, now }: { builtIn: st
               const rest = got > 0 ? `der restlichen ${fmtNum(order.count - got)} × ${label(order.id)} (${fmtNum(got)} bleiben)` : `von ${fmtNum(order.count)} × ${label(order.id)}`;
               if (confirm(cancelQuestion(`Ausbildung ${rest}`, loss))) void cancel.run({ builtIn });
             }}
-          >Abbruch</Button>
+          >Abbrechen</Button>
         </div>
       )}
       <ErrorLine text={cancel.error} code={cancel.code} />
@@ -160,7 +160,7 @@ function TrainRow(props: { id: string; have: number; away: number; base: BaseDat
             {/* Gesperrt mit Grund (ab Menge 1): Antippen klappt „Was hilft?“ auf. */}
             <button type="button" className={`tap shrink-0 rounded-lg btn-secondary px-2 font-display uppercase text-[12px] tracking-[0.06em] disabled:opacity-45 ${why && n >= 1 ? "opacity-45" : ""}`} disabled={cmd.busy || n < 1} aria-disabled={!!why || undefined}
               onClick={async () => { if (why) return setHelp(!help); const r = await cmd.run({ id: props.id, count: n }); if (r) setN(0); }}>
-              Bauen
+              Ausbilden
             </button>
           </div>
         )}

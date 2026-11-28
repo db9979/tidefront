@@ -21,7 +21,7 @@ export function readerValue(prices: Prices | null, giveAsset: string, giveQty: n
   return prices ? market.tradeValue(giveAsset, giveQty, getAsset, getQty, prices) : null;
 }
 
-/** „du gibst 1.240 T, bekommst 1.180 T – 5 % unter Börse“, bei über 20 % Abweichung mit deutlichem Hinweis. */
+/** „du gibst 1.240 Taler, bekommst 1.180 Taler – 5 % unter Börse“, bei über 20 % Abweichung mit deutlichem Hinweis. */
 export function ValueLine({ v, you = "du" }: { v: market.TradeValue | null; you?: string }) {
   if (!v) return null;
   const pct = Math.round(Math.abs(v.pct));

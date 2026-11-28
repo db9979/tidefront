@@ -2,7 +2,7 @@
 // „U. Seewege und Bordsicht“ in packages/game-core/ENTSCHEIDUNGEN-4.md). Rein und deterministisch: Server und Oberfläche
 // rechnen dieselbe Route; der Server speichert sie im Missionsplan (Hex-Liste + Länge), die Karte zeichnet sie nach.
 //
-// Befahrbar: See, Küste und die Passagen (PASSAGES, nur für die Wegsuche – das Gelände ändert sich NIE). Küstenfelder
+// Befahrbar: See, Küste und die Passagen (PASSAGES, nur für die Wegsuche – sie ändern das Gelände nicht). Küstenfelder
 // sind Uferstreifen: Ein Schiff fährt an ihnen entlang, aber nicht quer über eine Landenge. Darum gelten zwei Regeln:
 //  1. Zwischen zwei Küstenfeldern nur, wenn sie ein gemeinsames Wasserfeld (See/Passage) berühren (am Ufer entlang).
 //  2. Durch ein Küstenfeld hindurch (nicht Start/Ziel) nur, wenn Ein- und Ausfahrt rund um das Feld über Wasserfelder
@@ -11,7 +11,8 @@
 // Hex-Kette geglättet (Sichtlinie über Wasser): Auf offener See ist die Route die Luftlinie, Umwege nur um Land.
 // Ziel nicht per See erreichbar (Binnenmeer ohne Verbindung): Fahrt zum erreichbaren Feld mit der kürzesten
 // Luftlinie zum Ziel, das letzte Stück gerade (Landung über Land); `partial` = true.
-import { TRADE_PORTS } from "./coast.ts";
+import { tradePortHexes } from "./site-remap.ts";
+import { deepInland, nearWater } from "./searoute-geo.ts";
 import { COLS, ROWS, hexAtLonLat, hexAtXY, hexCenter, hexCenterXY, hexDistanceKm, hexIndex, inGrid, terrainMap, type Hex } from "./index.ts";
 
 /** Gespeicherte Route: Wegpunkte (Feld-Spalte, -Zeile) von Start bis Ziel und Länge in km (Großkreis je Abschnitt). */
@@ -31,6 +32,7 @@ export const PASSAGES: readonly (readonly [number, number, string])[] = [
   [1.5, 51.0, "Straße von Dover"], [0.5, 50.6, "Ärmelkanal"],
   [29.0, 41.1, "Bosporus"], [28.0, 40.8, "Marmarameer"], [26.4, 40.2, "Dardanellen"],
   [32.3, 31.3, "Suezkanal (Port Said)"], [32.3, 30.6, "Suezkanal (Ismailia)"], [32.5, 29.95, "Suezkanal (Suez)"],
+  [32.7, 29.5, "Golf von Suez (Nord)"], [32.9, 29.0, "Golf von Suez (Mitte)"], [33.6, 27.9, "Golf von Suez (Süd)"],
   [12.7, 55.9, "Öresund"], [10.9, 55.4, "Großer Belt"],
   [15.6, 38.2, "Straße von Messina"], [36.5, 45.3, "Straße von Kertsch"],
 ];
@@ -48,6 +50,8 @@ interface Grid {
   step: Float32Array;
   lat: Float64Array;
   lon: Float64Array;
+  /** Küste → Küste nahe am Wasser (searoute-geo.ts): -1 = noch nicht geprüft, 0 = quer über Land, 1 = am Ufer. */
+  shore: Int8Array;
 }
 let grid: Grid | null = null;
 let passageSet: Set<number> | null = null;
@@ -83,7 +87,7 @@ function buildGrid(): Grid {
       step[i * 6 + d] = hexDistanceKm({ col, row }, { col: nc, row: nr });
     }
   }
-  grid = { kind, nb, step, lat, lon };
+  grid = { kind, nb, step, lat, lon, shore: new Int8Array(N * 6).fill(-1) };
   return grid;
 }
 
@@ -114,13 +118,28 @@ function stepOk(g: Grid, a: number, d: number): boolean {
   // Küste → Küste: gemeinsame Nachbarn sind die Ringnachbarn d-1 und d+1 von a.
   const l = g.nb[a * 6 + ((d + 5) % 6)];
   const r = g.nb[a * 6 + ((d + 1) % 6)];
-  return (l >= 0 && g.kind[l] === 2) || (r >= 0 && g.kind[r] === 2);
+  if (!((l >= 0 && g.kind[l] === 2) || (r >= 0 && g.kind[r] === 2))) return false;
+  // Karte 2: nicht quer über eine schmale Halbinsel (echte Küstenlinie, searoute-geo.ts).
+  const k = a * 6 + d;
+  if (g.shore[k] < 0) {
+    const pa = hexCenterXY(a % COLS, Math.floor(a / COLS));
+    const pb = hexCenterXY(b % COLS, Math.floor(b / COLS));
+    g.shore[k] = nearWater(pa.x, pa.y, pb.x, pb.y) ? 1 : 0;
+  }
+  return g.shore[k] === 1;
 }
 
 /** Regel 2: Durchfahrt durch Küstenfeld c von Richtung din (Nachbar, aus dem man kam) nach dout. */
 function throughOk(g: Grid, c: number, din: number, dout: number): boolean {
-  if (din === dout) return true;
+  // Karte 2: keine Kehrtwende im Küstenfeld (sonst ließe sich über einen anderen Einfahrtszustand quer durch eine
+  // schmale Halbinsel weiterfahren).
+  if (din === dout) return false;
   const water = (k: number) => { const n = g.nb[c * 6 + k]; return n >= 0 && g.kind[n] === 2; };
+  // Karte 2: Scharfe Wende um eine Ecke (Ein- und Ausfahrt benachbart) nur, wenn eins der beiden Felder Wasser ist –
+  // sonst wechselte der Verband über eine Kette von Küstenfeldern die Seite einer schmalen Halbinsel (Italien).
+  if ((din + 1) % 6 === dout || (dout + 1) % 6 === din) {
+    if (!water(din) && !water(dout)) return false;
+  }
   let ok = true;
   for (let k = (din + 1) % 6; k !== dout; k = (k + 1) % 6) if (!water(k)) { ok = false; break; }
   if (ok) return true;
@@ -230,6 +249,7 @@ function clearLine(a: number, b: number, allowed: Set<number>): boolean {
     if (!inGrid(p.col, p.row)) return false;
     const h = hexIndex(p.col, p.row);
     if (g.kind[h] !== 2 && !allowed.has(h)) return false;
+    if (g.kind[h] !== 2 && deepInland(x, y)) return false; // Karte 2: Abkürzung nicht quer über eine Halbinsel
   }
   return true;
 }
@@ -382,8 +402,8 @@ export function loopRouteHexes(waypoints: readonly { col: number; row: number }[
  */
 export function nearestTradePortBySea(h: Hex): { name: string; distanceKm: number; col: number; row: number } {
   let best = { name: "", distanceKm: Infinity, col: h.col, row: h.row };
-  for (const [lon, lat, name] of TRADE_PORTS) {
-    const p = hexAtLonLat(lon, lat);
+  for (const p of tradePortHexes()) {
+    const name = p.name;
     const km = Math.max(hexDistanceKm(h, p), seaRoute(p, h).km);
     if (km < best.distanceKm) best = { name, distanceKm: km, col: p.col, row: p.row }; // Feld: Abfahrt des Börsenkonvois
   }
@@ -392,9 +412,8 @@ export function nearestTradePortBySea(h: Hex): { name: string; distanceKm: numbe
 
 /** Name des Handelshafens auf einem Feld (Absender eines Börsenkonvois), sonst null. */
 export function tradePortNameAt(col: number, row: number): string | null {
-  for (const [lon, lat, name] of TRADE_PORTS) {
-    const p = hexAtLonLat(lon, lat);
-    if (p.col === col && p.row === row) return name;
+  for (const p of tradePortHexes()) {
+    if (p.col === col && p.row === row) return p.name;
   }
   return null;
 }

@@ -259,7 +259,7 @@ export async function fieldArrive(tx: Tx, m: MissionRowLike, plan: Mission, orig
   if (prevOwner !== null) {
     const lost = destroyed;
     await systemMessage(tx, notify, [prevOwner], lost ? `${name} verloren` : `${name} gehalten`,
-      lost ? `${attackerName} hat deine Besatzung auf ${name} geschlagen.${outcome === "captured" ? " Das Feld gehört jetzt ihm." : " Das Feld ist wieder neutral."}`
+      lost ? `${attackerName} hat deine Besatzung auf ${name} geschlagen${outcome === "captured" ? " und das Feld übernommen." : ". Das Feld ist wieder neutral."}`
         : `Deine Besatzung auf ${name} hat den Angriff von ${attackerName} abgewiesen.`);
     push.push(pushNotice(prevOwner, "attack", lost ? `${name} verloren` : `${name} gehalten`, `Angreifer: ${attackerName}.`, "berichte", reportId));
     notify.push([[prevOwner], "reports"], [[prevOwner], "missions"], [[prevOwner], "base"]);

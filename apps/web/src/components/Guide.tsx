@@ -45,16 +45,16 @@ export const STEPS: Step[] = [
   { id: "strom", icon: "kraftwerk", title: "Kraftwerk bauen", why: "Zuerst Strom: Stahlwerk, Raffinerie, Chipfabrik und Versorgungshof brauchen ihn. Ohne Kraftwerk liefern sie nichts – es läuft nur die kleine Grundproduktion.", action: { kind: "building", id: "kraftwerk" }, actionText: "Zum Kraftwerk" },
   { id: "stahl", icon: "stahlwerk", title: "Stahlwerk bauen", why: "Stahl ist der wichtigste Rohstoff. Fast jeder Ausbau und jedes Schiff braucht ihn. Mit dem Kraftwerk läuft es sofort mit voller Leistung.", action: { kind: "building", id: "stahlwerk" }, actionText: "Zum Stahlwerk" },
   { id: "basis", icon: "versorgungshof", title: "Raffinerie und Versorgungshof", why: "Treibstoff brauchst du für jede Mission, Proviant ernährt deine Truppen.", action: { kind: "building", id: "raffinerie" }, actionText: "Ausbauen" },
-  { id: "kz", icon: "kommandozentrale", title: "Kommandozentrale auf Stufe 1", why: "Sie hebt den Deckel für alle anderen Gebäude und gibt mehr Kommandopunkte für größere Verbände.", action: { kind: "building", id: "kommandozentrale" }, actionText: "Zur Kommandozentrale" },
+  { id: "kz", icon: "kommandozentrale", title: "Kommandozentrale auf Stufe 1", why: (bal) => `Kein Gebäude darf mehr als ${fmtNum(bal?.building.levelCapAboveCommand ?? 3)} Stufen über der Kommandozentrale liegen. Ihr Ausbau erlaubt also höhere Stufen bei allen anderen Gebäuden und gibt mehr Kommandopunkte für größere Verbände.`, action: { kind: "building", id: "kommandozentrale" }, actionText: "Zur Kommandozentrale" },
   { id: "kaserne", icon: "kaserne", title: "Kaserne bauen", why: "Nur Bodentruppen können landen, siegen und Beute holen – und deinen Hafen halten.", action: { kind: "building", id: "kaserne" }, actionText: "Zur Kaserne" },
-  { id: "wache", icon: "schuetzen", title: `${GOALS.schuetzen} Schützen ausbilden`, why: `Schützen halten deinen Hafen und erobern Piratennester. Mit ${GOALS.schuetzen} Schützen gelingt der erste Überfall auf ein Nest der Stufe 1 (mit 20 fast nie) – und nach dem Anfängerschutz hältst du mehr Überfälle des Kartells auf.`, action: { kind: "tab", tab: "truppen", seg: "ausbilden" }, actionText: "Zur Kaserne" },
+  { id: "wache", icon: "schuetzen", title: `${GOALS.schuetzen} Schützen ausbilden`, why: `Schützen verteidigen deinen Hafen und überfallen Piratennester. Mit ${GOALS.schuetzen} Schützen gelingt der erste Überfall auf ein Nest der Stufe I (mit 20 fast nie) – und nach dem Anfängerschutz hältst du mehr Überfälle des Kartells auf.`, action: { kind: "tab", tab: "truppen", seg: "ausbilden" }, actionText: "Zur Kaserne" },
   { id: "werft", icon: "werft", title: "Werft bauen", why: "Ohne Schiffe kommst du nicht übers Meer – weder zum Plündern noch zum Handeln.", action: { kind: "building", id: "werft" }, actionText: "Zur Werft" },
   { id: "flotte", icon: "landungsschiff", title: `${GOALS.korvette} Korvetten und ${GOALS.landungsschiff} Landungsschiff`, why: (bal) => {
     const l = bal?.units.landungsschiff;
-    return `Das Landungsschiff bringt ${fmtNum(l?.troopSpace ?? 100)} Plätze Truppen an Land und ${fmtNum(l?.cargo ?? 4000)} Beute heim, Korvetten schützen es vor den Schnellbooten stärkerer Nester.`;
+    return `Das Landungsschiff bringt Truppen für ${fmtNum(l?.troopSpace ?? 100)} Plätze an Land (ein Schütze braucht einen Platz) und bis zu ${fmtNum(l?.cargo ?? 4000)} Einheiten Beute heim. Korvetten schützen es vor den Schnellbooten stärkerer Nester.`;
   }, action: { kind: "tab", tab: "truppen", seg: "ausbilden" }, actionText: "Schiffe bauen" },
-  { id: "ausfahrt", icon: "ueberfall", title: "Überfall auf das Start-Nest losschicken", why: "Ein Nest der Stufe 1 liegt höchstens 300 km entfernt. „Los“ öffnet die Planung mit dem Nest als Ziel und schlägt den kleinsten Verband aus deinem Bestand vor, der im Probekampf mindestens 9 von 10 Kämpfen gewinnt. Fehlt noch etwas, steht dort, was.", action: { kind: "tab", tab: "truppen", seg: "einsatz" }, actionText: "Überfall planen" },
-  { id: "nest", icon: "kartell", title: "Ein Piratennest Stufe 1 überfallen", why: nestWhy, action: { kind: "tab", tab: "truppen", seg: "einsatz" }, actionText: "Zu den Nestern in der Nähe" },
+  { id: "ausfahrt", icon: "ueberfall", title: "Überfall auf das Start-Nest losschicken", why: "Ein Nest der Stufe I liegt höchstens 300 km entfernt. „Los“ öffnet die Planung mit dem Nest als Ziel und schlägt den kleinsten Verband aus deinem Bestand vor, der im Probekampf mindestens 9 von 10 Kämpfen gewinnt. Fehlt noch etwas, zeigt die Planung, was.", action: { kind: "tab", tab: "truppen", seg: "einsatz" }, actionText: "Überfall planen" },
+  { id: "nest", icon: "kartell", title: "Ein Piratennest der Stufe I überfallen", why: nestWhy, action: { kind: "tab", tab: "truppen", seg: "einsatz" }, actionText: "Zu den Nestern in der Nähe" },
   { id: "hafen", icon: "hafenkommandantur", title: "Hafenkommandantur auf Stufe 3", why: "Öffnet die Börse: Überschüsse verkaufen, Fehlendes kaufen. Jede zweite Stufe bringt einen Missionsplatz.", action: { kind: "building", id: "hafenkommandantur" }, actionText: "Zur Hafenkommandantur" },
   { id: "schutz", icon: "radarstation", title: "Radarstation und Tiefbunker", why: "Das Radar warnt vor Angriffen, der Bunker schützt einen Grundstock vor Plünderung.", action: { kind: "building", id: "radarstation" }, actionText: "Zur Radarstation" },
 ];
@@ -65,7 +65,7 @@ function nestWhy(bal: Balance | undefined): string {
   const crew = n
     ? Object.entries(n).filter(([k, v]) => k !== "loot" && typeof v === "number" && v > 0).map(([k, v]) => `${fmtNum(v as number)} ${countLabel(k, v as number)}`).join(" und ")
     : "einige Schnellboote und Milizionäre";
-  return `Nester liegen an den Küsten; eines der Stufe 1 liegt höchstens 300 km von deinem Hafen entfernt. Stufe 1 hat ${crew}. Empfohlen: ein Landungsschiff mit mindestens ${GOALS.schuetzen} Schützen, dazu deine Korvetten. Unter Truppen → Einsatz → „Nester in der Nähe“ steht der passende Verband mit seiner Siegchance aus dem Probekampf.`;
+  return `Nester liegen an den Küsten; eines der Stufe I liegt höchstens 300 km von deinem Hafen entfernt. Stufe I hat ${crew}. Empfohlen: ein Landungsschiff mit mindestens ${GOALS.schuetzen} Schützen, dazu deine Korvetten. Unter Truppen → Einsatz → „Nester in der Nähe“ steht der passende Verband mit seiner Siegchance aus dem Probekampf.`;
 }
 
 const whyText = (s: Step, bal: Balance | undefined) => (typeof s.why === "function" ? s.why(bal) : s.why);
@@ -147,7 +147,7 @@ export function Guide({ base: snap, onAction }: { base: BaseData; onAction: (a: 
                 <span className="block text-sm font-semibold truncate">{s.title}</span>
                 <span className="block text-xs"><ResChips values={byId.get(s.id)!.reward} /></span>
                 {overflowOf(base, byId.get(s.id)!.reward) > 0 && (
-                  <span className="block text-[11px] text-messing">Lager zu voll: {fmtNum(overflowOf(base, byId.get(s.id)!.reward))} verfielen – die Belohnung bleibt die ganze Saison abholbar.</span>
+                  <span className="block text-[11px] text-messing">Lager zu voll: {fmtNum(overflowOf(base, byId.get(s.id)!.reward))} würden verfallen – die Belohnung bleibt die ganze Saison abholbar.</span>
                 )}
               </span>
               <Button className="shrink-0" disabled={busy} onClick={() => void claim.run({ stepId: s.id })}>Abholen</Button>

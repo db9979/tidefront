@@ -30,7 +30,7 @@ test("Missionsplanung zeigt den Seeweg und zeichnet die Route; die Karte zeichne
     await page.getByRole("navigation").getByRole("button", { name: "Karte" }).click();
     await tapHex(page, player, target!);
     await expect(page.getByText(/Piratennest/).first()).toBeVisible();
-    await page.getByRole("button", { name: "Mission planen" }).click();
+    await page.getByRole("button", { name: "Planen", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Mission planen" })).toBeVisible();
     await page.getByRole("listitem").filter({ hasText: /^Korvette\d/ }).getByRole("button", { name: "alle" }).click();
     // Weglänge der Route und gezeichnete Route auf der Planungskarte.

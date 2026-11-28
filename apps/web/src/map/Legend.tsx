@@ -27,8 +27,8 @@ const GROUPS: { title: string; items: Item[] }[] = [
       { icon: <TacticalIcon kind="wreck" />, text: "Wrackfeld, bergbar" },
       { icon: <TacticalIcon kind="port" />, text: "Handelshafen der Börse" },
       { icon: <><TacticalIcon kind="ship" size={22} /><TacticalIcon kind="shipBack" size={22} /></>, text: "Eigener Verband: Hinfahrt, Rückfahrt – antippen für Details" },
-      { icon: <><ConvoyMark fill="#2d5b7a" /><ConvoyMark fill="#a8331f" /></>, text: "Konvoi (Börse, Vertrag, Handel, Transport, Feldertrag) mit gestrichelter Route über Wasser: blau eigener, rot Kriegsgegner (abfangbar), dunkel mit Geleit – antippen für Details" },
-      { icon: <ConvoyMark fill="#fbf8f0" />, text: "Heller Konvoi mit Schild „Konvoi · klein/mittel/groß“: fremder Konvoi in Sensorreichweite, ohne Route; Ladung genau erst mit Lagebild" },
+      { icon: <><ConvoyMark fill="var(--tf-art-see)" /><ConvoyMark fill="var(--tf-art-siegel)" /></>, text: "Konvoi (Börse, Vertrag, Handel, Transport, Feldertrag) mit gestrichelter Route über Wasser: blau eigener, rot Kriegsgegner (abfangbar), dunkel mit Geleit – antippen für Details" },
+      { icon: <ConvoyMark fill="var(--tf-art-paper)" />, text: "Heller Konvoi mit Schild „Konvoi · klein/mittel/groß“: fremder Konvoi in Sensorreichweite, ohne Route; Ladung genau erst mit Lagebild" },
     ],
   },
   {
@@ -37,8 +37,8 @@ const GROUPS: { title: string; items: Item[] }[] = [
     items: [
       { icon: <><Icon id="oelfeld" size={22} /><Icon id="erzbucht" size={22} /></>, text: "Ölfeld (Treibstoff), Erzbucht (Stahl); Punkte darunter: Stufe 1–3" },
       { icon: <><Icon id="fischgrund" size={22} /><Icon id="elektronikwrack" size={22} /></>, text: "Fischgrund (Proviant), Elektronik-Wrack (Elektronik)" },
-      { icon: <FieldRing dashed color="#a8331f" />, text: "Rot gestrichelt: vom Kartell bewacht; grau: frei" },
-      { icon: <><FieldRing color="#18273a" /><FieldRing color="#3d6b4f" /></>, text: "Ring in Besitzerfarbe wie die Häfen; Linien und Hof: Einflusszone einer Allianz" },
+      { icon: <FieldRing dashed color="var(--tf-art-siegel)" />, text: "Rot gestrichelt: vom Kartell bewacht; grau: frei" },
+      { icon: <><FieldRing color="var(--tf-art-ink)" /><FieldRing color="var(--tf-art-moos)" /></>, text: "Ring in Besitzerfarbe wie die Häfen; Linien und Hof: Einflusszone einer Allianz" },
     ],
   },
   {
@@ -79,8 +79,8 @@ const GROUPS: { title: string; items: Item[] }[] = [
       { icon: <VaneIcon pennant={false} />, text: "Windfahne: Pfeil zeigt, wohin der Wind weht; je Strich stärker, zwei Striche ab 6 Bft (Schiffe langsamer)" },
       { icon: <VaneIcon pennant />, text: "Wimpel an der Windfahne: Sturm ab 9 Bft" },
       { icon: <StormFlag />, text: "Sturmwimpel: Schiffe langsamer, Flugzeuge schwächer, am eigenen Hafen bleiben sie am Boden; rötlicher Ton: Schiffe gebremst" },
-      { icon: <Hatch d="M2 14 L14 2 M7 16 L16 7 M0 9 L9 0" color="#8c96a3" />, text: "Wolken, Striche darunter: Regen; Wolken schwächen den Luftschlag" },
-      { icon: <Hatch d="M1 6 H4 M7 6 H10 M13 6 H16 M1 11 H4 M7 11 H10 M13 11 H16" color="#2d5b7a" />, text: "Nebel: Aufklärung ungenau, Radar am eigenen Hafen kürzer" },
+      { icon: <Hatch d="M2 14 L14 2 M7 16 L16 7 M0 9 L9 0" color="var(--tf-art-luft)" />, text: "Wolken, Striche darunter: Regen; Wolken schwächen den Luftschlag" },
+      { icon: <Hatch d="M1 6 H4 M7 6 H10 M13 6 H16 M1 11 H4 M7 11 H10 M13 11 H16" color="var(--tf-art-see)" />, text: "Nebel: Aufklärung ungenau, Radar am eigenen Hafen kürzer" },
     ],
   },
 ];
@@ -88,14 +88,14 @@ const GROUPS: { title: string; items: Item[] }[] = [
 function PressureIcon() {
   return (
     <svg width="34" height="18" viewBox="0 0 34 18" aria-hidden="true">
-      <ellipse cx="17" cy="9" rx="15" ry="7.5" fill="none" stroke="#18273a" strokeOpacity={0.5} strokeWidth={1} />
-      <ellipse cx="17" cy="9" rx="9" ry="4.5" fill="none" stroke="#18273a" strokeOpacity={0.5} strokeWidth={1} />
-      <text x="17" y="12.5" textAnchor="middle" fontSize="10" fontWeight="700" fill="#a8331f" fontFamily="Fraunces, Georgia, serif">T</text>
+      <ellipse cx="17" cy="9" rx="15" ry="7.5" fill="none" stroke="var(--tf-art-ink)" strokeOpacity={0.5} strokeWidth={1} />
+      <ellipse cx="17" cy="9" rx="9" ry="4.5" fill="none" stroke="var(--tf-art-ink)" strokeOpacity={0.5} strokeWidth={1} />
+      <text x="17" y="12.5" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--tf-art-siegel)" fontFamily="Fraunces, Georgia, serif">T</text>
     </svg>
   );
 }
 
-const FRONT_HEX = { kalt: "#2f5fa3", warm: "#a8331f", okklusion: "#6b4a7a" } as const;
+const FRONT_HEX = { kalt: "var(--tf-art-see)", warm: "var(--tf-art-siegel)", okklusion: "#6b4a7a" } as const;
 
 /** Frontzeichen wie auf der Karte: Linie mit Dreiecken, Halbkreisen oder beidem im Wechsel. */
 function FrontIcon({ kind }: { kind: keyof typeof FRONT_HEX }) {
@@ -114,8 +114,8 @@ function FrontIcon({ kind }: { kind: keyof typeof FRONT_HEX }) {
 function VaneIcon({ pennant }: { pennant: boolean }) {
   return (
     <svg width="30" height="18" viewBox="0 0 30 18" aria-hidden="true">
-      <path d="M3 12 H27 M22 8.5 L27 12 L22 15.5" fill="none" stroke="#18273a" strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round" />
-      {pennant ? <path d="M3 12 L5 3 L8 12 Z" fill="#18273a" /> : <path d="M4 12 L6 4 M8 12 L10 4 M12 12 L13 8" fill="none" stroke="#18273a" strokeWidth={1.3} strokeLinecap="round" />}
+      <path d="M3 12 H27 M22 8.5 L27 12 L22 15.5" fill="none" stroke="var(--tf-art-ink)" strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round" />
+      {pennant ? <path d="M3 12 L5 3 L8 12 Z" fill="var(--tf-art-ink)" /> : <path d="M4 12 L6 4 M8 12 L10 4 M12 12 L13 8" fill="none" stroke="var(--tf-art-ink)" strokeWidth={1.3} strokeLinecap="round" />}
     </svg>
   );
 }
@@ -123,29 +123,29 @@ function VaneIcon({ pennant }: { pennant: boolean }) {
 function StormFlag() {
   return (
     <svg width="22" height="18" viewBox="0 0 22 18" aria-hidden="true">
-      <path d="M6 1 V17" stroke="#18273a" strokeWidth={1.3} />
-      <path d="M6 1.5 L17 4 L6 6.5 Z M6 8.5 L17 11 L6 13.5 Z" fill="#a8331f" />
+      <path d="M6 1 V17" stroke="var(--tf-art-ink)" strokeWidth={1.3} />
+      <path d="M6 1.5 L17 4 L6 6.5 Z M6 8.5 L17 11 L6 13.5 Z" fill="var(--tf-art-siegel)" />
     </svg>
   );
 }
 
 function FieldRing({ color, dashed }: { color: string; dashed?: boolean }) {
-  return <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="#fbf8f0" stroke={color} strokeWidth={1.8} strokeDasharray={dashed ? "3 2" : undefined} /></svg>;
+  return <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="var(--tf-art-paper)" stroke={color} strokeWidth={1.8} strokeDasharray={dashed ? "3 2" : undefined} /></svg>;
 }
 
 function FogSwatch() {
-  return <svg width="22" height="18" viewBox="0 0 22 18" aria-hidden="true"><rect x="1" y="2" width="20" height="14" fill="#5d6f82" fillOpacity={0.3} stroke="#5d6f82" strokeOpacity={0.5} /></svg>;
+  return <svg width="22" height="18" viewBox="0 0 22 18" aria-hidden="true"><rect x="1" y="2" width="20" height="14" fill="var(--tf-art-luft)" fillOpacity={0.3} stroke="var(--tf-art-luft)" strokeOpacity={0.5} /></svg>;
 }
 
 function SensorRing() {
-  return <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="#2d5b7a" strokeWidth={1.3} strokeDasharray="3 3" /></svg>;
+  return <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="var(--tf-art-see)" strokeWidth={1.3} strokeDasharray="3 3" /></svg>;
 }
 
 function UnknownNest() {
   return (
     <svg width="22" height="22" viewBox="-12 -12 24 24" aria-hidden="true">
-      <polygon points="0,-10 10,0 0,10 -10,0" fill="#fbf8f0" stroke="#18273a" strokeOpacity={0.7} strokeWidth={1.2} />
-      <text x="0" y="3.5" textAnchor="middle" fontSize="10" fontWeight="600" fill="#18273a" fontFamily="Fraunces, Georgia, serif">?</text>
+      <polygon points="0,-10 10,0 0,10 -10,0" fill="var(--tf-art-paper)" stroke="var(--tf-art-ink)" strokeOpacity={0.7} strokeWidth={1.2} />
+      <text x="0" y="3.5" textAnchor="middle" fontSize="10" fontWeight="600" fill="var(--tf-art-ink)" fontFamily="Fraunces, Georgia, serif">?</text>
     </svg>
   );
 }
@@ -153,9 +153,9 @@ function UnknownNest() {
 function FleetArrow() {
   return (
     <svg width="24" height="26" viewBox="-12 -12 24 26" aria-hidden="true">
-      <circle r="10" fill="#fbf8f0" stroke="#18273a" strokeWidth={1.2} />
-      <polygon points="0,-8 5,5 0,2 -5,5" fill="#18273a" transform="rotate(45)" />
-      <text x="0" y="13" textAnchor="middle" fontSize="7" fontWeight="600" fill="#18273a" fontFamily="'IBM Plex Mono', monospace">M</text>
+      <circle r="10" fill="var(--tf-art-paper)" stroke="var(--tf-art-ink)" strokeWidth={1.2} />
+      <polygon points="0,-8 5,5 0,2 -5,5" fill="var(--tf-art-ink)" transform="rotate(45)" />
+      <text x="0" y="13" textAnchor="middle" fontSize="7" fontWeight="600" fill="var(--tf-art-ink)" fontFamily="'IBM Plex Mono', monospace">M</text>
     </svg>
   );
 }
@@ -164,8 +164,8 @@ function FleetArrow() {
 export function UnknownNestMark({ size = 24 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="-13 -13 26 26" aria-hidden="true">
-      <path d="M0 -12 L12 0 L0 12 L-12 0 Z" fill="#fbf8f0" fillOpacity={0.85} stroke="#18273a" strokeOpacity={0.7} strokeWidth={1.2} />
-      <text x="0" y="4" textAnchor="middle" fontSize="11" fontFamily="Fraunces, serif" fontWeight="600" fill="#18273a">?</text>
+      <path d="M0 -12 L12 0 L0 12 L-12 0 Z" fill="var(--tf-art-paper)" fillOpacity={0.85} stroke="var(--tf-art-ink)" strokeOpacity={0.7} strokeWidth={1.2} />
+      <text x="0" y="4" textAnchor="middle" fontSize="11" fontFamily="Fraunces, serif" fontWeight="600" fill="var(--tf-art-ink)">?</text>
     </svg>
   );
 }
@@ -173,10 +173,10 @@ export function UnknownNestMark({ size = 24 }: { size?: number }) {
 function ConvoyMark({ fill }: { fill: string }) {
   return (
     <svg width="22" height="16" viewBox="-11 -8 22 16" aria-hidden="true">
-      <path d="M-9 0 H9 L6 4.5 H-7 Z" fill={fill} stroke="#18273a" strokeWidth={1} />
-      <rect x="-5" y="-4" width="4" height="4" fill="#fbf8f0" stroke="#18273a" strokeWidth={0.9} />
-      <rect x="0" y="-3" width="3.5" height="3" fill="#fbf8f0" stroke="#18273a" strokeWidth={0.9} />
-      <path d="M5.5 0 V-6" stroke="#18273a" strokeWidth={1} />
+      <path d="M-9 0 H9 L6 4.5 H-7 Z" fill={fill} stroke="var(--tf-art-ink)" strokeWidth={1} />
+      <rect x="-5" y="-4" width="4" height="4" fill="var(--tf-art-paper)" stroke="var(--tf-art-ink)" strokeWidth={0.9} />
+      <rect x="0" y="-3" width="3.5" height="3" fill="var(--tf-art-paper)" stroke="var(--tf-art-ink)" strokeWidth={0.9} />
+      <path d="M5.5 0 V-6" stroke="var(--tf-art-ink)" strokeWidth={1} />
     </svg>
   );
 }
@@ -210,16 +210,16 @@ export function LegendBody() {
 function PostMark() {
   return (
     <svg width="22" height="22" viewBox="-11 -11 22 22" aria-hidden="true">
-      <circle r="9" fill="#fbf8f0" stroke="#2d5b7a" strokeWidth={1.3} />
-      <path d="M0 5 V-3 M-4 -6 Q0 -1 4 -6" fill="none" stroke="#2d5b7a" strokeWidth={1.5} />
+      <circle r="9" fill="var(--tf-art-paper)" stroke="var(--tf-art-see)" strokeWidth={1.3} />
+      <path d="M0 5 V-3 M-4 -6 Q0 -1 4 -6" fill="none" stroke="var(--tf-art-see)" strokeWidth={1.5} />
     </svg>
   );
 }
 
 function StripMark() {
-  return <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 1 V21 M17 1 V21" stroke="#18273a" strokeWidth={1.3} strokeDasharray="3 2" /><rect x="5" y="1" width="12" height="20" fill="#18273a" fillOpacity={0.06} /></svg>;
+  return <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 1 V21 M17 1 V21" stroke="var(--tf-art-ink)" strokeWidth={1.3} strokeDasharray="3 2" /><rect x="5" y="1" width="12" height="20" fill="var(--tf-art-ink)" fillOpacity={0.06} /></svg>;
 }
 
 function SonarRing() {
-  return <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="#3d6b4f" strokeWidth={1.3} strokeDasharray="3 3" /></svg>;
+  return <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="var(--tf-art-moos)" strokeWidth={1.3} strokeDasharray="3 3" /></svg>;
 }

@@ -144,7 +144,7 @@ export * from "./season-notice.ts";
 export { BUNDLE_PUSH_KINDS, bundlePayload, PUSH_BUNDLE_MS, pushQuietUntil, queuedPushes, URGENT_PUSH_KINDS } from "./push-bundle.ts";
 export { cleanQuiet, getQuietHours, minuteOfDayIn, QUIET_DEFAULT, quietEndMs, quietHoursView, setQuietHours, type QuietHours } from "./push-quiet.ts";
 // TST-09: „Alle abholen“ in einer Transaktion; TST-15/TX-08/TST-16: Lage-Ergänzungen.
-export { claimAllIn, claimAllRewards, type ClaimAllResult, type ClaimSource } from "./rewards-claim.ts";
+export { claimAllIn, claimAllPreview, claimAllRewards, type ClaimAllPreview, type ClaimAllResult, type ClaimSource } from "./rewards-claim.ts";
 export { allianceRows, beginnerRow, BEGINNER_WARN_MS, rewardSourcesText, type RewardSources } from "./lage-social.ts";
 export { inviteCandidates, INVITE_MAX, INVITE_MIN_AGE_HOURS, type InviteCandidates } from "./lage-invite.ts"; // Lage: Spieler ohne Allianz einladen
 // Weltpolitik: wirksame Balance, Plan, Seerat, Ansehen, Gesuche (docs/REGELN-WELTPOLITIK.md)

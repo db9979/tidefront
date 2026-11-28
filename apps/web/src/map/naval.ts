@@ -4,10 +4,11 @@
 // ohne Route an der gemeldeten Position. Linien in Weltkoordinaten (km), Zeichen in Bildschirmgröße (Gegenskalierung
 // durch HexMap, wie bei den Weltereignissen).
 import { Container, Graphics, Text } from "pixi.js";
+import { TEXT_RESOLUTION } from "./density.ts"; // Karte 2: Schrift in Gerätepixeldichte
 import { hexCenterXY, routePointsXY } from "@tidefront/world";
 import { convoyXY, type MapConvoy } from "../lib/convoy.ts";
 import { fmtDuration, serverNow } from "../lib/time.ts";
-import { INK, PAPER, SIEGEL, SEE } from "./symbols.ts";
+import { ALLY, INK, PAPER, SIEGEL, SEE } from "./symbols.ts";
 
 export interface MapNaval {
   minefields: { id: number; col: number; row: number; strength: number; own: boolean; allied: boolean }[];
@@ -17,12 +18,12 @@ export interface MapNaval {
 }
 
 const SERIF = "Fraunces, Georgia, 'Times New Roman', serif";
-const ALLY = 0x3d6b4f;
+
 
 function tag(text: string, color: number, y: number): Container {
   const c = new Container();
   const t = new Text({ text: text.toUpperCase(), style: { fontFamily: SERIF, fontSize: 9, fill: color, fontWeight: "600", letterSpacing: 1 } });
-  t.resolution = 2;
+  t.resolution = TEXT_RESOLUTION;
   t.anchor.set(0.5, 0);
   const w = t.width + 8;
   c.addChild(new Graphics().rect(-w / 2, y, w, t.height + 2).fill({ color: PAPER }).stroke({ color, width: 1 }), t);

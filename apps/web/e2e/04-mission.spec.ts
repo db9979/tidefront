@@ -22,7 +22,7 @@ test("Überfall auf ein Nest planen, starten und auswerten", async ({ page, play
   await expect(page.getByText(/Piratennest Stufe \d/)).toBeVisible();
   await expect(page.getByText(/^Besatzung:/)).toBeVisible();
   await expectNoHorizontalOverflow(page, "Karte mit Nest-Info");
-  await page.getByRole("button", { name: "Mission planen" }).click();
+  await page.getByRole("button", { name: "Planen", exact: true }).click();
 
   // Planung
   await expect(page.getByRole("heading", { name: "Mission planen" })).toBeVisible();

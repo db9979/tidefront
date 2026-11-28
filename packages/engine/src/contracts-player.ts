@@ -13,19 +13,19 @@ import { marketUnlockedFor } from "./player-wide.ts";
 import { incomingDetected } from "./views.ts";
 import { modsOf } from "./modifiers.ts";
 import { homeBaseOf, lockBases, lockOwnBase, readBase, scheduleEvent } from "./store.ts";
-import { travelMs } from "./player-trade.ts";
 import { systemMessage } from "./alliance-core.ts";
 import { colluded } from "./pvp.ts";
 import { balanceNow } from "./politik-core.ts"; // Weltpolitik: wirksame Börsengebühr
 import { fmtInt, nameOf } from "./names.ts";
 import type { HandlerResult } from "./events.ts";
 import {
-  CONTRACT_EVENT, cfgOrFail, checkCounts, checkCreditLimit, checkTerm, checkWindow, dayMs, escrowAccount, fail, isResource, journal,
+  CONTRACT_EVENT, cfgOrFail, checkCounts, contractTravelMs, checkCreditLimit, checkTerm, checkWindow, dayMs, escrowAccount, fail, isResource, journal,
   lockTraders, playerAcc, priceInputs, saveTrader, withCredits, type ContractRow,
 } from "./contracts-core.ts";
 import { cleanEscort, scheduleContract } from "./contracts-sign.ts";
 
 const HOUR_MS = 3_600_000;
+const fmtDay = (ms: number) => new Date(ms).toLocaleString("de-DE", { timeZone: gameTimeZone(), day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 const WEEK_MS = 7 * 86_400_000;
 
 export interface ProposeInput {
@@ -59,7 +59,7 @@ const inBand = (price: number, b: { min: number; max: number }) => price >= b.mi
  * rate, contract_limit, credit_limit, funds, escort_ships_only.
  */
 export function proposePlayerContract(engine: Engine, playerId: number, key: string, input: ProposeInput) {
-  return runCommand<{ ok: true; contractId: number }>(engine, playerId, key, "contractPropose", async (ctx: Ctx) => {
+  return runCommand<{ ok: true; contractId: number; offerUntilMs: number }>(engine, playerId, key, "contractPropose", async (ctx: Ctx) => {
     const cfg = cfgOrFail();
     const { tx, nowMs } = ctx;
     if (!isResource(input.resource) || (input.side !== "buy" && input.side !== "sell")) fail("bad_qty");
@@ -93,7 +93,7 @@ export function proposePlayerContract(engine: Engine, playerId: number, key: str
     await checkCreditLimit(tx, playerId, input.side === "buy" ? "buyer" : "seller",
       input.side === "buy" ? marketCore.ceilToCents(input.qty * unit) - security : marketCore.floorToCents(input.qty * unit), me.credits);
     if (Math.round(me.credits * 100) < security) fail("funds");
-    const offerUntil = Math.min(nowMs + cfg.player.offerHours * HOUR_MS, dueMs - HOUR_MS);
+    const offerUntil = offerUntilMs(nowMs, dueMs);
     const [row]: { id: number }[] = await tx.insert(tables.marketContract).values({
       kind: "spieler", status: "angeboten", proposerId: playerId, targetId,
       sellerId: input.side === "sell" ? playerId : null, buyerId: input.side === "buy" ? playerId : null,
@@ -110,10 +110,10 @@ export function proposePlayerContract(engine: Engine, playerId: number, key: str
       const [me2] = await tx.select({ name: tables.player.name }).from(tables.player).where(eq(tables.player.id, playerId));
       await systemMessage(tx, ctx.notify, [targetId], "Liefervertrag angeboten",
         `${me2?.name ?? "?"} bietet dir einen Liefervertrag an: ${input.side === "sell" ? "liefert dir" : "kauft von dir"} ${fmtInt(input.qty)} ${nameOf(input.resource)} ` +
-        `in ${input.days} ${input.days === 1 ? "Tag" : "Tagen"} zu ${input.price.toLocaleString("de-DE", { maximumFractionDigits: 3 })} Taler je Einheit. Annehmen in der Börse, Reiter „Verträge“.`);
+        `in ${input.days} ${input.days === 1 ? "Tag" : "Tagen"} zu ${input.price.toLocaleString("de-DE", { maximumFractionDigits: 3 })} Taler je Einheit. Annehmen unter Börse → Verträge.`);
     }
     ctx.notify.push([[playerId], "base"], [null, "market"]);
-    return { ok: true as const, contractId: row.id };
+    return { ok: true as const, contractId: row.id, offerUntilMs: offerUntil };
   });
 }
 
@@ -133,7 +133,7 @@ export async function pairWeekValue(db: DbOrTx, a: number, b: number, nowMs: num
  * credit_limit, contract_credit, offer_over_limit (Grenzen des Anbieters), funds, escort_ships_only.
  */
 export function acceptPlayerContract(engine: Engine, playerId: number, key: string, contractId: number, opts: { baseId?: number; escort?: Record<string, number> } = {}) {
-  return runCommand<{ ok: true; dueAtMs: number }>(engine, playerId, key, "contractAccept", async (ctx: Ctx) => {
+  return runCommand<{ ok: true; dueAtMs: number; departsAtMs: number }>(engine, playerId, key, "contractAccept", async (ctx: Ctx) => {
     const cfg = cfgOrFail();
     const { tx, nowMs } = ctx;
     const [c] = await tx.select().from(tables.marketContract).where(eq(tables.marketContract.id, contractId)).for("update");
@@ -161,7 +161,7 @@ export function acceptPlayerContract(engine: Engine, playerId: number, key: stri
     const escort = iBuy ? cleanEscort(opts.escort) : ((c.escort as Record<string, number> | null) ?? {});
     const seller = iBuy ? prop : own;
     const buyer = iBuy ? own : prop;
-    const settleMs = Math.max(nowMs + 60_000, c.dueAt.getTime() - travelMs(seller, buyer));
+    const settleMs = Math.max(nowMs + 60_000, c.dueAt.getTime() - contractTravelMs(seller, buyer));
     // Grenzen des Annehmenden; ein KI-Händler ist Gegenpartei vieler KI-Verträge und hat keine eigenen Vertragsgrenzen.
     const human = me.bot === null;
     const traders = await lockTraders(tx, [playerId, c.proposerId]); // TE-06: Sperre vor den Grenzprüfungen
@@ -199,10 +199,10 @@ export function acceptPlayerContract(engine: Engine, playerId: number, key: stri
     await scheduleContract(tx, { id: c.id, settleAt: new Date(settleMs) }, seller.id, nowMs);
     const [n] = await tx.select({ name: tables.player.name }).from(tables.player).where(eq(tables.player.id, playerId));
     await systemMessage(tx, ctx.notify, [c.proposerId], "Liefervertrag angenommen",
-      `${n?.name ?? "?"} hat deinen Liefervertrag über ${fmtInt(c.qty)} ${nameOf(c.resource)} angenommen. Fällig ${c.dueAt.toLocaleString("de-DE", { timeZone: gameTimeZone(), day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}; ` +
-      `die Ware fährt per Konvoi.${counts ? "" : " Ihr seid verbunden (Allianz, Pakt oder Handel in den letzten Tagen): der Vertrag zählt nicht für Erfolge, Tagesbefehle und Ruf."}`);
+      `${n?.name ?? "?"} hat deinen Liefervertrag über ${fmtInt(c.qty)} ${nameOf(c.resource)} angenommen. Die Ware fährt per Konvoi: ` +
+      `Abfahrt und Abrechnung ${fmtDay(settleMs)} Uhr, Ankunft zur Fälligkeit ${fmtDay(c.dueAt.getTime())} Uhr.${counts ? "" : " Ihr seid verbunden (Allianz, Pakt oder Handel in den letzten Tagen): Der Vertrag zählt nicht für Erfolge, Tagesbefehle und Ruf."}`);
     ctx.notify.push([[playerId, c.proposerId], "base"], [null, "market"]);
-    return { ok: true as const, dueAtMs: c.dueAt.getTime() };
+    return { ok: true as const, dueAtMs: c.dueAt.getTime(), departsAtMs: settleMs };
   });
 }
 
@@ -232,9 +232,24 @@ export function withdrawPlayerContract(engine: Engine, playerId: number, key: st
 }
 
 /** Preisband für die Eingabe eines Angebots (Anzeige). */
+/** Gültigkeit eines Vertragsangebots: offerHours, höchstens bis 1 h vor der Fälligkeit (bei 1 Tag Laufzeit also 23 h). */
+export function offerUntilMs(nowMs: number, dueMs: number): number {
+  // Annehmbar bis 1 h vor der ABFAHRT des Konvois (Fälligkeit − contracts.convoyHours), nicht bis kurz vor der Fälligkeit.
+  const cfg = cfgOrFail();
+  const travelH = cfg.convoyHours !== undefined && cfg.convoyHours > 0 ? cfg.convoyHours : 0;
+  return Math.min(nowMs + cfg.player.offerHours * HOUR_MS, dueMs - (travelH + 1) * HOUR_MS);
+}
+
 export async function playerBand(db: DbOrTx, resource: string, days: number, nowMs: number) {
   if (!isResource(resource)) fail("bad_qty");
-  const b = await bandAt(db, resource, nowMs, nowMs + dayMs(days));
-  return { min: b.min, max: b.max, course: b.k, fee: cfgOrFail().baseFee, marketFee: (await balanceNow(db, nowMs)).market.fee }; // Weltpolitik: Börsengebühr
+  const dueMs = nowMs + dayMs(days);
+  const b = await bandAt(db, resource, nowMs, dueMs);
+  const cfg = cfgOrFail();
+  const travel = cfg.convoyHours !== undefined && cfg.convoyHours > 0 ? cfg.convoyHours : null;
+  return {
+    min: b.min, max: b.max, course: b.k, fee: cfg.baseFee, marketFee: (await balanceNow(db, nowMs)).market.fee, // Weltpolitik: Börsengebühr
+    /** Angebot gilt bis (bei Einstellen jetzt) und in Stunden; Fälligkeit; feste Konvoifahrzeit (Abfahrt = Fälligkeit − convoyHours). */
+    offerUntilMs: offerUntilMs(nowMs, dueMs), offerHours: (offerUntilMs(nowMs, dueMs) - nowMs) / HOUR_MS, dueAtMs: dueMs, convoyHours: travel,
+  };
 }
 
