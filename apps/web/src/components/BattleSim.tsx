@@ -18,7 +18,7 @@ export { FreeSim, type FreeSimPreset } from "./FreeSim.tsx";
 export { SimResult, Outcome } from "./SimResult.tsx";
 
 export type ProbeTarget =
-  | { kind: "nest"; level: number; empty: boolean; lagebild?: MapNestLagebild | null } // Lebendige Nester
+  | { kind: "nest"; level: number; empty: boolean; lagebild?: MapNestLagebild | null; /** Ankunft (Kampfzeitpunkt) aus der Vorschau */ atMs?: number } // Lebendige Nester
   | { kind: "base"; col: number; row: number; name: string };
 
 /**
@@ -33,7 +33,8 @@ export function ProbeKampf({ balance, base, units, versorgungsmangel, modifiers,
   // Eigene Modifikatoren (Forschung, Veteranen, Admiral) rechnen mit; das Ziel ohne (sein Stand ist unbekannt).
   const attacker = useMemo<AttackerInput>(() => ({ units: positive(units), versorgungsmangel, ...(modifiers ? { modifiers } : {}) }), [units, versorgungsmangel, modifiers]);
   const defenders = useMemo<DefenderInput[] | null>(() => {
-    if (target.kind === "nest") return nestProbeDefenders(target.level, target.lagebild, Date.now(), balance);
+    // Lagebild: Besatzung zur Ankunft (Erholung 5 %/h, Anlagen nach 12 h zurück), nicht zum Zeitpunkt jetzt.
+    if (target.kind === "nest") return nestProbeDefenders(target.level, target.lagebild, target.atMs ?? Date.now(), balance);
     const s = scout.data;
     return s ? [{ units: s.units, defenses: s.defenses, resources: s.resources, protectedPerResource: s.protectedPerResource }] : null;
   }, [target, scout.data, balance]);
@@ -60,7 +61,7 @@ export function ProbeKampf({ balance, base, units, versorgungsmangel, modifiers,
       {target.kind === "base" && scout.data && (
         <p className="text-xs text-ink2 mb-2">Lagebild mit Stand {fmtTime(scout.data.atMs)}. Der Hafen kann sich seither verändert haben.</p>
       )}
-      {target.kind === "nest" && target.lagebild && <p className="text-xs text-ink2 mb-2">Genau gegen das Lagebild mit Stand {fmtTime(target.lagebild.atMs)} (Erholung und Beute hochgerechnet).</p>}
+      {target.kind === "nest" && target.lagebild && <p className="text-xs text-ink2 mb-2" data-testid="probe-lagebild">Genau gegen das Lagebild mit Stand {fmtTime(target.lagebild.atMs)} – Erholung und Beute hochgerechnet {target.atMs ? `auf die Ankunft ${fmtTime(target.atMs)}` : "auf jetzt (Ankunft noch unbekannt – bis dahin erholt sich die Besatzung weiter)"}.</p>}
       {target.kind === "nest" && !target.lagebild && <NestRangeLine level={target.level} attacker={attacker} balance={balance} weather={weather} onScout={onScout} />}
       {weather && <p className="text-xs text-ink2 mb-2" data-testid="probe-wetter">Wetter am Ziel zur Ankunft (Vorhersage, Mitte der Spanne): {weatherText(weather)}.</p>}
       <Outcome attacker={attacker} defender={defender} balance={balance} weather={weather} />

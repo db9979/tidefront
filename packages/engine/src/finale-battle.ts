@@ -19,6 +19,7 @@ import {
   settleBattle, victoryRuleOf, // Sieger nach Kampfart (wie der Simulator)
   type AttackerInput,
   type BattleReport,
+  type CombatWeather,
   type Counts,
   type Mission,
   type Modifiers,
@@ -51,15 +52,18 @@ export function finaleTiming(ev: WorldEventRow, arriveAtMs: number): string | nu
   return ev.kind === "finale" && arriveAtMs < ev.activeAt.getTime() ? "finale_not_yet" : null;
 }
 
-/** Vorschau: Abschnitt für diesen Verband, Siegchance (Probekampf), erwarteter Schaden und Beute. */
-export function finalePreview(ev: WorldEventRow, units: Counts, mods: Modifiers, target: Hex) {
+/**
+ * Vorschau: Abschnitt für diesen Verband, Siegchance (Probekampf), erwarteter Schaden und Beute. Wie der echte Kampf
+ * mit Wetter am Kampfort zur Ankunft (`cond.weather`, Vorhersage) und dem Versorgungsmangel des Ausgangshafens.
+ */
+export function finalePreview(ev: WorldEventRow, units: Counts, mods: Modifiers, target: Hex, cond: { weather?: CombatWeather; versorgungsmangel?: boolean } = {}) {
   const k = finaleWarHp(units, balance);
   const atCenter = target.col === ev.col && target.row === ev.row;
   const point = finaleAim(ev, target);
   if (ev.status !== "active") return { k, sector: null, flagship: false, winRate: null, damageHp: 0, loot: {}, treasure: null, point: point.name };
   const sector = finaleSector(activeUnits(ev.units as Counts), k, balance);
   const fight = Object.keys(sector.defender).length > 0 && (atCenter || !sector.flagship);
-  const p = fight ? finaleProbe({ units: units, modifiers: mods }, sector.defender, balance) : { winRate: 0, damageHp: 0 };
+  const p = fight ? finaleProbe({ units, modifiers: mods, versorgungsmangel: !!cond.versorgungsmangel }, sector.defender, balance, undefined, cond.weather) : { winRate: 0, damageHp: 0 };
   const sinks = sector.flagship && p.winRate > 0;
   return {
     k, sector: sector.defender, flagship: sector.flagship, winRate: p.winRate, damageHp: Math.round(p.damageHp),

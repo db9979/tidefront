@@ -1,5 +1,6 @@
 // Spieler gegen Spieler (Kopfgeld, Mutfaktor, Paarbremse): Kennzeichen in der Rangliste, Hinweis beim Zielen
 // (Missionsplanung, Kartenblatt eines Spielerhafens) und Zeile im Kampfbericht. Regeln: Handbuch „Spieler gegen Spieler“.
+import { pairBrakeText } from "../lib/plan-texts.ts";
 import { useQuery } from "@tanstack/react-query";
 import { trpc } from "../lib/trpc.ts";
 import { fmtNum } from "../lib/names.ts";
@@ -34,9 +35,7 @@ export function PvpTargetHint({ col, row, beginner = true }: { col: number; row:
   }
   if (t.pairFights > 0) {
     lines.push({
-      text: t.pairFactor > 0
-        ? `Paarbremse: ${t.pairFights}. Kampf mit ${t.name} in ${t.pairWindowHours} h – zählt nur ${factor(t.pairFactor)} für die Wertung.`
-        : `Paarbremse: schon ${t.pairFights} Kämpfe mit ${t.name} in ${t.pairWindowHours} h – dieser zählt nicht für die Wertung.`,
+      text: pairBrakeText(t.pairFights, t.pairFactor, t.name, t.pairWindowHours, factor), // pairFights = bisherige Kämpfe
       tone: "text-siegel",
     });
   }

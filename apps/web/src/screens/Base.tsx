@@ -8,6 +8,7 @@ import { HarborManageButton } from "../components/HarborManage.tsx";
 import { fmtDuration, fmtSeconds, fmtTime, useNow } from "../lib/time.ts";
 import { liveResources } from "../lib/live.res.ts";
 import { buildingEffect, buildingText, cancelLoss, cancelQuestion } from "../lib/info.ts";
+import { cancelAlsoRemoves } from "../lib/build-cancel.ts"; // Abbruch: was der Server mit streicht
 import { Icon, IconTile } from "../icons.tsx";
 import { BuildingArt, BuildingArtTile, nextStageLevel, stageOf, type Live } from "../building-art/index.tsx";
 import { Badge, Bar, Button, Card, Cost, ErrorLine, Sheet } from "../ui.tsx";
@@ -171,9 +172,11 @@ function BuildYard({ base, now, onResearch }: { base: BaseData; now: number; onR
                   onClick={() => {
                     const cost = meta.data ? levelCost(meta.data.balance, o.buildingId, o.targetLevel - 1) : {};
                     const loss = cancelLoss(cost, o.startedAt, o.finishesAt, Date.now());
-                    const later = queue.some((x) => x.buildingId === o.buildingId && x.targetLevel > o.targetLevel);
+                    // Wie der Server: spätere Stufen und Aufträge über dem Deckel der Kommandozentrale fallen mit weg.
+                    const b = meta.data?.balance.building;
+                    const also = b ? cancelAlsoRemoves(queue, i, Object.fromEntries(base.buildings.map((x) => [x.id, x.level])), b) : [];
                     const q = cancelQuestion(`Ausbau ${label(o.buildingId)} auf Stufe ${o.targetLevel}`, loss)
-                      + (later ? " Spätere Stufen desselben Gebäudes fallen mit weg (voll erstattet)." : "");
+                      + (also.length ? ` Mit weg fallen (voll erstattet): ${also.map((x) => `${label(x.buildingId)} Stufe ${x.targetLevel}`).join(", ")}.` : "");
                     if (confirm(q)) void cancel.run({ buildingId: o.buildingId, targetLevel: o.targetLevel });
                   }}
                 >
@@ -184,7 +187,7 @@ function BuildYard({ base, now, onResearch }: { base: BaseData; now: number; onR
           })}
         </ol>
       )}
-      {queue.length > 1 && <p className="text-xs text-slate-400 mt-1">Abbruch: der laufende Auftrag nach Restzeit, wartende voll erstattet. Spätere Stufen desselben Gebäudes fallen mit weg.</p>}
+      {queue.length > 1 && <p className="text-xs text-slate-400 mt-1">Abbruch: der laufende Auftrag nach Restzeit, wartende voll erstattet. Spätere Stufen desselben Gebäudes fallen mit weg – beim Abbruch der Kommandozentrale auch Aufträge über ihrem Deckel.</p>}
       <ErrorLine text={cancel.error} code={cancel.code} />
       <p className="text-xs text-ink2 flex items-center gap-1.5 mt-2"><span className="diamond bg-moos shrink-0" aria-hidden="true" /> = empfohlen als Nächstes (siehe oben)</p>
       <ResearchLine base={base} now={now} onOpen={onResearch} />

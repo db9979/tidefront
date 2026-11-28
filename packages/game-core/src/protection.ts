@@ -146,6 +146,11 @@ export function isNightShieldActive(p: ProtectionState, nowMs: number, balance: 
   return isInNightShieldWindow(p, nowMs, balance) && nowMs >= p.nightShieldSuspendedUntilMs;
 }
 
+/** Ist das Schildfenster `w` (laufend oder nächstes) durch einen eigenen Angriff aufgehoben? */
+export function nightShieldSuspendedFor(p: { nightShieldSuspendedUntilMs: number }, w: { endMs: number }): boolean {
+  return p.nightShieldSuspendedUntilMs >= w.endMs;
+}
+
 /** Eigener Angriff: hebt den Nachtschild für diese (laufende oder nächste) Nacht auf. */
 export function suspendNightShield(
   p: ProtectionState,

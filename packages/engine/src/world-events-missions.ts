@@ -6,6 +6,7 @@ import {
   activeUnits,
   capLoot,
   combineModifiers,
+  combatWeatherOf,
   damageLoot,
   fleetTotals,
   forceHp,
@@ -102,7 +103,8 @@ export async function launchAgainstEvent(
   const adm = input.admiralId !== undefined ? await admiralForLaunch(tx, playerId, input.admiralId, nowMs, own.id) : null;
   const r = plan(own, input, target, await activeMissionCount(tx, own.id), nowMs, combineModifiers(await modsOf(tx, own, nowMs), adm?.mods));
   if (!r.ok) return r;
-  if (ev!.kind !== "grossflotte" && r.mission.arriveAtMs >= ev!.endsAt.getTime()) return { ok: false, code: "too_late" };
+  // Auch die Großflotte: sie endet mit ihrem letzten Hafenangriff (endsAt) – eine spätere Ankunft liefe ins Leere.
+  if (r.mission.arriveAtMs >= ev!.endsAt.getTime()) return { ok: false, code: "too_late" };
   const early = finaleTiming(ev!, r.mission.arriveAtMs); // Saisonfinale: nicht vor dem Erscheinen
   if (early) return { ok: false, code: early };
   await saveBase(tx, own.id, r.base);
@@ -134,11 +136,16 @@ export async function previewAgainstEvent(db: DbOrTx, playerId: number, own: Bas
   const weather = missionWeather(own.col, own.row, target.col, target.row, nowMs);
   const r = plan({ ...own, state: settle(own.state, nowMs, balance, mods) }, input, target, await activeMissionCount(db, own.id), nowMs, mods);
   if (!r.ok) return { ok: false as const, code: r.code, distanceKm, weather };
-  if (ev!.kind !== "grossflotte" && r.mission.arriveAtMs >= ev!.endsAt.getTime()) return { ok: false as const, code: "too_late", distanceKm, weather };
+  if (r.mission.arriveAtMs >= ev!.endsAt.getTime()) return { ok: false as const, code: "too_late", distanceKm, weather };
   const early = finaleTiming(ev!, r.mission.arriveAtMs); // Saisonfinale: nicht vor dem Erscheinen
   if (early) return { ok: false as const, code: early, distanceKm, weather };
+  const arrival = withArrival(weather, target.col, target.row, r.mission.arriveAtMs, nowMs, own.state);
+  const at = arrival?.atTarget;
+  const mid = (x: [number, number]) => (x[0] + x[1]) / 2;
+  // Saisonfinale: Siegchance mit Wetter zur Ankunft (Mitte der Vorhersage, wie der Probekampf der Planung) und Versorgungsmangel.
+  const finaleWx = at && balance.weather ? combatWeatherOf(at.forecast ? { wind: mid(at.forecast.wind), clouds: mid(at.forecast.clouds) } : at, balance.weather) : undefined;
   return {
-    finale: ev!.kind === "finale" ? finalePreview(ev!, input.units, mods, target) : null, // Saisonfinale: Abschnitt, Siegchance, Beute
+    finale: ev!.kind === "finale" ? finalePreview(ev!, input.units, mods, target, { weather: finaleWx, versorgungsmangel: own.state.versorgungsmangel ?? false }) : null, // Saisonfinale: Abschnitt, Siegchance, Beute
     ok: true as const,
     distanceKm,
     travelSeconds: r.mission.travelSeconds,
@@ -148,7 +155,7 @@ export async function previewAgainstEvent(db: DbOrTx, playerId: number, own: Bas
     returnAtMs: r.mission.returnAtMs,
     target: { kind: "event", own: false },
     intercept: target,
-    weather: withArrival(weather, target.col, target.row, r.mission.arriveAtMs, nowMs, own.state),
+    weather: arrival,
     weatherFactor: r.mission.weather?.shipFactor ?? 1,
   };
 }
@@ -219,7 +226,7 @@ export async function eventMissionArrive(
   const left = activeUnits(raw.defender.final);
   const destroyedHp = before - forceHp(left, balance);
   const returning: Counts = activeUnits(raw.attacker.final);
-  const cargo = fleetTotals(returning, balance).cargoCapacity;
+  const cargo = fleetTotals(returning, balance, modifiers).cargoCapacity; // Laderaum mit Logistik/Admiral wie bei jedem Kampf
   const loot = ev.kind === "schatzschiff"
     ? (destroyed ? capLoot(ev.data.loot ?? {}, cargo) : {})
     : damageLoot(ev.data.lootPool ?? {}, ev.data.paid ?? {}, destroyedHp, ev.data.initialHp, cargo);

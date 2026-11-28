@@ -361,6 +361,9 @@ Abweichungen (begründet):
 - Liegt das Ziel beim Auslaufen schon in Reichweite: **Mindestfahrzeit 10 min** (`intel.sightRecon.minMinutes`).
 - Fahrzeit und Treibstoff nach der verkürzten Strecke (hin und zurück bis zum Wendepunkt). Am Wendepunkt entsteht das
   volle Lagebild (Bericht „Aufklärung“). Rückruf unverändert.
+- **Reichweite der Flugzeuge** (seit 29.11.2026): Ein reiner Luftverband braucht Reichweite nur bis zum Wendepunkt (wie
+  die Patrouille bis zum fernsten Wegpunkt); eine Drohne mit 800 km klärt also ein Ziel in 900 km aus 200 km auf. Mit
+  Schiffen im Verband gilt weiter die Luftlinie bis zum Ziel.
 - **Kampagne:** Jeder Abschnitt endet am Wendepunkt des nächsten Ziels, der nächste beginnt dort (Feld des
   Wendepunkts); liegt das nächste Ziel schon in Reichweite, ist es im selben Augenblick aufgeklärt. Heimfahrt ab dem
   letzten Wendepunkt.

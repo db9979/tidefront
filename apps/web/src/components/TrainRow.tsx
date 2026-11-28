@@ -3,11 +3,13 @@
 // Kosten je Stück stehen im Infoblatt (ⓘ); Kosten und Dauer der gewählten Menge erscheinen kompakt unter der
 // Zeile, sobald die Menge ≥ 1 ist – also immer vor dem Bauen.
 import { useEffect, useRef, useState } from "react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { claimTrainScroll, trainPresetFor } from "../lib/train-request.ts"; // „Was fehlt zum Sieg?“ → Ausbilden
 import { trpc, trpcClient, type BaseData, type Balance } from "../lib/trpc.ts";
 import { useCommand } from "../lib/command.ts";
 import { fmtNum, label } from "../lib/names.ts";
 import { fmtDuration, fmtSeconds } from "../lib/time.ts";
+import { poweredDurationText } from "../lib/plan-texts.ts"; // Dauer mit Strom-Prognose
 import { useLiveBase } from "../lib/live-base.ts";
 import { Button, Card, Cost, ErrorLine, Sheet, StatTable, Stepper, UnitChips } from "../ui.tsx";
 import { ActionRemedy, ReasonLine, useWhatHelps } from "./Remedy.tsx"; // „Was hilft?“
@@ -109,6 +111,10 @@ function TrainRow(props: { id: string; have: number; away: number; base: BaseDat
   useEffect(() => { if (n > 0 && trainPresetFor(props.id) > 0 && claimTrainScroll()) row.current?.scrollIntoView({ block: "center" }); }, []);
   const cmd = useCommand((i: { key: string; id: string; count: number }) => trpcClient.base.train.mutate(i), invalidateBase);
   const [info, setInfo] = useState(false);
+  // Strom (Rang 3): Dauer wie der Server sie beim Start festschreibt; die Nenndauer kennt keinen Strommangel.
+  const powered = !!props.balance.units[props.id] && (props.balance.buildings[props.balance.units[props.id].builtIn ?? ""]?.powerPerLevel ?? 0) > 0;
+  const eta = useQuery({ ...trpc.power.trainEta.queryOptions({ unitId: props.id, count: Math.max(1, n), baseId: props.base.id }), enabled: powered && n >= 1 && props.secondsEach !== null, placeholderData: keepPreviousData, staleTime: 60_000 });
+  const etaSec = powered && n >= 1 && eta.data && eta.data.nominal > 0 ? eta.data.seconds * (props.secondsEach! * n / eta.data.nominal) : null;
   const vet = props.base.veterans?.find((v) => v.id === props.id);
   const res = useLiveBase(props.base).resources; // hochgerechnet: Höchstmenge und Rotfärbung live
   // Bezahlbare Höchstmenge: begrenzt die Eingabe, damit Kosten und Bauzeit sinnvoll bleiben.
@@ -116,13 +122,15 @@ function TrainRow(props: { id: string; have: number; away: number; base: BaseDat
     (m, [r, v]) => (v > 0 ? Math.min(m, Math.floor((res[r] ?? 0) / v)) : m),
     MAX_TRAIN,
   );
+  // Versorgungsmangel sperrt nur Einheiten; Anlagen lassen sich weiter bauen (Server: units.ts supply_shortage).
+  const shortage = props.base.versorgungsmangel && !!props.balance.units[props.id];
   const why = props.busy
     ? "Hier läuft schon ein Auftrag (oben) – neue Ausbildung erst nach Abschluss oder Abbruch."
-    : props.base.versorgungsmangel ? "Versorgungsmangel: keine Ausbildung möglich."
+    : shortage ? "Versorgungsmangel: keine Einheiten ausbilden (Anlagen gehen weiter)."
     : afford < 1 ? "Nicht genug Ressourcen für ein Stück."
     : n > afford ? `Nicht genug Ressourcen (höchstens ${fmtNum(afford)}).` : null;
   // Ablehnungscode zum Grund und Zusatzangaben für „Was hilft?“.
-  const whyCode = props.busy ? "queue_busy" : props.base.versorgungsmangel ? "supply_shortage" : why ? "insufficient_resources" : null;
+  const whyCode = props.busy ? "queue_busy" : shortage ? "supply_shortage" : why ? "insufficient_resources" : null;
   const detail = { unit: props.id, cost: scale(props.cost, Math.max(1, n)) };
   const [help, setHelp] = useWhatHelps();
   return (
@@ -160,7 +168,7 @@ function TrainRow(props: { id: string; have: number; away: number; base: BaseDat
       {n >= 1 && !props.needLevel && (
         <div className="flex justify-between gap-2 mt-1 pl-12">
           <Cost cost={scale(props.cost, n)} have={res} />
-          {props.secondsEach !== null && <span className="text-xs text-slate-400 flex items-center gap-1 shrink-0"><Icon id="uhr" size={14} /> {fmtSeconds(props.secondsEach * n)}</span>}
+          {props.secondsEach !== null && <span className="text-xs text-slate-400 flex items-center gap-1 shrink-0" data-testid="train-dauer"><Icon id="uhr" size={14} /> {poweredDurationText(props.secondsEach * n, etaSec)}</span>}
         </div>
       )}
       {why && n >= 1 && !props.needLevel && <ReasonLine code={whyCode} text={why} detail={detail} open={help} onOpenChange={setHelp} className="text-xs text-brass-300 mt-1 pl-12" />}

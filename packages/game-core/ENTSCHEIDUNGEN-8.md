@@ -297,3 +297,38 @@ Nutzerauftrag „alles andere angehen“ nach Stufe 2 (oben, Punkt 7 „Abweichu
   Knöpfe, Bildfelder); Reiterlinie 2 px Akzent; Doppellinien durch feste 2-px- bzw. feine Linien ersetzt.
 - **Karte:** nicht angefasst (paralleler Umbau). Farbsatz hell/dunkel liegt in `apps/web/src/lib/theme-map.ts`
   (`mapColors(useTheme())`, `pixi(hex)`), Verdrahtung durch den Integrator nach dem Karten-Merge.
+
+## Anzeige gegen Server (Prüfberichte Kampf, Wirtschaft, Handel; 29.11.2026)
+
+Grundsatz: Die Anzeige folgt dem richtigen Server-Verhalten; wo der Server selbst falsch war, wurde er korrigiert. Echte
+Regelfragen wurden nicht entschieden – Texte beschreiben die heutige Regel, die Fragen stehen im Bericht.
+
+- **Zustand bei Ankunft (K-1):** Probekampf, Einschätzung, Vorschlag und „Lohnende Ziele“ rechnen ein Nest mit Lagebild
+  zum Ankunftszeitpunkt (Erholung 5 %/h, Anlagen nach 12 h, Beute +1 %/h). Der Vorschlag kennt den Verband noch nicht und
+  nimmt deshalb eine Vorschau mit je einem Schiff jeder Art daheim: die langsamsten Schiffe bestimmen die späteste Ankunft
+  (sicher, weil die Besatzung nur wächst); dieselbe Vorschau liefert Entfernung (Reichweite der Flugzeuge, K-5) und Wetter.
+- **Server korrigiert:** Sammelangriff fährt die Route (`missionTravelKm`, K-2); Großflotte ohne Ausnahme bei `too_late`
+  (K-4); Weltereignis-Beute mit Laderaum-Modifikatoren (K-12); Finale-Vorschau mit Wetter zur Ankunft (Mitte der
+  Vorhersage) und Versorgungsmangel (K-13); Aufklärung auf Sicht prüft die Flugzeug-Reichweite bis zum Wendepunkt (K-9,
+  REGELN-LAGEBILD 5.9); Elektrolyse-Rat kappt den Gewinn an der Treibstoff-Lagergrenze (`PowerHour.fuelRoom`, wirkt auch für
+  die KI, W-1); Lage ohne „Nachtschild beginnt/endet“, wenn ein eigener Angriff ihn aufgehoben hat (W-3);
+  Aufholhilfe-Mindestzufluss je Spieler, auf die Häfen verteilt (`baseMinFlow`, W-8); `whenText` über `gameTimeZone()`
+  (W-11); verfallener Kabelstrom wird bei „Grünster Hafen“ wieder abgezogen (W-17); negativer KI-Bonus („Misstraut“)
+  wirkt als Zuschlag (H-5); Anbieter eines Spielervertrags wird bei der Annahme gegen Vertragsgrenze und Kasse geprüft
+  (Code `offer_over_limit`, H-3); Kauf per Vertrag über der Kasse mit eigenem Code `contract_credit` (H-6); Kontingent
+  „Du lieferst“ endet bei den Talern der KI, Abschluss sonst `ki_funds` (H-7); Kartell-Verlust in Stunden über die
+  mittlere Gebäudeproduktion eines Tages (W-10).
+- **Dauer mit Strom (W-2, W-4):** Neue Abfragen `power.trainEta` und `power.researchEta` rechnen genau wie der Start
+  (`startTraining`/`startResearch` → `poweredFinishMs`, game-core `power-eta.ts`). Nicht in `base.get`, weil die
+  Integration je Technik zu teuer für jede Hafenansicht wäre.
+- **Lager voll (W-5):** `storageFullTimes` folgt `integrateGrid` (Rate je Stück); `base.storageFullAt` (48 h) für das
+  Ressourcenblatt, `firstStorageFull` für „Nächster lohnender Besuch“.
+- **Zeitzonen (W-7, W-14):** Lage-Zeilen tragen Zeitpunkte als Platzhalter `{t0}` + `subAt`; die Oberfläche setzt sie in
+  derselben Zeitzone wie die Uhrzeit rechts ein. Morgenbericht-Abschnitt Weltpolitik in der Zeitzone des Spielers.
+- **Nur Anzeige/Text:** Vorschau-Zeilen je Missionsart (K-8), Transport als abfangbarer Konvoi (K-10), Paarbremse
+  „(n + 1). Kampf“ (K-11), Probekampf gegen Spielerhäfen nennt Forschung/Hafenkommandant und Gäste (K-6), Finale im
+  Simulator mit `finaleBattleBalance` (K-7), Hafenkommandant gegen Sammelangriff/Großflotte (K-3), Abbruch-Rückfrage der
+  Kommandozentrale (W-6), Forschungsabbruch mit Rückfrage (W-12), Kolonie-Unterhalt getrennt (W-13), Versorgungsmangel
+  sperrt nur Einheiten (W-15, auch die Sperre in der Ausbildungszeile), Kampfpunkte zählen alle Verluste (W-16),
+  Seeblockade im Kurszettel und als Sperrgrund (H-8, H-9), Kasse (H-10), Tageslimit-Hilfe nach dem Heimathafen (H-11).
+

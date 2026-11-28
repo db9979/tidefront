@@ -6,8 +6,10 @@ import { useQuery } from "@tanstack/react-query";
 import { trpc, trpcClient, type Balance, type BaseData } from "../lib/trpc.ts";
 import { useCommand } from "../lib/command.ts";
 import { fmtNum } from "../lib/names.ts";
-import { fmtDuration, fmtSeconds, useNow } from "../lib/time.ts";
+import { fmtDuration, useNow } from "../lib/time.ts";
 import { liveResources } from "../lib/live.res.ts";
+import { cancelLoss, cancelQuestion } from "../lib/info.ts";
+import { poweredDurationText } from "../lib/plan-texts.ts"; // Dauer mit Strom-Prognose
 import { BRANCHES, TECH, modRows, pctText, roman, shy, techEffectText, techName } from "../lib/research.ts";
 import { Icon, IconTile } from "../icons.tsx";
 import { Badge, Bar, Button, Card, Cost, ErrorLine, Loading, Segments, Sheet, StatTable, useSegment, BackButton } from "../ui.tsx";
@@ -76,7 +78,11 @@ export function ResearchScreen({ base, asOf, onClose }: { base: BaseData; asOf: 
               <div className="text-xs mono text-ink2 mb-1.5">{o.finishesAt <= now ? "wird abgeschlossen …" : `noch ${fmtDuration(o.finishesAt - now)}`} · Durchbruch {Math.round((o.chance ?? 0) * 100)} %</div>
               <Bar value={(now - o.startedAt) / Math.max(1, o.finishesAt - o.startedAt)} tone="brass" />
             </div>
-            <Button kind="secondary" disabled={cancel.busy || o.finishesAt <= now} onClick={() => void cancel.run({})}>Abbruch</Button>
+            <Button kind="secondary" disabled={cancel.busy || o.finishesAt <= now} onClick={() => {
+              // Wie Bau und Ausbildung: Rückfrage mit dem Verlust (erstattet wird nur der Anteil der Restzeit).
+              const t = Date.now();
+              if (confirm(cancelQuestion(`Forschung ${techName(o.techId)} Stufe ${roman(o.targetLevel)}`, cancelLoss(o.cost ?? {}, o.startedAt, o.finishesAt, t)))) void cancel.run({});
+            }}>Abbruch</Button>
           </div>
         ) : (
           <p className="text-sm text-ink2 flex items-center gap-2"><Icon id="uhr" size={26} className="shrink-0" /> Keine Forschung läuft. Tippe eine Technik an.</p>
@@ -166,6 +172,8 @@ function TechSheet(props: { id: string; def: TechDef; row: TechRow; research: Re
   const { id, def, row, research, defs, res } = props;
   const start = useCommand((i: { key: string; techId: string }) => trpcClient.research.start.mutate(i), invalidateBase);
   const maxed = row.level >= def.maxLevel;
+  // Strom (Rang 4): Dauer, wie der Server sie beim Start festschreibt (die Nenndauer kennt keinen Strommangel).
+  const eta = useQuery({ ...trpc.power.researchEta.queryOptions(), enabled: !maxed && row.blocker === null, staleTime: 60_000 });
   const enough = affordable(row.cost, res);
   const reason = row.blocker ? BLOCKER[row.blocker] ?? row.blocker : !enough ? "Noch nicht genug Ressourcen." : null;
   const reasonCode = row.blocker ?? (!enough ? "insufficient_resources" : null); // „Was hilft?“
@@ -198,7 +206,7 @@ function TechSheet(props: { id: string; def: TechDef; row: TechRow; research: Re
           <Cost cost={row.cost} have={res} />
           {row.seconds !== null && (
             <div className="text-sm mt-1 flex items-center gap-1">
-              <Icon id="uhr" size={16} /> {fmtSeconds(row.seconds)}{research.halfNext ? " (halbe Dauer durch Durchbruch)" : ""}
+              <Icon id="uhr" size={16} /> <span data-testid="forschung-dauer">{poweredDurationText(row.seconds, eta.data?.[id]?.seconds ?? null)}</span>{research.halfNext ? " (halbe Dauer durch Durchbruch)" : ""}
             </div>
           )}
           <div className="text-sm mt-1 flex items-center gap-1">

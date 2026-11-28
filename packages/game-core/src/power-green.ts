@@ -215,5 +215,8 @@ export function transferCable(out: BaseState, inn: BaseState, km: number, price:
     i.cable.buffer = buffer + delivered;
   }
   const cost = price > 0 ? Math.floor(delivered * price * 100) / 100 : 0;
-  return { out: o as BaseState, in: i as BaseState, delivered, lost: Math.max(0, sent - delivered), cost };
+  const lost = Math.max(0, sent - delivered);
+  // „Grünster Hafen“: Beim Senden zählte der ganze Kabelstrom als genutzt; was nicht ankommt, wieder abziehen.
+  if (lost > 0 && o.powerLog) o.powerLog = { ...o.powerLog, greenUsed: Math.max(0, (o.powerLog.greenUsed ?? 0) - lost) };
+  return { out: o as BaseState, in: i as BaseState, delivered, lost, cost };
 }

@@ -30,9 +30,11 @@ export const TRADE: RemedyTable = {
 
   daily_limit: ({ base, balance, detail }) => {
     const share = balance?.market.dailyLimitShareOfStorage ?? 0.2;
-    const limit = base ? Math.floor(share * base.capacity) : null;
+    // H-11: Das Tageslimit richtet sich nach dem Lager des HEIMATHAFENS (Börse spielerweit) – die Zahl der Börse
+    // (detail.dailyLimit) oder, im Heimathafen, die eigene Lagergröße; in einer Kolonie ohne Angabe keine Zahl.
+    const limit = detail.dailyLimit ?? (base?.isHome ? Math.floor(share * base.capacity) : null);
     return {
-      hint: `Je Ressource lassen sich in 24 Stunden ${fmtNum(share * 100)} % der Lagergröße handeln (Kauf und Verkauf zusammen)${limit !== null ? ` – hier ${fmtNum(limit)}${detail.resource ? ` ${label(detail.resource)}` : ""}` : ""}. Das Limit gleitet: Jede Menge wird 24 Stunden nach der vollen Stunde ihres Handels wieder frei – wann wie viel, steht an der Order unter „Tageslimit“. Bis dahin kleinere Mengen handeln, eine andere Ressource wählen oder mit Spielern handeln; mehr geht mit einem größeren Lagerkomplex.`,
+      hint: `Je Ressource lassen sich in 24 Stunden ${fmtNum(share * 100)} % der Lagergröße deines Heimathafens handeln (Kauf und Verkauf zusammen)${limit !== null ? ` – hier ${fmtNum(limit)}${detail.resource ? ` ${label(detail.resource)}` : ""}` : ""}. Das Limit gleitet: Jede Menge wird 24 Stunden nach der vollen Stunde ihres Handels wieder frei – wann wie viel, steht an der Order unter „Tageslimit“. Bis dahin kleinere Mengen handeln, eine andere Ressource wählen oder mit Spielern handeln; mehr geht mit einem größeren Lagerkomplex im Heimathafen.`,
       actions: [build("lagerkomplex"), tradePlayers],
     };
   },
@@ -49,6 +51,12 @@ export const TRADE: RemedyTable = {
       actions: [build("hafenkommandantur")],
     };
   },
+
+  // H-6: Kauf per Vertrag – die offenen Restzahlungen füllen die Kasse, nicht das Konto; Taler ausgeben hilft nicht.
+  contract_credit: ({ base }) => ({
+    hint: `Offene Restzahlungen deiner laufenden Kaufverträge plus dieser Vertrag dürfen deine Kasse (${fmtNum(base?.market.creditLimit ?? 0)} Taler) nicht übersteigen – unabhängig vom Kontostand. Kleinere Menge wählen, einen Vertrag erfüllen lassen oder die Hafenkommandantur ausbauen.`,
+    actions: [build("hafenkommandantur")],
+  }),
 
   slippage: () => ({ hint: "Der Kurs hat sich seit dem Angebot bewegt. Prüfe den neuen Preis und sende die Order noch einmal." }),
   price_bounds: () => ({ hint: "Der Kurs würde die erlaubte Unter- oder Obergrenze verlassen. Kleinere Menge wählen oder später handeln." }),

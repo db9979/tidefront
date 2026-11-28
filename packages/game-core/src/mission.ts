@@ -17,7 +17,7 @@ import { distanceKm } from "./geo.ts";
 import { endBeginnerProtection, protectionStatus, suspendNightShield } from "./protection.ts";
 import type { Modifiers } from "./modifiers.ts";
 import { modEntry, modValue } from "./modifiers.ts";
-import { hexAtLonLat, inGrid, seaRoute, seaRouteCopy } from "@tidefront/world";
+import { hexAtLonLat, hexCenterXY, inGrid, seaRoute, seaRouteCopy } from "@tidefront/world";
 import { reconRangeKm, sightTravelSeconds, sightTurn, type SightTurn } from "./recon-sight.ts";
 
 export const MISSION_TYPES: readonly MissionType[] = ["ueberfall", "aufklaerung", "transport"];
@@ -168,7 +168,9 @@ export function planMission(
   if (input.activeMissions >= missionSlots(base, balance)) return { ok: false, code: "no_mission_slot" };
 
   const distance = distanceKm(input.origin, input.target);
-  const fleet = validateFleet(base, input.units, distance, balance, mods);
+  // Aufklärung auf Sicht: Flugzeuge kehren am Wendepunkt um – ihre Reichweite gilt bis dorthin, nicht bis zum Ziel
+  // (wie bei der Patrouille bis zum fernsten Wegpunkt; Prüfbericht K-9).
+  const fleet = validateFleet(base, input.units, sightRangeKm(input, type, distance, balance), balance, mods);
   if (!fleet.ok) return fleet;
 
   const hasShips = hasShipUnits(input.units, balance);
@@ -245,6 +247,23 @@ export function planMission(
     ...(turn ? { sightTurn: { ...turn, km: tripKm } } : {}),
   };
   return { ok: true, base: next, mission };
+}
+
+/**
+ * Entfernung für die Reichweitenprüfung der Flugzeuge: bei Aufklärung auf Sicht ohne Schiffe die Luftlinie bis zum
+ * Wendepunkt (anteilig in Großkreis-km), sonst die Luftlinie bis zum Ziel. Mit Schiffen fliegen die Flugzeuge vom Verband
+ * aus wie bisher bis zum Ziel.
+ */
+function sightRangeKm(input: MissionInput, type: MissionType, distance: number, balance: Balance): number {
+  if (!input.sightRecon || type !== "aufklaerung" || !balance.intel?.sightRecon || hasShipUnits(input.units, balance)) return distance;
+  const turn = reconTurn(input, null, balance);
+  if (!turn) return distance;
+  const o = hexAtLonLat(input.origin.lon, input.origin.lat);
+  const t = hexAtLonLat(input.target.lon, input.target.lat);
+  const a = hexCenterXY(o.col, o.row);
+  const b = hexCenterXY(t.col, t.row);
+  const full = Math.hypot(b.x - a.x, b.y - a.y);
+  return full > 0 ? distance * Math.min(1, Math.hypot(turn.x - a.x, turn.y - a.y) / full) : distance;
 }
 
 /** Wendepunkt einer Aufklärung auf Sicht (Felder aus den Geo-Punkten, Route oder Luftlinie); null = bis ans Ziel. */

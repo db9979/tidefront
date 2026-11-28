@@ -37,6 +37,8 @@ export type OrderCtx = {
   travelMs: number | null;
   siege: boolean;
   attack: boolean;
+  /** Seeblockade vor dem eigenen Hafen: Verkäufe gesperrt, Lieferungen zurückgehalten bis höchstens zum Ende. */
+  blockade?: { endsAtMs: number } | null;
 };
 
 /** initial: vorbelegte Richtung und Menge (Sprung aus „Was hilft?“); die Menge wird auf „Max“ der Richtung begrenzt. */
@@ -83,6 +85,7 @@ export function OrderTicket({ r, cfg, nowMs, ctx, base, initial }: { r: MarketRe
   if (halted) hard.push({ text: `Handelspause für ${label(r.id)}: noch ${fmtDuration(r.haltedUntilMs - nowMs)} (Kursband verletzt).`, code: "halted" });
   if (buy && ctx.siege) hard.push({ text: "Belagerungsring vor deinem Hafen: keine Käufe, bis er endet oder gebrochen ist.", code: "siege" });
   if (!buy && ctx.attack) hard.push({ text: "Angriff erkannt: Verkäufe gesperrt, bis er vorbei ist.", code: "under_attack" });
+  if (!buy && ctx.blockade) hard.push({ text: `Seeblockade vor deinem Hafen: keine Verkäufe bis zu ihrem Ende (spätestens ${when(ctx.blockade.endsAtMs, nowMs)} Uhr).`, code: "blockade" }); // H-9: Server lehnt ab
   if (dailyLeft <= 0) hard.push({ text: `Tageslimit für ${label(r.id)} erreicht${nextFree ? ` – ${fmtNum(nextFree.qty)} wieder frei ab ${when(nextFree.atMs, nowMs)} Uhr` : ""}.`, code: "daily_limit" });
   if (!buy && ctx.credits >= ctx.creditLimit) hard.push({ text: `Kasse voll: höchstens ${fmtNum(ctx.creditLimit)} Taler. Verkäufe erst nach Käufen wieder möglich.`, code: "credit_limit" });
   if (!buy && ctx.stock < 1) hard.push({ text: `Kein Bestand an ${label(r.id)} zum Verkaufen.` });
@@ -106,7 +109,7 @@ export function OrderTicket({ r, cfg, nowMs, ctx, base, initial }: { r: MarketRe
   }
   const firstWhy = [...hard, ...soft].find((w) => hasRemedy(w.code));
   const blocked = hard.length > 0 || soft.length > 0;
-  const why: RemedyDetail = { resource: r.id, qty: valid ? typed : undefined };
+  const why: RemedyDetail = { resource: r.id, qty: valid ? typed : undefined, dailyLimit: r.dailyLimit }; // H-11: Limit der Börse (Heimathafen)
 
   // TST-08: Schnellknöpfe nie über „Max“ (Kurswirkung, Tageslimit, Taler …) – sonst wäre die Menge sofort gesperrt.
   const tenth = Math.min(Math.floor(ctx.stock * 0.1), max);

@@ -6,6 +6,7 @@ import { errorText, fmtNum, label } from "../lib/names.ts";
 import { Icon, IconTile } from "../icons.tsx";
 import { unitTone } from "../lib/info.ts";
 import { fmtSeconds, fmtTime } from "../lib/time.ts";
+import { previewLines } from "../lib/plan-texts.ts"; // Vorschau-Zeilen je Missionsart
 import { useLiveBase } from "../lib/live-base.ts";
 import type { Target } from "../App.tsx";
 import { HexMap } from "./LazyHexMap.tsx";
@@ -26,7 +27,8 @@ import { FinalePreview } from "../components/Finale.tsx"; // Saisonfinale
 import { SpyPlan } from "../components/SpyPlan.tsx";
 // Admirale: Führung des Verbands
 import { AdmiralPick, useAdmiralChoice, withAdmiralMods } from "../components/Admirals.tsx";
-import { combatWeatherOf, type CombatWeather, type WeatherBalance } from "@tidefront/game-core"; // Probekampf mit Wetter am Ziel
+import type { WeatherBalance } from "@tidefront/game-core"; // Probekampf mit Wetter am Ziel
+import { Strength, arrivalCombatWeather } from "../components/NestStrength.tsx"; // Einschätzung gegen ein Nest
 // Allianz-Ops: Stationieren, als Sammelangriff eröffnen
 import { RaidOpenCard } from "../components/AllianceOps.tsx";
 import { HoldHours, MineWarning } from "../components/Naval.tsx"; // See: Minen/Blockade/Konvoi
@@ -70,7 +72,7 @@ type PlanKind = (typeof TYPES)[number]["id"];
 const SENT_TEXT: Record<string, string> = {
   ueberfall: "Den Kampfbericht findest du nach der Ankunft unter „Meldungen“, die Fahrt auf der Karte.",
   aufklaerung: "Das Lagebild findest du nach der Ankunft unter „Meldungen“, die Fahrt auf der Karte.",
-  transport: "Die Ladung wird bei Ankunft gutgeschrieben; die Bestätigung erscheint unter „Meldungen“.",
+  transport: "Die Ladung fährt als Konvoi und wird bei Ankunft gutgeschrieben, sofern der Konvoi nicht abgefangen wird (Kartell, Kriegsgegner); die Bestätigung erscheint unter „Meldungen“.",
   stationierung: "Die Truppen verteidigen den Hafen des Verbündeten ab der Ankunft mit. Zurückrufen unter „Truppen“.",
   sammelangriff: "Deine Allianz kann jetzt beitreten (Allianz → Angriffe). Zur Frist laufen alle gemeinsam aus.",
   minen: "Das Minenfeld liegt nach der Ankunft; der Bericht erscheint unter „Meldungen“.",
@@ -249,7 +251,7 @@ export function MissionPlan({ base, initialTarget, onClose, preset }: { base: Ba
       {(() => {
         const sf = initialTarget && !preset?.units && target && target.col === initialTarget.col && target.row === initialTarget.row
           ? suggestForOf({ type, target, nest: tInfo?.nest, harbor: tInfo?.base, own: !!ownTarget, event, field: target.fieldId ? fieldsQ.data?.fields.find((f) => f.id === target.fieldId) : null }) : null;
-        return sf && <PlanSuggest key={`${type}:${target!.col}/${target!.row}`} target={sf} base={base} balance={balance} seaOnly={type === "besetzen"} autoApply={Object.keys(chosen).length === 0} onScout={() => setType("aufklaerung")}
+        return sf && <PlanSuggest key={`${type}:${target!.col}/${target!.row}`} target={sf} base={base} balance={balance} seaOnly={type === "besetzen"} autoApply={Object.keys(chosen).length === 0} onScout={() => setType("aufklaerung")} reachInput={input}
           onApply={(u) => { const f = fitUnits(u, Object.fromEntries(base.units.map((x) => [x.id, x.home]))); setUnits(f.units); setNote(shortText(f.short)); }} />;
       })()}
 
@@ -288,7 +290,7 @@ export function MissionPlan({ base, initialTarget, onClose, preset }: { base: Ba
 
       {/* Lagebild: ohne Erkennung keine Stärke und kein Probekampf */}
       {type === "ueberfall" && tInfo?.nest && tInfo.nest.level !== null && !tInfo.nest.empty && Object.keys(chosen).length > 0 && (
-        <Strength balance={balance} units={chosen} level={tInfo.nest.level} lagebild={tInfo.nest.lagebild} weather={probeWeather} modifiers={withAdmiralMods(base.modifiers, admiral?.lines ?? [])} versorgungsmangel={base.versorgungsmangel} onRate={setProbeRate} />
+        <Strength balance={balance} units={chosen} level={tInfo.nest.level} lagebild={tInfo.nest.lagebild} weather={probeWeather} atMs={p?.ok ? p.arriveAtMs : undefined} modifiers={withAdmiralMods(base.modifiers, admiral?.lines ?? [])} versorgungsmangel={base.versorgungsmangel} onRate={setProbeRate} />
       )}
       {type === "ueberfall" && target && Object.keys(chosen).length > 0 && ((tInfo?.nest && tInfo.nest.level !== null) || (tInfo?.base && tInfo.base.id !== base.id)) && (
         <ProbeCard
@@ -297,7 +299,7 @@ export function MissionPlan({ base, initialTarget, onClose, preset }: { base: Ba
           base={base}
           units={chosen}
           admiral={admiral}
-          target={tInfo.nest && tInfo.nest.level !== null ? { kind: "nest", level: tInfo.nest.level, empty: !!tInfo.nest.empty, lagebild: tInfo.nest.lagebild } : { kind: "base", col: target.col, row: target.row, name: tInfo.base!.name }}
+          target={tInfo.nest && tInfo.nest.level !== null ? { kind: "nest", level: tInfo.nest.level, empty: !!tInfo.nest.empty, lagebild: tInfo.nest.lagebild, ...(p?.ok ? { atMs: p.arriveAtMs } : {}) } : { kind: "base", col: target.col, row: target.row, name: tInfo.base!.name }}
           onScout={() => setType("aufklaerung")}
           weather={probeWeather}
           planAt={target}
@@ -314,10 +316,10 @@ export function MissionPlan({ base, initialTarget, onClose, preset }: { base: Ba
             {"distanceKm" in p && <div>Entfernung {fmtNum(p.distanceKm)} km{p.ok && "route" in p && p.route && p.route.km > p.distanceKm + 1 && <> · Seeweg {fmtNum(Math.round(p.route.km))} km</>}</div>}
             {p.ok ? (
               <>
-                <div>Reisezeit {fmtSeconds(p.travelSeconds)} je Richtung</div>
+                <div>{previewLines(type, p, fmtTime).travel}</div>
                 {"sightTurn" in p && p.sightTurn && <div data-sight-turn={Math.round(p.sightTurn.rangeKm)}>Aufklärung auf Sicht: Lagebild aus {fmtNum(Math.round(p.sightTurn.rangeKm))} km, Umkehr dort{p.sightTurn.km < 1 ? " (Ziel schon in Sicht, Mindestfahrzeit)" : ""}</div>}
-                <div>Treibstoff {fmtNum(p.fuelCost)} (hin und zurück)</div>
-                <div>Ankunft {fmtTime(p.arriveAtMs)} · zurück {fmtTime(p.returnAtMs)}</div>
+                <div>{previewLines(type, p, fmtTime).fuel}</div>
+                <div data-testid="vorschau-zeiten">{previewLines(type, p, fmtTime).times}</div>
                 {"intercept" in p && p.intercept && <div>{"finale" in p && p.finale ? "Kampfort" : "Abfangpunkt"} Feld {p.intercept.col}/{p.intercept.row}</div>}
                 {"finale" in p && p.finale && <FinalePreview p={p.finale} />}
                 {"weather" in p && p.weather && balance.weather && <RouteWeather w={p.weather} wb={balance.weather} factor={"weatherFactor" in p ? p.weatherFactor : 1} air={dep.kind === "luft"} />}
@@ -370,101 +372,6 @@ export function MissionPlan({ base, initialTarget, onClose, preset }: { base: Ba
 /** „1 Einheit“, „3 Einheiten“. */
 function unitCount(n: number): string {
   return `${fmtNum(n)} ${n === 1 ? "Einheit" : "Einheiten"}`;
-}
-
-type Arrival = { wind: number; clouds: number; forecast?: { wind: [number, number]; clouds: [number, number] } };
-const mid = (r: [number, number]) => (r[0] + r[1]) / 2;
-/** Kampfwetter aus der Ankunftsvorhersage der Vorschau (Mitte der Spanne), undefined ohne Wetter. */
-function arrivalCombatWeather(a: Arrival | undefined, wb: WeatherBalance | undefined): CombatWeather | undefined {
-  if (!a || !wb) return undefined;
-  return combatWeatherOf(a.forecast ? { wind: mid(a.forecast.wind), clouds: mid(a.forecast.clouds) } : a, wb);
-}
-
-/** Siegchance wie im Probekampf (nachgeladen, gleiche Rechnung und Seeds); null solange sie rechnet. */
-function useProbeRate(units: Record<string, number>, level: number, lagebild: unknown, modifiers: unknown, versorgungsmangel: boolean, weather: CombatWeather | undefined, balance: Balance): number | null {
-  const [rate, setRate] = useState<number | null>(null);
-  const sig = JSON.stringify([units, level, lagebild, modifiers, versorgungsmangel, weather]);
-  useEffect(() => {
-    let off = false;
-    setRate(null);
-    void import("../lib/sim-nest.ts").then(({ nestProbeRate }) => {
-      if (off) return;
-      setRate(nestProbeRate({ units, versorgungsmangel, ...(modifiers ? { modifiers: modifiers as never } : {}) }, level, lagebild as never, balance, weather));
-    });
-    return () => { off = true; };
-  }, [sig, balance]);
-  return rate;
-}
-
-/**
- * Einschätzung gegen ein Nest: Feuerkraft zur See und an Land im Vergleich, das Urteil aus derselben Rechnung wie der
- * Probekampf (Siegchance mit Wetter, Modifikatoren und Admiral) – kein Widerspruch zwischen beiden.
- */
-function Strength({ balance, units, level, lagebild, weather, modifiers, versorgungsmangel, onRate }: { balance: Balance; units: Record<string, number>; level: number; lagebild?: unknown; weather?: CombatWeather; modifiers?: unknown; versorgungsmangel: boolean; onRate?: (r: number | null) => void }) {
-  const rate = useProbeRate(units, level, lagebild ?? null, modifiers ?? null, versorgungsmangel, weather, balance);
-  useEffect(() => { onRate?.(rate); return () => onRate?.(null); }, [rate]); // eslint-disable-line react-hooks/exhaustive-deps
-  const nest = balance.pirates.nestLevels[String(level)] as Record<string, unknown> | undefined;
-  if (!nest) return null;
-  const all = { ...balance.units, ...balance.npcUnits } as Balance["units"];
-  let sea = 0, land = 0, enemySea = 0, enemyLand = 0, space = 0, troops = 0, subs = 0, enemyHunt = 0, batteries = 0, cargo = 0;
-  for (const [id, n] of Object.entries(units)) {
-    const u = all[id];
-    if (!u) continue;
-    // U-Boote: Torpedos wirken gegen Schnellboote nur mit ihrem (kleinen) Bonusfaktor.
-    if (u.branch === "see") sea += u.attack.see * n * (u.submerged ? u.bonus.schnellboot ?? 1 : 1);
-    if (u.submerged) subs += n;
-    if (u.branch === "land") { land += u.attack.land * n; troops += (u.size ?? 0) * n; }
-    space += (u.troopSpace ?? 0) * n;
-    cargo += (u.cargo ?? 0) * n;
-  }
-  // v1.35 (M-02/M-13): Laderaum-Anteil – wie viel der festen Nestbeute (100 % bis zum Beutewachstum) der Verband fasst.
-  const lootUnits = Object.values((nest.loot ?? {}) as Record<string, number>).reduce((a, v) => a + (Number(v) || 0), 0);
-  const lootMax = (balance.pirates as { living?: { lootMax?: number } }).living?.lootMax ?? 1;
-  const fit = (g: number) => lootUnits > 0 ? Math.min(1, cargo / (lootUnits * g)) : 1;
-  for (const [id, v] of Object.entries(nest)) {
-    if (typeof v !== "number" || v <= 0) continue;
-    const u = all[id];
-    const d = balance.defenses[id];
-    if (u?.branch === "see") enemySea += u.attack.see * v;
-    enemyHunt += ((u ?? d)?.attack?.uboot ?? 0) * v;
-    if (d?.attack && d.attack.see > 0) batteries += v;
-    if (u?.branch === "land") enemyLand += u.attack.land * v;
-    if (d?.attack) { enemySea += d.attack.see * v; enemyLand += d.attack.land * v; }
-  }
-  const rows: [string, number, number][] = [["See", sea, enemySea], ["Land", land, enemyLand]];
-  const noLanding = space === 0 || troops === 0;
-  const probe = rate === null ? "" : ` (Probekampf: ${fmtNum(Math.round(rate * 100))} % Sieg)`;
-  const verdict = noLanding ? ["Ohne Landungsschiff und Truppen kein Sieg und keine Beute.", "text-red-300"]
-    : rate === null ? ["Einschätzung rechnet …", "text-slate-400"]
-    : rate >= 0.8 ? [`Gute Aussichten${probe}.`, "text-emerald-300"] : rate >= 0.5 ? [`Knapp – mit Verlusten rechnen${probe}.`, "text-brass-300"] : rate >= 0.1 ? [`Riskant – der Verband ist wohl zu schwach${probe}.`, "text-red-300"] : [`Aussichtslos – der Verband ist zu schwach${probe}.`, "text-red-300"];
-  return (
-    <Card title="Einschätzung">
-      <div className="space-y-2 text-sm">
-        {rows.map(([name, own, enemy]) => (
-          <div key={name}>
-            <div className="flex justify-between text-xs text-slate-400"><span>Feuerkraft {name}</span><span className="tabular-nums">{fmtNum(own)} gegen {fmtNum(enemy)}</span></div>
-            <div className="flex h-1.5 overflow-hidden bg-navy-950">
-              <div className="bg-sea-400" style={{ width: `${(own / Math.max(1, own + enemy)) * 100}%` }} />
-              <div className="bg-red-500 flex-1" />
-            </div>
-          </div>
-        ))}
-        <p className={`font-semibold ${verdict[1]}`} data-testid="einschaetzung">{verdict[0]}</p>
-        {!noLanding && lootUnits > 0 && (
-          <p className="text-xs text-slate-300" data-testid="laderaum-anteil">
-            Laderaum {fmtNum(cargo)} für {fmtNum(lootUnits)} Beute{lootMax > 1 ? ` (gewachsen bis ${fmtNum(Math.round(lootUnits * lootMax))})` : ""}: passt zu {fmtNum(Math.round(fit(1) * 100))} %{lootMax > 1 ? ` bzw. ${fmtNum(Math.round(fit(lootMax) * 100))} %` : ""}{fit(lootMax) < 1 ? " – mehr Landungsschiffe nehmen mehr mit." : "."}
-          </p>
-        )}
-        {subs > 0 && (
-          <p className="text-xs text-slate-300">
-            {enemyHunt > 0 ? "Das Nest hat U-Jagd: auch U-Boote können sinken." : "Das Nest hat keine U-Jagd: deine U-Boote sind dort nicht zu treffen."}
-            {batteries > 0 ? " Küstenbatterien treffen sie nicht, werden aber auch nicht von Torpedos getroffen – sie schießen weiter auf die Schiffe über Wasser." : ""}
-          </p>
-        )}
-        <p className="text-xs text-slate-400">Balken: Angriffswerte ohne Zufall, Boni und Lebenspunkte. Das Urteil kommt aus dem Probekampf (50 Durchläufe, mit Wetter am Ziel). Eine Aufklärung zeigt die Besatzung genau.</p>
-      </div>
-    </Card>
-  );
 }
 
 /** UX 0.43 (B9): „Wie letzte Mission“ – Art, Ziel und Verband der zuletzt heimgekehrten Mission übernehmen. */

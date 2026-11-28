@@ -18,6 +18,7 @@ import {
   radarWarningMinutes,
   settle,
   storageCapacity,
+  storageFullTimes, colonyUpkeepPerHour, // Lager voll (echte Fortschreibung), Kolonie-Unterhalt
   trainingSecondsPerUnit,
   upgradeCost,
   upgradeSeconds,
@@ -201,6 +202,10 @@ export async function baseView(engine: Engine, playerId: number, baseId?: number
       /** Stromnetz und Wetter am Hafen (v1.6): Augenblick, Kurve über 24 h, Mangelwarnung. */
       grid: gridView(s, nowMs, mods),
       upkeepPerHour: rates.upkeepPerHour,
+      /** Je Rohstoff: wann er die Lagergrenze erreicht (echte Fortschreibung über 48 h, nicht die Rate dieses Augenblicks). */
+      storageFullAt: storageFullTimes(s, nowMs, nowMs + 48 * 3_600_000, balance, mods),
+      /** Kolonie-Unterhalt je Stunde (Ressourcenblatt: getrennt vom Kraftwerk-Treibstoff). */
+      colonyUpkeepPerHour: colonyUpkeepPerHour(s, rates.buildingPerHour, balance),
       versorgungsmangel: s.versorgungsmangel,
       buildings,
       buildQueue: s.buildQueue,

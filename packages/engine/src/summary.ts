@@ -22,7 +22,7 @@ const MAX_LOOKBACK_MS = 36 * HOUR_MS;
 const MAX_ITEMS = 25;
 
 /** Zusätzlicher Abschnitt (z. B. Tagesbefehle), den andere Module anmelden können. */
-export type SummarySection = (db: DbOrTx, playerId: number, sinceMs: number, nowMs: number) => Promise<{ title: string; lines: string[] } | null>;
+export type SummarySection = (db: DbOrTx, playerId: number, sinceMs: number, nowMs: number, timeZone?: string) => Promise<{ title: string; lines: string[] } | null>;
 const sections: SummarySection[] = [];
 export function registerSummarySection(fn: SummarySection): void {
   if (!sections.includes(fn)) sections.push(fn);
@@ -81,7 +81,7 @@ interface StoredBattle {
 }
 
 /** Sammelt, was zwischen sinceMs und nowMs geschah. */
-export async function buildSummary(engine: Engine, playerId: number, sinceMs: number, nowMs: number): Promise<SummaryData> {
+export async function buildSummary(engine: Engine, playerId: number, sinceMs: number, nowMs: number, timeZone?: string): Promise<SummaryData> {
   const db = engine.db;
   const window = (col: PgColumn) => and(gt(col, new Date(sinceMs)), lte(col, new Date(nowMs)));
   const reports = await db
@@ -136,7 +136,7 @@ export async function buildSummary(engine: Engine, playerId: number, sinceMs: nu
   const extra: SummaryData["extra"] = [];
   for (const fn of sections) {
     try {
-      const s = await fn(db, playerId, sinceMs, nowMs);
+      const s = await fn(db, playerId, sinceMs, nowMs, timeZone); // Uhrzeiten in der Zeitzone des Spielers
       if (s && s.lines.length > 0) extra.push(s);
     } catch (err) {
       engine.log("summary section", String(err));
@@ -234,7 +234,7 @@ async function deliverSummary(engine: Engine, playerId: number, name: string, ti
   const [pe] = await engine.db.select().from(tables.playerEmail).where(eq(tables.playerEmail.playerId, playerId));
   const canMail = !!pe?.verifiedAt && (await mailReady(engine.db));
   if (!canMail && !push) return "nothing";
-  const data = await buildSummary(engine, playerId, sinceMs, nowMs);
+  const data = await buildSummary(engine, playerId, sinceMs, nowMs, timeZone);
   let mailed: boolean | null = null;
   if (canMail) {
     const r = await sendMail(engine, pe!.email, summaryMail(data, name, timeZone, `${publicUrl()}/api/mail/unsubscribe?t=${pe!.unsubscribeToken}`));

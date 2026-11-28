@@ -5,6 +5,7 @@
 import { sql } from "drizzle-orm";
 import {
   accrueCatchUp,
+  baseMinFlow,
   catchUpBonus,
   catchUpOf,
   emptyCatchUp,
@@ -36,6 +37,9 @@ export interface CatchUpSnapshot {
   values: Map<number, number>;
   /** Saisontag (1 = erster Tag); null ohne laufende Saison. */
   seasonDay: number | null;
+  /** Gebäudeproduktion (Richtwert je Stunde) und Zahl der Häfen je Spieler: Mindestzufluss je Spieler verteilen. */
+  playerPerHour: Map<number, number>;
+  baseCount: Map<number, number>;
 }
 
 /** Saisontag zum Zeitpunkt nowMs (1 = erster Tag der Saison). */
@@ -55,7 +59,9 @@ export async function catchUpSnapshot(db: DbOrTx, nowMs: number, cu: CatchUpBala
   const values = new Map<number, number>();
   const perHour = new Map<number, number>();
   const first = new Map<number, number>();
+  const baseCount = new Map<number, number>();
   for (const r of rows) {
+    baseCount.set(r.player_id, (baseCount.get(r.player_id) ?? 0) + 1);
     const s = r.state;
     let v = buildingValue(s.buildings ?? {});
     if (cu.includeMilitary) v += countsValue(s.units) + countsValue(s.unitsAway) + countsValue(s.defenses);
@@ -70,6 +76,7 @@ export async function catchUpSnapshot(db: DbOrTx, nowMs: number, cu: CatchUpBala
   return {
     atMs: nowMs, median: m !== null && m > 0 ? m : null, medianPerHour: mp !== null && mp > 0 ? mp : null, values,
     seasonDay: season ? seasonDayAt(season.startsAt.getTime(), nowMs) : null,
+    playerPerHour: perHour, baseCount,
   };
 }
 
@@ -118,7 +125,8 @@ export async function runCatchUp(engine: Engine, nowMs: number, opts: { force?: 
       const base: CatchUpState = { ...(prev ?? emptyCatchUp(nowMs)), bonus, active, ratio };
       const perHour = refValue(productionRates(row.state, balance, undefined, nowMs).buildingPerHour, balance);
       // Zufluss mit dem Bonus des vorigen Laufs (er galt die vergangene Stunde), danach der neue Bonus.
-      const minPerHour = (cu.minFlowShare ?? 0) * (snap.medianPerHour ?? 0); // v1.35: Mindestzufluss für Rückkehrer
+      // v1.35: Mindestzufluss für Rückkehrer – je Spieler, auf seine Häfen nach Gebäudeproduktion verteilt (W-8).
+      const minPerHour = baseMinFlow((cu.minFlowShare ?? 0) * (snap.medianPerHour ?? 0), perHour, snap.playerPerHour.get(b.player_id) ?? 0, snap.baseCount.get(b.player_id) ?? 1);
       const next = prev ? { ...accrueCatchUp(prev, perHour, nowMs, cu, flowing, minPerHour), bonus, active, ratio } : base;
       await tx.execute(sql`update base set state = jsonb_set(state, '{catchUp}', ${JSON.stringify(next)}::jsonb) where id = ${b.id}`);
       return true;
@@ -157,6 +165,6 @@ export function catchUpView(s: BaseState) {
     earned: Math.floor(c.earned),
     pack: c.pack ?? 0,
     /** Regelwerte für die Erklärung. */
-    rules: { from: cu.from, full: cu.full, cap: cu.cap, resumeBelow: cu.resumeBelow, storeHours: cu.storeHours },
+    rules: { from: cu.from, full: cu.full, cap: cu.cap, resumeBelow: cu.resumeBelow, storeHours: cu.storeHours, includeMilitary: !!cu.includeMilitary, minFlowShare: cu.minFlowShare ?? 0 },
   };
 }

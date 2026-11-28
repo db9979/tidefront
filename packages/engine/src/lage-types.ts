@@ -24,8 +24,13 @@ export interface LageRow {
   atMs: number | null;
   icon: string;
   text: string;
-  /** Zweite Zeile: Hafen, Herkunft, Vorwarnzeit … */
+  /** Zweite Zeile: Hafen, Herkunft, Vorwarnzeit … Platzhalter {t0}, {t1} … (auch in `text`) stehen für Zeitpunkte aus `subAt`. */
   sub: string | null;
+  /**
+   * Zeitpunkte (ms) für die Platzhalter in `text` und `sub`: Die Oberfläche setzt sie in derselben Zeitzone wie die Uhrzeit rechts
+   * ein (vorher fertige Spielzeit im Text, rechts Gerätezeit – zwei Uhrzeiten in einer Zeile, Prüfbericht W-7).
+   */
+  subAt?: number[];
   /** alarm: rot (Angriff, Nachfrist, Mangel), gut: grün (abholbereit). */
   tone: "alarm" | "gut" | null;
   /** Zählt für die Zahl am Navigationszeichen „Meldungen“. */

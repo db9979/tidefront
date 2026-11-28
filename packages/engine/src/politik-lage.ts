@@ -9,7 +9,7 @@ import { fmtInt, nameOf } from "./names.ts";
 import { row, SOON_MS, type LageRow } from "./lage-types.ts";
 import { politikKis, politikSeason, seasonPlan } from "./politik-core.ts";
 import { ansehenAll } from "./politik-ansehen.ts";
-import { effectName, whenText } from "./politik-run.ts";
+import { effectName } from "./politik-run.ts";
 import { kiPaktOffers } from "./politik-pakt.ts";
 
 const POL = { to: "politik" as const };
@@ -34,7 +34,7 @@ export async function politikLage(db: DbOrTx, playerId: number, nowMs: number): 
     if (nowMs < w.startMs && w.startMs - nowMs <= cfg.gezeit.announceHours * 3_600_000) {
       out.soon.push(row({ key: `politik:${w.id}:start`, kind: "gezeit", atMs: w.startMs, icon: "wind", text: `${name} beginnt`, sub: WIRKUNG_TEXT[w.effect].satz, jump: POL }));
     } else if (w.startMs <= nowMs) {
-      out.soon.push(row({ key: `politik:${w.id}:ende`, kind: "gezeit", atMs: w.endMs, icon: "wind", text: `${name} endet`, sub: `Gilt bis ${whenText(w.endMs)} · ${WIRKUNG_TEXT[w.effect].satz}`, jump: POL }));
+      out.soon.push(row({ key: `politik:${w.id}:ende`, kind: "gezeit", atMs: w.endMs, icon: "wind", text: `${name} endet`, sub: `Gilt bis {t0} · ${WIRKUNG_TEXT[w.effect].satz}`, subAt: [w.endMs], jump: POL }));
     }
   }
   // Seerat: offene Sitzungen ohne eigene Stimme.
@@ -45,7 +45,7 @@ export async function politikLage(db: DbOrTx, playerId: number, nowMs: number): 
       .where(and(eq(tables.seeratStimme.playerId, playerId), inArray(tables.seeratStimme.sitzungId, open.map((x) => x.id))))).map((r) => r.id));
     for (const x of open) {
       if (voted.has(x.id)) continue;
-      const r = { key: `seerat:${x.id}`, kind: "seerat", icon: "anker", text: "Der Seerat tagt – stimme ab", sub: `Abstimmung bis ${whenText(x.closesAt.getTime())}`, jump: POL };
+      const r = { key: `seerat:${x.id}`, kind: "seerat", icon: "anker", text: "Der Seerat tagt – stimme ab", sub: `Abstimmung bis {t0}`, subAt: [x.closesAt.getTime()], jump: POL };
       out.waiting.push(row(r));
       out.soon.push(row({ ...r, key: `seerat:${x.id}:schluss`, atMs: x.closesAt.getTime(), text: "Seerat: Abstimmung endet" }));
     }
@@ -58,7 +58,7 @@ export async function politikLage(db: DbOrTx, playerId: number, nowMs: number): 
     const who = kis.get(r.kiId)?.name ?? "KI-Spieler";
     const what = `${fmtInt(r.qty)} ${nameOf(r.resource)}`;
     if (r.status === "angeboten") {
-      out.waiting.push(row({ key: `gesuch:${r.id}`, kind: "gesuch", atMs: r.expiresAt.getTime(), icon: r.resource, text: `Gesuch von ${who}: liefere ${what}`, sub: `Angebot gilt bis ${whenText(r.expiresAt.getTime())} · Annehmen bei den Tagesbefehlen`, jump: { to: "rewards", where: "basis" } }));
+      out.waiting.push(row({ key: `gesuch:${r.id}`, kind: "gesuch", atMs: r.expiresAt.getTime(), icon: r.resource, text: `Gesuch von ${who}: liefere ${what}`, sub: `Angebot gilt bis {t0} · Annehmen bei den Tagesbefehlen`, subAt: [r.expiresAt.getTime()], jump: { to: "rewards", where: "basis" } }));
     } else {
       const [c] = r.contractId ? await db.select({ dueAt: tables.marketContract.dueAt }).from(tables.marketContract).where(eq(tables.marketContract.id, r.contractId)) : [];
       const due = c?.dueAt.getTime() ?? null;

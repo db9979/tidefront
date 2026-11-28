@@ -115,7 +115,7 @@ export function BattleLog({ b, names, role, protectedPerResource = null, salvage
                 {p.rounds > 0 && <span className="mono text-[11px] text-ink2">{p.phase === "ubootangriff" ? `${p.rounds} ${p.rounds === 1 ? "Salve" : "Salven"}` : `${p.rounds} ${p.rounds === 1 ? "Runde" : "Runden"}`}</span>}
               </div>
               {(NOTE[p.phase] || (p.phase === "seegefecht" && (hasSubs(p.before.attacker) || hasSubs(p.before.defender)))) && (
-                <p className="text-[12px] text-ink2 mb-1.5">{NOTE[p.phase] ?? "Getauchte U-Boote können nur von Einheiten mit U-Jagd (Korvette, Zerstörer) getroffen werden."}</p>
+                <p className="text-[12px] text-ink2 mb-1.5">{NOTE[p.phase] ?? "Getauchte U-Boote können nur von Einheiten mit U-Jagd (Korvette, Zerstörer; im Saisonfinale auch die Schnellboote der Armada) getroffen werden."}</p>
               )}
               <div className="grid grid-cols-2 gap-3 bg-card border border-rule rounded-[3px] px-2.5 py-2">
                 <Side name={names[0]} before={p.before.attacker} after={p.after.attacker} />

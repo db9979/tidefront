@@ -19,8 +19,9 @@ export function nestRangeRates(attacker: AttackerInput, level: number, balance: 
  * Siegchance des Probekampfs gegen ein Nest (dieselbe Rechnung wie die Karte „Probekampf“: Lagebild genau, sonst die
  * Mitte; gleiche Seeds) – für die „Einschätzung“ in der Missionsplanung, damit beide dieselbe Zahl nennen.
  */
-export function nestProbeRate(attacker: AttackerInput, level: number, lagebild: MapNestLagebild | null | undefined, balance: Balance, weather?: CombatWeather): number | null {
-  const d = lagebild ? nestProbeDefenders(level, lagebild, Date.now(), balance)[0] : nestDefenderOf(level, "mid", balance);
+export function nestProbeRate(attacker: AttackerInput, level: number, lagebild: MapNestLagebild | null | undefined, balance: Balance, weather?: CombatWeather, atMs?: number): number | null {
+  // Lagebild: Besatzung zum Kampfzeitpunkt (Ankunft) hochgerechnet – sie erholt sich bis dahin (Prüfbericht K-1).
+  const d = lagebild ? nestProbeDefenders(level, lagebild, atMs ?? Date.now(), balance)[0] : nestDefenderOf(level, "mid", balance);
   if (!d) return null;
   const r = simulateBattle(attacker, d, core(balance), weather ? { weather } : {});
   return r.ok ? r.stats.winRate : null;

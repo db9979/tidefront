@@ -51,6 +51,8 @@ export interface RemedyDetail {
   resource?: string;
   /** Menge (Börse). */
   qty?: number;
+  /** Tageslimit je Ressource (Börse, nach dem Lager des Heimathafens). */
+  dailyLimit?: number;
   /** Technik (Forschung). */
   tech?: string;
   /** Missionsart bzw. Auftragsart (Spionage). */

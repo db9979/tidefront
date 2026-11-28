@@ -206,6 +206,9 @@ export function simNotConsidered(attacker: AttackerInput, defender: DefenderInpu
   const share = rule === "landung" && !defender.fixedLoot && !!defender.resources;
   if (share && attacker.priorAttacksInWindow === undefined) out.push("Abschlag für wiederholte Angriffe");
   if (share && attacker.weakTarget === undefined) out.push("Schwachziel-Regel");
+  // Spielerhafen aus der Aufklärung: Der Server kämpft mit Forschung/Veteranen und Hafenkommandant des Ziels und mit
+  // stationierten Verbündeten (handlers.ts withGuests) – die Aufklärung kennt beides nicht (Prüfbericht K-6).
+  if (share && !defender.modifiers) out.push("Forschung und Hafenkommandant des Ziels", "dort stationierte Verbündete");
   if (!weather) out.push("Wetter am Kampfort");
   return out;
 }

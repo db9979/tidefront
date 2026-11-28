@@ -27,6 +27,8 @@ export interface ReportSimPreset {
   loot: LootRule;
   /** Bestände des Ziels unbekannt und eigene Seite verteidigt: die Oberfläche setzt die heutigen eigenen Bestände ein. */
   ownStockNeeded?: boolean;
+  /** Saisonfinale: Kampf gegen die Armada – der Simulator rechnet mit finaleBattleBalance (Schnellboote mit U-Jagd). */
+  finale?: boolean;
   /** Transparenz: was geschätzt oder unbekannt ist. */
   notes: string[];
 }
@@ -171,7 +173,9 @@ function fromBattle(kind: string, battle: Obj, data: Obj, mine: Side, opp: Side,
   }
   if (rule !== "landung") notes.push("Sieg wie im echten Kampf: alle Einheiten des Gegners vernichtet (Truppen ohne Schiffe ertrinken).");
   if (rule === "halten") notes.push("Getauchte U-Boote halten weder Konvoi noch Feld: bleiben nur sie übrig, ist es verloren.");
-  return { source: "kampf", mine, names, attacker, defender, ...(weather ? { weather } : {}), luck: avgLuck(battle.phases), winner, rule, loot: lootRule, ...(ownStockNeeded ? { ownStockNeeded } : {}), notes };
+  const finale = obj(data.worldEvent)?.kind === "finale";
+  if (finale) notes.push("Saisonfinale: Die Schnellboote der Armada jagen U-Boote wie im echten Kampf.");
+  return { source: "kampf", ...(finale ? { finale } : {}), mine, names, attacker, defender, ...(weather ? { weather } : {}), luck: avgLuck(battle.phases), winner, rule, loot: lootRule, ...(ownStockNeeded ? { ownStockNeeded } : {}), notes };
 }
 
 function fromScout(data: Obj, names: [string, string]): ReportSimPreset | null {

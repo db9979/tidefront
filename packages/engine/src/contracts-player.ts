@@ -7,7 +7,7 @@
 import { and, eq, gt, notInArray, or, sql } from "drizzle-orm";
 import { gameTimeZone, settle, market as marketCore } from "@tidefront/game-core";
 import { tables, type DbOrTx, type Tx } from "@tidefront/db";
-import { balance, marketBalance, type Engine } from "./context.ts";
+import { balance, GameError, marketBalance, type Engine } from "./context.ts";
 import { runCommand, type Ctx } from "./commands.ts";
 import { marketUnlockedFor } from "./player-wide.ts";
 import { incomingDetected } from "./views.ts";
@@ -130,7 +130,7 @@ export async function pairWeekValue(db: DbOrTx, a: number, b: number, nowMs: num
 /**
  * Vertragsangebot eines Spielers annehmen. Codes: offer_gone, own_offer, not_for_you, no_base, locked, halted,
  * under_attack, price_band (Kurs hat sich bewegt – neu anbieten), pair_limit, too_many_contracts, rate, contract_limit,
- * credit_limit, funds, escort_ships_only.
+ * credit_limit, contract_credit, offer_over_limit (Grenzen des Anbieters), funds, escort_ships_only.
  */
 export function acceptPlayerContract(engine: Engine, playerId: number, key: string, contractId: number, opts: { baseId?: number; escort?: Record<string, number> } = {}) {
   return runCommand<{ ok: true; dueAtMs: number }>(engine, playerId, key, "contractAccept", async (ctx: Ctx) => {
@@ -177,6 +177,16 @@ export function acceptPlayerContract(engine: Engine, playerId: number, key: stri
         iBuy ? marketCore.ceilToCents(c.qty * unit) - security : marketCore.floorToCents(c.qty * unit), mine.credits);
     }
     if (Math.round(mine.credits * 100) < security) fail("funds");
+    // H-3: Auch der Anbieter muss in Vertragsgrenze und Kasse passen – beim Einstellen zählten seine übrigen Angebote nicht
+    // mit, und geprüft wurde gegen die Fälligkeit statt gegen die Abrechnung (settleMs).
+    try {
+      await checkWindow(tx, c.proposerId, c.resource, [{ atMs: settleMs, qty: c.qty }], nowMs);
+      await checkCreditLimit(tx, c.proposerId, iBuy ? "seller" : "buyer",
+        iBuy ? marketCore.floorToCents(c.qty * c.sellerUnit) : marketCore.ceilToCents(c.qty * c.buyerUnit) - c.buyerDepositCents, traders.get(c.proposerId)!.credits);
+    } catch (e) {
+      if (e instanceof GameError && ["contract_limit", "credit_limit", "contract_credit"].includes(e.code)) fail("offer_over_limit");
+      throw e;
+    }
     const counts = !(await colluded(tx, playerId, c.proposerId, nowMs));
     await tx.update(tables.marketContract).set({
       status: "offen", signedAt: new Date(nowMs), settleAt: new Date(settleMs), counts,

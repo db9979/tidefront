@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { trpc, trpcClient, type Outputs } from "../lib/trpc.ts";
 import { useCommand } from "../lib/command.ts";
 import { fmtNum } from "../lib/names.ts";
-import { fmtDuration, useNow } from "../lib/time.ts";
+import { fmtDuration, fmtTime, useNow } from "../lib/time.ts";
 import { IconTile, Icon } from "../icons.tsx";
 import { Badge, Bar, Button, ErrorLine, ResChips } from "../ui.tsx";
 import { RewardClaim, lostNote, type RewardStorage } from "./RewardClaim.tsx";
@@ -55,7 +55,7 @@ export function DailyOrders({ onExpandStorage }: { onExpandStorage?: () => void 
     <section className="panel rounded-xl p-3.5 mb-3" aria-label="Tagesbefehle">
       <div className="flex items-center justify-between gap-2 mb-2">
         <h2 className="font-display text-[11px] uppercase tracking-[0.16em] text-ink2">Tagesbefehle</h2>
-        <span className="text-xs text-slate-400 mono flex items-center gap-1" title="Neue Befehle um 0:00 Uhr">
+        <span className="text-xs text-slate-400 mono flex items-center gap-1" title={`Neue Befehle ${fmtTime(d.nextDayAtMs)} (0:00 Uhr deutscher Zeit)`}>
           <Icon id="uhr" size={14} /> neu in {fmtDuration(d.nextDayAtMs - now)}
         </span>
       </div>
@@ -126,7 +126,7 @@ function ChallengeItem(props: { c: Challenge; busy: boolean; storage: RewardStor
           <ResChips values={c.reward} />
           <span className="mono text-messing">+{c.points + c.bonusPoints} Pkt.</span>
         </div>
-        {c.done && !c.claimed && <RewardClaim storage={props.storage} rewards={[c.reward]} busy={props.busy} onClaim={props.onClaim} onExpand={props.onExpand} />}
+        {c.done && !c.claimed && <RewardClaim storage={props.storage} rewards={[c.reward, ...(c.streakBonus ? [c.streakBonus.reward] : [])]} busy={props.busy} onClaim={props.onClaim} onExpand={props.onExpand} />}
         {(c.claimed || props.canReroll) && (
           <div className="mt-1.5 flex gap-2">
             {c.claimed && <Badge tone="green">abgeholt</Badge>}

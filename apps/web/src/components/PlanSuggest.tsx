@@ -5,10 +5,12 @@
 // die Lage am Ziel unbekannt, „Erst aufklären“.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { classifySuggestion, PLAN_SUGGEST_TARGET, type DefenderInput, type PlanSuggestion, type VictoryRule } from "@tidefront/game-core";
+import { classifySuggestion, PLAN_SUGGEST_TARGET, type DefenderInput, type PlanSuggestion, type VictoryRule, type WeatherBalance } from "@tidefront/game-core";
+import { arrivalCombatWeather } from "./NestStrength.tsx"; // Wetter am Ziel zur Ankunft (wie der Probekampf)
+import { reachFilter } from "../lib/plan-reach.ts"; // nur Einheiten, die das Ziel erreichen
 import { trpc, type Balance, type BaseData } from "../lib/trpc.ts";
 import { fmtNum } from "../lib/names.ts";
-import { fmtSeconds } from "../lib/time.ts";
+import { fmtSeconds, fmtTime } from "../lib/time.ts";
 import { runWinSearch } from "../lib/sim-client.ts";
 import { winInput } from "../lib/win-input.ts";
 import { nestProbeDefenders, type MapNestLagebild } from "../lib/nest-intel.ts";
@@ -55,16 +57,20 @@ const REASON: Record<string, string> = {
 };
 const pct = (v: number) => `${fmtNum(Math.round(v * 100))} %`;
 
-/** Gegner und Siegregel des Ziels; null = Lage unbekannt (erst aufklären), "leer" = kein Kampf. */
-function defendersOf(t: SuggestFor, balance: Balance, scout: DefenderInput | null | undefined): { defenders: DefenderInput[]; rule?: VictoryRule } | null | "leer" {
-  if (t.kind === "nest") return t.level === null ? null : t.empty ? "leer" : { defenders: nestProbeDefenders(t.level, t.lagebild, Date.now(), balance) };
+/**
+ * Gegner und Siegregel des Ziels; null = Lage unbekannt (erst aufklären), "leer" = kein Kampf. Nest mit Lagebild: Besatzung
+ * zur Ankunft `atMs` (sie erholt sich bis dahin; ohne Ankunft der Stand jetzt).
+ */
+function defendersOf(t: SuggestFor, balance: Balance, scout: DefenderInput | null | undefined, atMs: number | undefined): { defenders: DefenderInput[]; rule?: VictoryRule } | null | "leer" {
+  if (t.kind === "nest") return t.level === null ? null : t.empty ? "leer" : { defenders: nestProbeDefenders(t.level, t.lagebild, atMs ?? Date.now(), balance) };
   if (t.kind === "base") return scout ? { defenders: [scout] } : null;
   if (t.kind === "field") return t.units ? { defenders: [{ units: t.units, defenses: {} }], rule: "halten" } : t.free ? "leer" : null;
   return t.units ? { defenders: [{ units: t.units, defenses: {} }], rule: "vernichtung" } : null;
 }
 
-export function PlanSuggest({ target, base, balance, seaOnly, autoApply, onApply, onScout }: {
+export function PlanSuggest({ target, base, balance, seaOnly, autoApply, onApply, onScout, reachInput }: {
   target: SuggestFor; base: BaseData; balance: Balance;
+  /** Vorschau-Eingabe zum Ziel (Einheiten werden ersetzt): Entfernung, Ankunft der langsamsten Schiffe, Wetter. */ reachInput?: Record<string, unknown> | null;
   /** Felder: nur Schiffe (Seekampf). */ seaOnly?: boolean;
   /** Vorschlag selbst einsetzen, solange der Spieler noch keinen Verband gewählt hat. */ autoApply: boolean;
   onApply: (units: Counts) => void; onScout: () => void;
@@ -74,15 +80,25 @@ export function PlanSuggest({ target, base, balance, seaOnly, autoApply, onApply
   const nav = useNav();
   const scoutQ = useQuery({ ...trpc.comfort.scout.queryOptions(target.kind === "base" ? { col: target.col, row: target.row } : { col: 0, row: 0 }), enabled: target.kind === "base" });
   const scout = scoutQ.data ? { units: scoutQ.data.units, defenses: scoutQ.data.defenses, resources: scoutQ.data.resources, protectedPerResource: scoutQ.data.protectedPerResource } : scoutQ.isLoading ? undefined : null;
-  const def = useMemo(() => (target.kind === "base" && scout === undefined ? undefined : defendersOf(target, balance, scout)), [JSON.stringify(target), scoutQ.data, scoutQ.isLoading, balance]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Reichweite und Ankunft: Vorschau mit je einem Schiff jeder Art daheim – die langsamsten Schiffe bestimmen die späteste
+  // Ankunft (sicher für jeden Vorschlag mit Schiffen), die Entfernung die Reichweite der Flugzeuge, dazu das Wetter.
+  const probeUnits = useMemo(() => Object.fromEntries(base.units.filter((u) => u.home > 0 && balance.units[u.id]?.branch === "see" && !balance.units[u.id]?.covert).map((u) => [u.id, 1])), [base.units, balance]);
+  const reachQ = useQuery({ ...trpc.mission.preview.queryOptions({ ...(reachInput ?? {}), units: probeUnits } as never), enabled: !!reachInput && Object.keys(probeUnits).length > 0, staleTime: 60_000 });
+  const reach = reachQ.data as { ok: boolean; distanceKm?: number; arriveAtMs?: number; weather?: { atTarget?: { wind: number; clouds: number } } } | undefined;
+  const reachLoading = !!reachInput && Object.keys(probeUnits).length > 0 && reachQ.isLoading;
+  const arriveAtMs = reach?.ok ? reach.arriveAtMs : undefined;
+  const weather = arrivalCombatWeather(reach?.weather?.atTarget, balance.weather as WeatherBalance | undefined);
+  const def = useMemo(() => (reachLoading || (target.kind === "base" && scout === undefined) ? undefined : defendersOf(target, balance, scout, arriveAtMs)), [JSON.stringify(target), scoutQ.data, scoutQ.isLoading, balance, reachLoading, arriveAtMs]); // eslint-disable-line react-hooks/exhaustive-deps
   const [s, setS] = useState<{ running: boolean; progress: number; result: PlanSuggestion | null; error: boolean }>({ running: false, progress: 0, result: null, error: false });
   const applied = useRef(false);
   useEffect(() => {
     if (!def || def === "leer") return;
     const sea = (id: string) => !seaOnly || balance.units[id]?.branch === "see";
-    const input = winInput({ attacker: { ...(base.modifiers ? { modifiers: base.modifiers as never } : {}), ...(base.versorgungsmangel ? { versorgungsmangel: true } : {}) }, defenders: def.defenders, ...(def.rule ? { rule: def.rule } : {}) }, base, balance, PLAN_SUGGEST_TARGET);
-    input.have = Object.fromEntries(Object.entries(input.have).filter(([id]) => sea(id)));
-    input.allowed = input.allowed.filter(sea);
+    const input = winInput({ attacker: { ...(base.modifiers ? { modifiers: base.modifiers as never } : {}), ...(base.versorgungsmangel ? { versorgungsmangel: true } : {}) }, defenders: def.defenders, ...(def.rule ? { rule: def.rule } : {}), ...(weather ? { weather } : {}) }, base, balance, PLAN_SUGGEST_TARGET);
+    // Nur Einheiten, die das Ziel erreichen: Flugzeuge mit Reichweite unter der Entfernung lehnt der Server ab (out_of_range).
+    const ok = reachFilter(balance.units, reach?.distanceKm);
+    input.have = Object.fromEntries(Object.entries(input.have).filter(([id]) => sea(id) && ok(id)));
+    input.allowed = input.allowed.filter((id) => sea(id) && ok(id));
     setS({ running: true, progress: 0, result: null, error: false });
     const run = runWinSearch(input, balance, (p) => setS((x) => ({ ...x, progress: p })));
     run.promise.then(
@@ -94,7 +110,7 @@ export function PlanSuggest({ target, base, balance, seaOnly, autoApply, onApply
       (e: Error) => { if (e.message !== "cancelled") setS((x) => ({ ...x, running: false, error: true })); },
     );
     return () => run.cancel();
-  }, [def]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [def, reach?.distanceKm]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (def === undefined) return null;
   if (def === "leer") return null;
@@ -116,7 +132,8 @@ export function PlanSuggest({ target, base, balance, seaOnly, autoApply, onApply
         ) : s.error ? <p className="text-sm text-siegel">Der Vorschlag ließ sich nicht rechnen.</p>
           : r?.status === "bestand" ? (
           <div className="text-sm space-y-1">
-            <p><strong className="text-moos">Kleinster siegreicher Verband aus deinem Bestand</strong> – {pct(r.winRate)} Sieg im Probekampf (geprüft gegen 300 weitere Würfe).</p>
+            <p><strong className="text-moos">Kleinster siegreicher Verband aus deinem Bestand</strong> – {pct(r.winRate)} Sieg im Probekampf (geprüft gegen 300 weitere Würfe{weather ? ", mit Wetter am Ziel" : ""}).</p>
+            {target.kind === "nest" && target.lagebild && <p className="text-xs text-ink2" data-testid="plan-suggest-ankunft">{arriveAtMs ? `Besatzung hochgerechnet auf die Ankunft ${fmtTime(arriveAtMs)} (sie erholt sich bis dahin).` : "Besatzung zum Stand jetzt – bis zur Ankunft erholt sie sich weiter."}</p>}
             <UnitChips counts={r.units} />
             <SmallButton onClick={() => onApply(r.units)}>Vorschlag einsetzen</SmallButton>
           </div>

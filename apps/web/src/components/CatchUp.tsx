@@ -85,8 +85,10 @@ export function CatchUpSheet({ c, onClose }: { c: CatchUp; onClose: () => void }
       <div className="text-sm space-y-2" data-testid="gutschrift-erklaerung">
         <p>
           Bestand: <strong className="mono">{fmtNum(c.credit)}</strong> (zum Börsen-Richtwert, Stahl = 1).
-          {c.ratio !== null && <> Dein Ausbau liegt bei <strong>{pct(c.ratio)}</strong> des Medians aller Häfen.</>}
-          {c.active && c.bonus > 0 ? <> Zufluss jetzt: <strong>+{pct(c.bonus)}</strong> deiner Gebäudeproduktion je Stunde.</> : <> Zurzeit kein Zufluss.</>}
+          {c.ratio !== null && <> Dein Ausbau{r.includeMilitary ? " samt Militär" : ""} (alle deine Häfen) liegt bei <strong>{pct(c.ratio)}</strong> des Medians der Spieler.</>}
+          {c.active && c.bonus > 0
+            ? <> Zufluss jetzt: <strong>+{pct(c.bonus)}</strong> deiner Gebäudeproduktion je Stunde{r.minFlowShare ? `, mindestens ${pct(r.minFlowShare)} der mittleren Gebäudeproduktion der Spieler (auf deine Häfen verteilt)` : ""}.</>
+            : <> Zurzeit kein Zufluss.</>}
         </p>
         <p>
           Wer im Ausbau weit hinter dem Median liegt, bekommt stündlich eine Baugutschrift: ab unter {pct(r.from)} des Medians

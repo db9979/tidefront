@@ -4,7 +4,7 @@
 // zurück, Lager voll (Rohstoff erreicht die Lagergrenze), nächste Seerat-Sitzung. „Erinnern“ setzt die Oberfläche um
 // (Push zur Zeit über lage-remind.ts, sonst Kalenderdatei). Rechnet nur aus schon geladenen Zeilen und dem Hafenstand.
 import { and, asc, eq, gt } from "drizzle-orm";
-import { productionRates, settle, storageCapacity, type Modifiers } from "@tidefront/game-core";
+import { firstStorageFull, settle, type Modifiers } from "@tidefront/game-core";
 import { tables, type DbOrTx } from "@tidefront/db";
 import { balance } from "./context.ts";
 import type { BaseRow } from "./store.ts";
@@ -51,15 +51,10 @@ export async function visitCandidates(db: DbOrTx, bases: BaseRow[], mods: Map<nu
     for (const o of b.state.trainingQueue) out.push({ atMs: o.finishesAt, text: "Ausbildung fertig" });
     const r = b.isHome ? b.state.research?.order : null;
     if (r) out.push({ atMs: r.finishesAt, text: "Forschung fertig" });
+    // Lager voll mit der echten Fortschreibung (Sonne, Wind, Speicher ändern die Rate), nicht der Rate dieses Augenblicks.
     const st = settle(b.state, nowMs, balance, mods.get(b.id));
-    const cap = storageCapacity(st, balance, mods.get(b.id));
-    const rates = productionRates(st, balance, mods.get(b.id), nowMs).perHour;
-    let best: { at: number; res: string } | null = null;
-    for (const res of balance.resources) {
-      const at = fullAtMs(st.resources[res] ?? 0, cap, rates[res] ?? 0, nowMs);
-      if (at !== null && (!best || at < best.at)) best = { at, res };
-    }
-    if (best) out.push({ atMs: best.at, text: `Lager voll (${nameOf(best.res)})` });
+    const best = firstStorageFull(st, nowMs, nowMs + VISIT_HORIZON_MS, balance, mods.get(b.id));
+    if (best) out.push({ atMs: best.atMs, text: `Lager voll (${nameOf(best.res)})` });
   }
   for (const row of soon) if (ROW_TEXT[row.kind] && row.atMs !== null) out.push({ atMs: row.atMs, text: ROW_TEXT[row.kind] });
   const t = tables.seeratSitzung;

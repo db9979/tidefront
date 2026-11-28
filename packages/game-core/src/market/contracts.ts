@@ -24,11 +24,14 @@ export function expectedPriceAt(k: number, r: number, rT: number, termMs: number
   return rT + (k - r) * Math.pow(0.5, t);
 }
 
-/** Aufschlag a = Grundaufschlag + perDay · Tage + Menge / (depthDivisor · Tiefe) − bonus (nie negativ). */
+/**
+ * Aufschlag a = Grundaufschlag + perDay · Tage + Menge / (depthDivisor · Tiefe) − bonus (nie negativ). Ein negativer Bonus
+ * (Ansehen „Misstraut“, −2 Punkte) wirkt als Zuschlag – vorher wurde er still ignoriert (Prüfbericht H-5).
+ */
 export function contractSurcharge(cfg: ContractsBalance, termMs: number, qty: number, depth: number, bonus = 0): number {
   const days = Math.max(0, termMs) / MS_PER_DAY;
   const qtyPart = depth > 0 && cfg.depthDivisor > 0 ? qty / (cfg.depthDivisor * depth) : 0;
-  return Math.max(0, cfg.baseFee + cfg.perDay * days + qtyPart - (bonus > 0 ? bonus : 0));
+  return Math.max(0, cfg.baseFee + cfg.perDay * days + qtyPart - bonus);
 }
 
 export interface ContractPriceInput {
@@ -301,4 +304,16 @@ export function kiProfile(cfg: ContractsBalance, profile: string | null | undefi
 /** Bietet die KI diese Richtung für diese Ressource an? Richtung aus Sicht des Spielers. */
 export function kiOffers(p: ContractKiProfile, side: ContractSide, resource: string): boolean {
   return side === "buy" ? p.sells.includes(resource) : p.buys.includes(resource);
+}
+
+/**
+ * Kontingent „Du lieferst“ mit den Talern der KI (Prüfbericht H-7): Beim Abschluss legt die KI den vollen Kaufpreis in
+ * Treuhand – reichen ihre Taler nicht, scheitert er. Höchstmenge, die sie bei `unitMax` Talern je Einheit bezahlen kann,
+ * abgerundet auf `step`; nie über `quota`.
+ */
+export function quotaWithFunds(quota: number, creditsCents: number, unitMax: number, step = 1): number {
+  if (!(unitMax > 0)) return quota;
+  const afford = Math.floor(Math.max(0, creditsCents) / Math.ceil(unitMax * 100 - 1e-9));
+  const st = Math.max(1, step);
+  return Math.min(quota, Math.floor(afford / st) * st);
 }

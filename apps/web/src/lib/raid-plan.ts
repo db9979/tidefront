@@ -76,11 +76,13 @@ export function planNestRaid(full: Counts, level: number, balance: Balance, opts
   const now = opts.nowMs ?? Date.now();
   const wb = b.weather;
   if (!opts.weather && opts.arrival && wb) opts = { ...opts, weather: forecastCombatWeather({ lat: opts.arrival.lat, lon: opts.arrival.lon }, opts.arrival.atMs, now, wb) };
-  const defenders = nestProbeDefenders(level, opts.lagebild, now, balance);
+  // Lagebild: Besatzung und Beute zur Ankunft (Erholung 5 %/h, Beute +1 %/h), nicht zum Zeitpunkt jetzt (Prüfbericht K-1).
+  const fightAt = opts.arrival?.atMs ?? now;
+  const defenders = nestProbeDefenders(level, opts.lagebild, fightAt, balance);
   const mods = opts.modifiers as Modifiers | undefined;
   const o = { versorgungsmangel: opts.versorgungsmangel, ...(mods ? { modifiers: mods } : {}), defenders, ...(opts.weather ? { weather: opts.weather } : {}) };
   const p = smallestWinningRaid(full, level, b, o);
-  const view = nestView(level, opts.lagebild, now, balance);
+  const view = nestView(level, opts.lagebild, fightAt, balance);
   const range = !opts.lagebild && !view.exact && Object.keys(p.units).length > 0 ? nestWinRange(p.units, level, b, { versorgungsmangel: opts.versorgungsmangel, ...(mods ? { modifiers: mods } : {}), ...(opts.weather ? { weather: opts.weather } : {}) }) : null;
   const worth = Object.keys(p.units).length > 0 && opts.travelKm !== undefined ? worthOf(p.units, level, defenders, view.lootFactor, opts.travelKm, b, mods, opts.weather) : null;
   const weather = opts.weather ?? null;

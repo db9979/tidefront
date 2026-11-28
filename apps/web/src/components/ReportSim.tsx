@@ -3,7 +3,7 @@
 // Danach frei änderbar; was nicht gespeichert ist, steht offen darüber. Der Simulator selbst lädt nach.
 import { lazy, Suspense, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { reportSimPreset, type ReportSimPreset } from "@tidefront/game-core";
+import { finaleBattleBalance, reportSimPreset, type Balance as CoreBalance, type ReportSimPreset } from "@tidefront/game-core";
 import { trpc, type Balance, type BaseData } from "../lib/trpc.ts";
 import { fmtNum } from "../lib/names.ts";
 import { Icon } from "../icons.tsx";
@@ -63,8 +63,10 @@ export function ReportSimSheet({ report, title, onClose, missing = false }: { re
   const baseQ = useQuery(trpc.base.get.queryOptions());
   const base = { data: baseQ.data?.base ?? undefined };
   const [current, setCurrent] = useState(false);
-  const balance = meta.data?.balance;
-  const p = useMemo(() => (balance ? presetOf(report, balance) : null), [report, balance]);
+  const metaBalance = meta.data?.balance;
+  const p = useMemo(() => (metaBalance ? presetOf(report, metaBalance) : null), [report, metaBalance]);
+  // Saisonfinale: Armada-Schnellboote mit U-Jagd wie im echten Kampf (sonst die normale Balance).
+  const balance = useMemo(() => (metaBalance && p?.finale ? finaleBattleBalance(metaBalance as unknown as CoreBalance) as unknown as Balance : metaBalance), [metaBalance, p]);
   const sim = useMemo(() => (p && base.data && balance ? toFreeSim(p, base.data, balance, current) : null), [p, base.data, balance, current]);
   // „Was hätte gefehlt?“: mit den heutigen eigenen Werten gegen das Ziel des Berichts; Planen zum Ziel des Berichts.
   const today = useMemo(() => (p && base.data && balance ? toFreeSim(p, base.data, balance, true) : null), [p, base.data, balance]);

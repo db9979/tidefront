@@ -221,7 +221,8 @@ Nach dem Kampf:
   ihre Überfälle, im Probekampf eingerechnet), Festung „Verteidigung“ als Hafenkommandant; Händler keinen.
 - Ein Admiral führt einen Verband (Auswahl in der Missionsplanung; wirkt nur auf diesen Verband, auch gegen
   Weltereignisse und Rohstofffelder – nach einer Feldeinnahme bleibt er bei der Besatzung, siehe REGELN-FELDER.md) oder ist
-  **Hafenkommandant** (höchstens einer): Er führt daheim die Verteidigung, auch gegen das Kartell, und wirkt passiv auf den
+  **Hafenkommandant** (höchstens einer): Er führt daheim die Verteidigung gegen Einzelüberfälle und das Kartell (nicht
+  gegen Sammelangriffe und die Großflotte – dort wirkt nur seine passive Hafenwirkung) und wirkt passiv auf den
   Hafen (Quelle „Hafenkommandant“). Unterwegs, verwundet oder gefangen fehlt er daheim.
 - Erfahrung nur bei Sieg: zerstörte gegnerische Lebenspunkte / 60, 5 bis 120 je Kampf.
 - Nach einer Niederlage mit über 70 % verlorenen Lebenspunkten W20 aus dem Kampf-Seed: 1 gefallen, 2–5 gefangen (48 h
@@ -631,6 +632,8 @@ Vorlage „Aufholhilfe“ (docs/VORLAGE-AUFHOLHILFE.md) mit Nutzerentscheiden vo
   `storeHours` (24) Stunden Zufluss (darüber ruht er). Ab Saisontag `stopDay` (40) kein Zufluss mehr.
   **Mindestzufluss** (v1.35, AN-10, `minFlowShare` 0,1): solange b > 0, je Stunde mindestens 10 % der Median-
   Gebäudeproduktion derselben Spieler (Richtwert/h) – Rückkehrer mit wenig eigener Produktion bekommen so spürbar Hilfe.
+  Er gilt **einmal je Spieler** und wird auf seine Häfen nach ihrem Anteil an seiner Gebäudeproduktion verteilt (ohne
+  Produktion zu gleichen Teilen); bis 29.11.2026 bekam ihn jeder Hafen voll.
 - **Startpaket:** Wer seinen ersten Hafen der Saison ab Saisontag `latePackFromDay` (8; Tag 1 = Saisonbeginn) wählt,
   erhält einmalig `latePackShare` (15 %) des Median-Ausbauwerts als Gutschrift (bei der Hafenwahl, Median aus dem
   Zwischenspeicher). Kolonien erhalten kein Paket.

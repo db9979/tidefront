@@ -145,6 +145,7 @@ export function gridView(state: BaseState, nowMs: number, mods?: Modifiers) {
       supply: { kraftwerk: r1(h.supply.kraftwerk), wind: r1(h.supply.wind), solar: r1(h.supply.solar), storage: r1(h.supply.storage), cable: r1(h.supply.cable) },
       surplus: { fuel: r1(h.surplus.fuel), cable: r1(h.surplus.cable), wasted: r1(h.surplus.wasted) },
       greenWasted: r1(h.greenWasted),
+      fuelRoom: h.fuelRoom === null || h.fuelRoom === undefined ? null : r1(h.fuelRoom), // Elektrolyse-Rat: Treibstofflager voll
       greenShare: Math.round(h.greenShare * 100) / 100,
       demand: { radar: r1(h.demand.radar), production: r1(h.demand.production), training: r1(h.demand.training), research: r1(h.demand.research) },
       served: h.served,

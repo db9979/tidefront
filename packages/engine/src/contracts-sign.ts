@@ -55,7 +55,14 @@ export async function kiContractQuote(engine: Engine, playerId: number, input: K
   if (!kiHome) fail("no_ki");
   const deal = await kiDeal(engine.db, ki, input, own, kiHome, nowMs);
   const stocks = await kiStocks(engine.db, ki.id, playerId, nowMs, kiHome);
-  const quota = stocks ? quotaOf(stocks, input.side, input.resource, ki) : 0;
+  let quota = stocks ? quotaOf(stocks, input.side, input.resource, ki) : 0;
+  // H-7: „Du lieferst“ – die KI legt den vollen Kaufpreis in Treuhand; ihr Kontingent endet bei ihren Talern.
+  if (input.side === "sell") {
+    const [kt] = await engine.db.select({ trader: tables.player.trader }).from(tables.player).where(eq(tables.player.id, ki.id));
+    const kiCents = Math.round(((kt?.trader as { credits?: number } | null)?.credits ?? 0) * 100);
+    const unitMax = Math.max(0, ...deal.tranches.map((t) => t.price.buyerUnit));
+    quota = marketCore.quotaWithFunds(quota, kiCents, unitMax, cfgOrFail().ki.quotaStep);
+  }
   // Zum Vergleich: dieselbe Menge (je Tranche) jetzt an der Börse, mit Gebühr.
   const q = await marketQuote(engine, { side: input.side, resource: input.resource, qty: input.qty });
   const fee = (await balanceNow(engine.db, nowMs)).market.fee; // Weltpolitik: Gebühr der Gezeit
@@ -130,7 +137,7 @@ export function signKiContract(engine: Engine, playerId: number, key: string, in
         if (Math.floor(kiState.resources[input.resource] ?? 0) < t.qty) fail("quota");
         kiState.resources[input.resource] = (kiState.resources[input.resource] ?? 0) - t.qty;
       } else {
-        if (kiCredits < kiFull) fail("quota");
+        if (kiCredits < kiFull) fail("ki_funds"); // H-7: eigener Grund statt „Kontingent“
         kiCredits -= kiFull;
       }
       const [row]: { id: number; settleAt: Date }[] = await tx.insert(tables.marketContract).values({

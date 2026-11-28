@@ -127,6 +127,17 @@ export function emptyCatchUp(nowMs: number): CatchUpState {
  * mindestens `minPerHour` (Mindestzufluss für Rückkehrer), solange ein Bonus läuft. Der Bestand wächst höchstens bis
  * storeHours × Zufluss je Stunde; darüber ruht der Zufluss (ein Startpaket darf darüber liegen).
  */
+/**
+ * Mindestzufluss eines Hafens: Der Mindestzufluss gilt je Spieler (minFlowShare × Median der Gebäudeproduktion der
+ * Spieler) und wird nach dem Anteil des Hafens an der Gebäudeproduktion des Spielers verteilt; ohne Produktion zu
+ * gleichen Teilen. Vorher bekam jeder Hafen den vollen Mindestzufluss (Prüfbericht W-8: mit drei Häfen dreimal).
+ */
+export function baseMinFlow(minPerHour: number, basePerHour: number, playerPerHour: number, bases: number): number {
+  if (!(minPerHour > 0)) return 0;
+  if (playerPerHour > 0) return minPerHour * Math.max(0, basePerHour) / playerPerHour;
+  return minPerHour / Math.max(1, bases);
+}
+
 export function accrueCatchUp(state: CatchUpState, buildingValuePerHour: number, nowMs: number, cu: CatchUpBalance, flowing = true, minPerHour = 0): CatchUpState {
   const hours = Math.max(0, Math.min(cu.maxCatchUpHours, (nowMs - state.lastAtMs) / 3600000));
   const perHour = flowing && state.bonus > 0 ? Math.max(state.bonus * Math.max(0, buildingValuePerHour), Math.max(0, minPerHour)) : 0;

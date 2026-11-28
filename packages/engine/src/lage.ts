@@ -4,7 +4,7 @@
 // brief: nur die Zahl fürs Navigationszeichen (Angriffe, Nachfristen, leere Bauschlangen, abholbare Belohnungen).
 // Entscheidung „Lagezentrum“ (packages/game-core/ENTSCHEIDUNGEN-5.md).
 import { and, eq, gt, inArray, notInArray, or } from "drizzle-orm";
-import { activeSatellites, buildAdvice, nextPass, nextTrainingDeliveryAt, nightShieldWindow, radarWarningMinutes, settle, trainingDone, type BuildAdvice, type Mission, type Modifiers, type ResourceMap } from "@tidefront/game-core";
+import { activeSatellites, buildAdvice, nextPass, nextTrainingDeliveryAt, nightShieldSuspendedFor, nightShieldWindow, radarWarningMinutes, settle, trainingDone, type BuildAdvice, type Mission, type Modifiers, type ResourceMap } from "@tidefront/game-core";
 import { COLS, HEX_W, tradePortNameAt } from "@tidefront/world";
 import { tables, type DbOrTx } from "@tidefront/db";
 import { balance, type Engine } from "./context.ts";
@@ -15,7 +15,7 @@ import { OWN_BASE_TARGET } from "./expansion.ts";
 import { RUNNING } from "./contracts-core.ts";
 import { openWorldEvents } from "./world-events.ts";
 import { runningSeason } from "./season.ts";
-import { amounts, clock, countsText, fmtInt, minutesText, nameOf } from "./names.ts";
+import { amounts, countsText, fmtInt, minutesText, nameOf } from "./names.ts";
 import { harborSub, row, SOON_MS, type LageRow, type LageUrgent } from "./lage-types.ts";
 import { waitingRows } from "./lage-wait.ts";
 import { allianceRows, beginnerRow, rewardSourceCounts } from "./lage-social.ts"; // TST-15, TX-08, TST-16
@@ -118,7 +118,7 @@ async function attackRows(db: DbOrTx, bases: BaseRow[], mods: Map<number, Modifi
       out.push(row({
         key: `angriff:${m.id}`, kind: "angriff", atMs: at, icon: m.type === "kartell" ? "kartell" : "ueberfall", tone: "alarm", urgent: true,
         text: `${nameOf(m.type)} auf ${b.name}`,
-        sub: `Erkannt ${clock(detected)} Uhr · Vorwarnzeit ${minutesText(at - detected)} · Ankunft ${clock(at)} Uhr`,
+        sub: `Erkannt {t0} · Vorwarnzeit ${minutesText(at - detected)} · Ankunft {t1}`, subAt: [detected, at],
         jump: { to: "base", baseId: b.id },
       }));
     }
@@ -221,10 +221,10 @@ function queueRows(bases: BaseRow[]): LageRow[] {
       out.push(row({ key: `bau:${b.id}:${o.buildingId}:${o.targetLevel}`, kind: "bau", atMs: o.finishesAt, icon: o.buildingId, text: `${nameOf(o.buildingId)} Stufe ${o.targetLevel} fertig`, sub, jump: { to: "building", baseId: b.id, id: o.buildingId } }));
     }
     for (const o of b.state.trainingQueue) {
-      // Teillieferung: „3 × Korvette ausgebildet · 1 fertig, nächste 14:05 Uhr“ (Zeitpunkt der Zeile = alle fertig).
+      // Teillieferung: „3 × Korvette ausgebildet · 1 fertig, nächste {t0}“ (Oberfläche: „14:05 Uhr“) (Zeitpunkt der Zeile = alle fertig).
       const next = o.count > 1 ? nextTrainingDeliveryAt(o) : null;
-      const part = next !== null && next < o.finishesAt ? ` · ${fmtInt(trainingDone(o))} fertig, nächste ${clock(next)} Uhr` : "";
-      out.push(row({ key: `ausbildung:${b.id}:${o.builtIn}:${o.id}:${o.finishesAt}`, kind: "ausbildung", atMs: o.finishesAt, icon: o.id, text: `${countsText({ [o.id]: o.count })} ausgebildet${part}`, sub, jump: { to: "troops", baseId: b.id, seg: o.kind === "defense" ? "abwehr" : "ausbilden" } }));
+      const part = next !== null && next < o.finishesAt ? ` · ${fmtInt(trainingDone(o))} fertig, nächste {t0}` : "";
+      out.push(row({ key: `ausbildung:${b.id}:${o.builtIn}:${o.id}:${o.finishesAt}`, kind: "ausbildung", atMs: o.finishesAt, icon: o.id, text: `${countsText({ [o.id]: o.count })} ausgebildet${part}`, sub, ...(part ? { subAt: [next!] } : {}), jump: { to: "troops", baseId: b.id, seg: o.kind === "defense" ? "abwehr" : "ausbilden" } }));
     }
     const r = b.isHome ? b.state.research?.order : null;
     if (r) out.push(row({ key: `forschung:${r.techId}:${r.targetLevel}`, kind: "forschung", atMs: r.finishesAt, icon: "forschungsamt", text: `Forschung ${nameOf(r.techId)} Stufe ${r.targetLevel} fertig`, jump: { to: "research" } }));
@@ -237,7 +237,9 @@ async function worldRows(db: DbOrTx, bases: BaseRow[], nowMs: number): Promise<L
   const out: LageRow[] = [];
   const home = bases.find((b) => b.isHome) ?? bases[0];
   const w = nightShieldWindow(home.state.protection, nowMs, balance);
-  if (w && nowMs < w.startMs) out.push(row({ key: "nachtschild:start", kind: "nachtschild", atMs: w.startMs, icon: "schild", text: "Nachtschild beginnt", jump: { to: "base", baseId: home.id } }));
+  // Durch eigenen Angriff aufgehoben: kein „beginnt/endet“, das Schutz verspricht (isNightShieldActive gilt nicht).
+  if (w && nowMs < w.endMs && nightShieldSuspendedFor(home.state.protection, w)) out.push(row({ key: "nachtschild:aufgehoben", kind: "nachtschild", atMs: Math.max(nowMs, w.startMs), icon: "schild", text: "Nachtschild heute aufgehoben (eigener Angriff)", jump: { to: "base", baseId: home.id } }));
+  else if (w && nowMs < w.startMs) out.push(row({ key: "nachtschild:start", kind: "nachtschild", atMs: w.startMs, icon: "schild", text: "Nachtschild beginnt", jump: { to: "base", baseId: home.id } }));
   else if (w && nowMs < w.endMs) out.push(row({ key: "nachtschild:ende", kind: "nachtschild", atMs: w.endMs, icon: "schild", text: "Nachtschild endet", jump: { to: "base", baseId: home.id } }));
   for (const b of bases) {
     for (const s of activeSatellites(b.state, nowMs)) {

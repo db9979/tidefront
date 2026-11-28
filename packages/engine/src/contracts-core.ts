@@ -191,13 +191,13 @@ export async function openCommitments(db: DbOrTx, playerId: number): Promise<{ p
 }
 
 /**
- * Kasse beim Abschluss: Käufer – offene Restzahlungen + neue ≤ Limit; Verkäufer – Taler + offene Erlöse + neue
- * ≤ Limit (Code credit_limit).
+ * Kasse beim Abschluss: Käufer – offene Restzahlungen + neue ≤ Limit (Code contract_credit: die Restzahlungen sind der
+ * Grund, nicht das Konto); Verkäufer – Taler + offene Erlöse + neue ≤ Limit (Code credit_limit).
  */
 export async function checkCreditLimit(db: DbOrTx, playerId: number, role: "buyer" | "seller", newCents: number, creditsNow: number): Promise<void> {
   const limit = await creditLimitCents(db, playerId);
   const open = await openCommitments(db, playerId);
-  if (role === "buyer" && open.payCents + newCents > limit) fail("credit_limit");
+  if (role === "buyer" && open.payCents + newCents > limit) fail("contract_credit");
   if (role === "seller" && cents(creditsNow) + open.proceedsCents + newCents > limit) fail("credit_limit");
 }
 

@@ -53,6 +53,8 @@ export interface PowerSnapshot {
   greenWasted: number;
   /** Treibstoff je Stunde aus der Elektrolyse (in perHour enthalten). */
   fuelMade: number;
+  /** Treibstoff an der Lagergrenze: mehr Elektrolyse nähme nur auf, was verbraucht wird (Rat zur nächsten Stufe). */
+  fuelFull?: boolean;
   /** Gedeckter Bedarf je Stunde und Anteil daraus aus Ökostrom (Wind, Sonne, grüner Speicheranteil, Kabel). */
   green: { used: number; total: number };
   /** Änderung des Ökostrom-Anteils im Speicher je Stunde. */
@@ -221,7 +223,7 @@ function piece(base: BaseState, t: number, w: Weather | null, st: GridState, thr
     throttle, fuelLimited: false, fuelPerHour, perHour, buildingPerHour,
     surplus: { fuel: Math.max(0, toFuel), cable: toCable, wasted: Math.max(0, surplus - Math.max(0, toFuel) - toCable) },
     greenWasted: Math.max(0, greenSurplus - Math.max(0, toFuel) - toCable),
-    fuelMade, green: { used: Math.min(used, consumed), total: consumed }, greenCharge, buffer: st.buffer,
+    fuelMade, ...(st.fuelFull ? { fuelFull: true } : {}), green: { used: Math.min(used, consumed), total: consumed }, greenCharge, buffer: st.buffer,
   };
 }
 
@@ -410,6 +412,11 @@ export interface PowerHour {
   /** Verwendung des Überschusses im Mittel (Elektrolyse, Kabel, verfällt). */
   surplus: PowerSnapshot["surplus"];
   greenWasted: number;
+  /**
+   * Treibstoff je Stunde, den mehr Elektrolyse in dieser Stunde noch ins Lager brächte: null = Lager nicht voll (keine
+   * Grenze); an der Lagergrenze nur der noch nicht gedeckte Verbrauch (der Rest verfiele, power.ts fuelFull).
+   */
+  fuelRoom?: number | null;
   /** Ökostrom-Anteil am gedeckten Bedarf in der Stunde (0–1; 0 ohne Bedarf). */
   greenShare: number;
   wind: number;
@@ -439,6 +446,7 @@ export function powerForecast(base: BaseState, fromMs: number, hours: number, ba
     });
   }
   const green = out.map(() => ({ used: 0, total: 0 }));
+  const full = out.map(() => ({ share: 0, room: 0 })); // Anteil der Stunde an der Lagergrenze, aufnehmbarer Treibstoff
   integrateGrid(start, fromMs + hours * HOUR_MS, balance, mods, (snap, a, b) => {
     // Ein Stück kann über eine Stundengrenze reichen: anteilig verteilen.
     let x = a;
@@ -453,6 +461,7 @@ export function powerForecast(base: BaseState, fromMs: number, hours: number, ba
       h.greenWasted += snap.greenWasted * share;
       green[i].used += snap.green.used * share;
       green[i].total += snap.green.total * share;
+      if (snap.fuelFull) { full[i].share += share; full[i].room += Math.max(0, -(snap.perHour.treibstoff ?? 0)) * share; }
       for (const k of POWER_RANKS) {
         h.demand[k] += snap.demand[k] * share;
         h.served[k] = Math.min(h.served[k], snap.served[k]);
@@ -468,7 +477,10 @@ export function powerForecast(base: BaseState, fromMs: number, hours: number, ba
       x = end;
     }
   }, wx);
-  out.forEach((h, i) => (h.greenShare = green[i].total > EPS ? Math.min(1, green[i].used / green[i].total) : 0));
+  out.forEach((h, i) => {
+    h.greenShare = green[i].total > EPS ? Math.min(1, green[i].used / green[i].total) : 0;
+    h.fuelRoom = full[i].share >= 1 - 1e-6 ? full[i].room : null;
+  });
   return out;
 }
 

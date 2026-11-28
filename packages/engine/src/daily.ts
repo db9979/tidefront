@@ -1,7 +1,7 @@
 // Tagesbefehle für Spieler: Ansicht, Abholen der Belohnung (mit Serienbonus) und einmal täglich neu würfeln.
 // Abholen und Würfeln sind Befehle mit Idempotenz-Schlüssel (runCommand).
 import { and, asc, desc, eq, isNotNull, isNull, lt } from "drizzle-orm";
-import { type ResourceMap } from "@tidefront/game-core";
+import { type BaseState, type ResourceMap } from "@tidefront/game-core";
 import { deliverToStorage } from "./guide.ts";
 import { tables, type DbOrTx } from "@tidefront/db";
 import { balance, GameError, type Engine } from "./context.ts";
@@ -79,13 +79,23 @@ export async function dailyView(engine: Engine, playerId: number) {
     const points = s ? (await challengePoints(tx, s.startsAt.getTime())).get(playerId) ?? 0 : 0;
     const streak = await streakOf(tx, playerId, today);
     const all = [...rows, ...older];
+    // Serienbonus beim letzten offenen Befehl des Tages: kommt beim Abholen mit (bis zur Lagergrenze) und gehört
+    // deshalb in die Lagerwarnung vor dem Abholen (Prüfbericht W-9) – dieselbe Rechnung wie claimDaily.
+    const [sRow] = await tx.select().from(tables.dailyStreak).where(eq(tables.dailyStreak.playerId, playerId));
+    const home = await baseOfPlayer(tx, playerId);
+    const kz = (home?.state as BaseState | undefined)?.buildings.kommandozentrale ?? 0;
+    const pendingBonus = (r: ChallengeRow) => {
+      if (r.day !== today || !r.completedAt || r.claimedAt || rows.some((x) => x.id !== r.id && !x.claimedAt) || rows.length < 3) return null;
+      if (sRow && sRow.lastDay >= r.day) return null;
+      return streakBonus(sRow && sRow.lastDay === addDays(r.day, -1) ? sRow.length + 1 : 1, kz);
+    };
     return {
       serverNow: nowMs,
       day: today,
       nextDayAtMs: nextDayStartMs(nowMs),
       hasBase: rows.length > 0,
-      challenges: rows.map(shape),
-      older: older.map(shape),
+      challenges: rows.map((r) => ({ ...shape(r), streakBonus: pendingBonus(r) })),
+      older: older.map((r) => ({ ...shape(r), streakBonus: null })),
       claimable: all.filter((r) => r.completedAt && !r.claimedAt).length,
       rerollAvailable: rows.length > 0 && !rows.some((r) => r.rerolled) && rows.some((r) => !r.completedAt),
       seasonPoints: points,

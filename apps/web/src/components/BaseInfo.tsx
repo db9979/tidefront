@@ -2,6 +2,7 @@
 // Zugeklappt zeigt jede Karte eine Zeile Zusammenfassung; der Zustand wird geräteweit gemerkt.
 // Hinweis Zusammenführen: PowerGrid (Wetter) bleibt inhaltlich unverändert und steht hier in „Versorgung“.
 import { useQuery } from "@tanstack/react-query";
+import { nightShieldSuspendedFor } from "@tidefront/game-core";
 import { trpc, type BaseData } from "../lib/trpc.ts";
 import { fmtNum, label } from "../lib/names.ts";
 import { fmtDuration, fmtRange, fmtTime, useNow } from "../lib/time.ts";
@@ -34,7 +35,7 @@ export function Supply({ base }: { base: BaseData }) {
         </div>
         <p className="text-xs text-ink2">Jede Einheit isst Proviant, auch unterwegs. Der Saldo steht oben in der Leiste bei Proviant. Ist er negativ, schrumpft der Vorrat; bei 0 droht Versorgungsmangel.</p>
         {(base.rates.proviant ?? 0) < 0 && !base.versorgungsmangel && <p className="text-siegel text-xs">Deine Truppen essen mehr, als du erzeugst: Vorrat reicht noch <ProvisionLeft base={base} />. Versorgungshof ausbauen oder Proviant kaufen.</p>}
-        {base.versorgungsmangel && <p className="text-red-300">Versorgungsmangel: keine Ausbildung, Angriff −20 %. Versorgungshof ausbauen oder Proviant kaufen.</p>}
+        {base.versorgungsmangel && <p className="text-red-300">Versorgungsmangel: keine Einheiten ausbilden (Anlagen gehen weiter), Angriff −20 %. Versorgungshof ausbauen oder Proviant kaufen.</p>}
         {base.deliveries.length > 0 && <DeliveryList base={base} />}
       </div>
     </Card>
@@ -83,9 +84,10 @@ export function Protection({ base, now }: { base: BaseData; now: number }) {
   const meta = useQuery({ ...trpc.meta.queryOptions(), staleTime: Infinity });
   const prot = meta.data?.balance.protection;
   const win = p.nightWindow;
+  const suspended = !!win && nightShieldSuspendedFor(p, win); // eigener Angriff: dieses Fenster schützt nicht
   const beginnerEnd = p.createdAtMs + (prot?.beginnerDays ?? 7) * 86400000;
   return (
-    <Card title="Schutz" collapsible storageKey="basis-schutz" defaultOpen={false} summary={<span className={p.status ? "" : "text-siegel"}>{p.status ? `${label(p.status)} aktiv` : "kein Schutz aktiv"}{win ? ` · Nachtschild ${fmtRange(win.startMs, win.endMs)}` : ""}</span>}>
+    <Card title="Schutz" collapsible storageKey="basis-schutz" defaultOpen={false} summary={<span className={p.status ? "" : "text-siegel"}>{p.status ? `${label(p.status)} aktiv` : "kein Schutz aktiv"}{win ? ` · Nachtschild ${fmtRange(win.startMs, win.endMs)}${suspended ? " aufgehoben" : ""}` : ""}</span>}>
       <div className="flex items-start gap-3">
         <Icon id="schild" size={40} />
         <div className="text-sm min-w-0">
@@ -98,7 +100,7 @@ export function Protection({ base, now }: { base: BaseData; now: number }) {
                 ? `Nachtschild bis ${fmtTime(win.endMs)} (noch ${fmtDuration(win.endMs - now)})`
                 : now >= win.endMs ? "Nachtschild vorbei – nächster Zeitraum wird geladen …"
                 : `Nächster Nachtschild ${fmtRange(win.startMs, win.endMs)} (beginnt in ${fmtDuration(win.startMs - now)})`}
-              {p.nightShieldSuspendedUntilMs > now ? " (durch eigenen Angriff aufgehoben)" : ""}
+              {suspended ? " (durch eigenen Angriff aufgehoben)" : ""}
             </div>
           )}
         </div>

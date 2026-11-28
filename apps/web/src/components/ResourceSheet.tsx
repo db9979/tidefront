@@ -1,5 +1,6 @@
 // Infoblatt einer Ressource (Tipp in der Kopfleiste): Art und Verwendung, Bestand und Lager, Produktion nach Quellen,
 // Verbrauch, Zeit bis voll/leer, Bunkerschutz, Börsenkurs und Wert des Bestands.
+import { consumptionRows } from "../lib/resource-rows.ts";
 import { useQuery } from "@tanstack/react-query";
 import { trpc, type BaseData } from "../lib/trpc.ts";
 import { fmtNum, label } from "../lib/names.ts";
@@ -25,7 +26,7 @@ const INFO: Record<string, { kind: string; text: string; source: string }> = {
   },
   proviant: {
     kind: "Versorgung",
-    text: "Alle Truppen essen Proviant, auch unterwegs. Fällt der Vorrat auf 0 bei negativem Saldo, herrscht Versorgungsmangel: keine Ausbildung, Angriff −20 %.",
+    text: "Alle Truppen essen Proviant, auch unterwegs. Fällt der Vorrat auf 0 bei negativem Saldo, herrscht Versorgungsmangel: keine Einheiten ausbilden (Anlagen gehen weiter), Angriff −20 %.",
     source: "versorgungshof",
   },
 };
@@ -58,7 +59,10 @@ export function ResourceSheet({ base, res, amount, onClose }: { base: BaseData; 
   const price = market.data?.resources.find((r) => r.id === res)?.price;
   const powerCut = base.power && base.power.factor < 0.999 && building > 0;
   const now = serverNow();
-  const untilFull = net > 0 && amount < cap ? ((cap - amount) / net) * 3600000 : null;
+  // Lager voll: Zeitpunkt aus der echten Fortschreibung des Servers (Sonne, Wind, Speicher ändern die Rate); fehlt er,
+  // wird das Lager in den nächsten 48 h nicht voll.
+  const fullAt = base.storageFullAt?.[res];
+  const untilFull = amount < cap && fullAt !== undefined ? Math.max(0, fullAt - now) : null;
   const untilEmpty = net < 0 && amount > 0 ? (amount / -net) * 3600000 : null;
   const prodMods = base.modifierSources
     .map((s) => ({ name: s.label, f: (s.mods as { production?: Record<string, number> }).production?.[res] }))
@@ -79,7 +83,7 @@ export function ResourceSheet({ base, res, amount, onClose }: { base: BaseData; 
             {fill >= 0.999
               ? <span className="text-messing">Lager voll – Produktion geht verloren. Lagerkomplex ausbauen oder verkaufen.</span>
               : untilFull !== null
-                ? <>Voll in {fmtDuration(untilFull)} <span className="text-ink2">· {fmtTime(now + untilFull)}</span></>
+                ? <span data-testid="lager-voll-in">Voll in {fmtDuration(untilFull)} <span className="text-ink2">· {fmtTime(now + untilFull)}</span></span>
                 : untilEmpty !== null
                   ? <span className="text-siegel">Leer in {fmtDuration(untilEmpty)} · {fmtTime(now + untilEmpty)}</span>
                   : <span className="text-ink2">Bestand bleibt gleich.</span>}
@@ -91,7 +95,7 @@ export function ResourceSheet({ base, res, amount, onClose }: { base: BaseData; 
           <div className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5">
             <Row k={src ? `${label(src)} (Stufe ${level})` : "Gebäude"} v={signed(building)} tone={building > 0 ? "plus" : "muted"} />
             <Row k="Grundproduktion des Hafens" v={signed(trickle)} tone="plus" />
-            {Math.abs(other) > 0.05 && <Row k={res === "proviant" ? "Truppen essen (Unterhalt)" : res === "treibstoff" ? "Kraftwerk verbrennt" : "Verbrauch"} v={signed(other)} tone="minus" />}
+            {consumptionRows(res, other, { fuelPerHour: base.grid.now.fuelPerHour ?? 0, colonyUpkeep: base.colonyUpkeepPerHour?.[res] ?? 0 }).map((u) => <Row key={u.label} k={u.label} v={signed(u.perHour)} tone="minus" />)}
             <span className="font-semibold">Saldo</span>
             <span className={`text-right mono font-semibold ${net < 0 ? "text-siegel" : "text-moos"}`}>{signed(net)}</span>
           </div>

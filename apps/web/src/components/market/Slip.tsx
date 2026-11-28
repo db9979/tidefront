@@ -47,7 +47,8 @@ export function Slip({ q, cfg, nowMs, ctx, label }: { q: Quote; cfg: MarketCfg; 
         {buy ? (
           <span>
             Lieferung{ctx.travelMs !== null && <> in <span className="mono font-semibold" data-delivery-in>{fmtDuration(ctx.travelMs).replace(" 00 min", "")}</span></>} per Konvoi aus <strong>{ctx.port}</strong>
-            {ctx.travelMs !== null && <> – Ankunft <span className="mono font-semibold">{when(nowMs + ctx.travelMs, nowMs)}</span></>}.
+            {ctx.travelMs !== null && <> – Ankunft {ctx.blockade && ctx.blockade.endsAtMs > nowMs + ctx.travelMs ? "frühestens " : ""}<span className="mono font-semibold">{when(nowMs + ctx.travelMs, nowMs)}</span></>}.
+            {ctx.blockade && ctx.blockade.endsAtMs > nowMs + (ctx.travelMs ?? 0) && <span className="block text-siegel" data-testid="slip-blockade">Seeblockade: Die Lieferung wird bis zu ihrem Ende zurückgehalten (spätestens {when(ctx.blockade.endsAtMs, nowMs)} Uhr).</span>}
           </span>
         ) : (
           <span>Ware wird sofort abgezogen, Taler sofort gutgeschrieben.</span>

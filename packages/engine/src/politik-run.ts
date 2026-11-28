@@ -8,6 +8,7 @@ import { tables, type Db, type Tx } from "@tidefront/db";
 import { balance, type Notice, type NoticeJob } from "./context.ts";
 import type { Handler, HandlerResult } from "./events.ts";
 import { scheduleEvent } from "./store.ts";
+import { gameTimeZone } from "./challenge-pool.ts"; // einheitliche Spielzeitzone (TE-07)
 import { closeNews, RES_NAME, upsertNews } from "./market-news.ts";
 import { activeHumans, invalidatePolitikCache, politikOff, politikSeason, seasonPlan } from "./politik-core.ts";
 import { tallySitzung } from "./politik-seerat.ts";
@@ -15,9 +16,12 @@ import { aechtungOnOpen, applyAechtung } from "./politik-aechtung.ts"; // Stufe 
 
 const none = (): HandlerResult => ({ notify: [] });
 
-/** Wochentag und Uhrzeit in Spielzeit, z. B. „Mi 14:00“. */
-export function whenText(ms: number): string {
-  return new Date(ms).toLocaleString("de-DE", { weekday: "short", hour: "2-digit", minute: "2-digit", timeZone: process.env.TZ || "Europe/Berlin" }).replace(",", "");
+/**
+ * Wochentag und Uhrzeit, z. B. „Mi 14:00“: in Spielzeit (gameTimeZone – ein rohes TZ wie „:/etc/localtime“ warf
+ * RangeError) oder in der Zeitzone `timeZone` des Spielers (Morgenbericht).
+ */
+export function whenText(ms: number, timeZone: string = gameTimeZone()): string {
+  return new Date(ms).toLocaleString("de-DE", { weekday: "short", hour: "2-digit", minute: "2-digit", timeZone }).replace(",", "");
 }
 
 /** Name einer Wirkung mit Gut (Rohstoffboom: „Rohstoffboom Treibstoff“). */

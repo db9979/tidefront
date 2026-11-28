@@ -1,7 +1,8 @@
 // Lagezentrum: eine Zeile (antippbar, Symbol, Text, zweite Zeile, Countdown, Fortschritt) und eine Gruppe mit Kopf.
 import type { ReactNode } from "react";
 import { Icon } from "../../icons.tsx";
-import { fmtDuration, serverNow } from "../../lib/time.ts";
+import { fmtDuration, fmtTime, serverNow } from "../../lib/time.ts";
+import { fillTimes } from "../../lib/lage-times.ts"; // Zeitpunkte im Text in derselben Zeitzone wie rechts
 import type { Outputs } from "../../lib/trpc.ts";
 
 export type LageRow = Outputs["lage"]["get"]["soon"][number];
@@ -45,9 +46,9 @@ export function LageLine({ row, nowMs, onJump, onTap, past, unread }: { row: Lag
       <span className="flex-1 min-w-0">
         <span className={`block text-[14px] leading-snug ${alarm ? "text-siegel font-semibold" : good ? "text-moos font-semibold" : ""} ${unread ? "font-semibold" : ""}`}>
           {unread && <span className="inline-block w-2 h-2 rounded-full bg-siegel mr-1.5 align-middle" aria-label="neu" />}
-          <span data-lage-text>{row.text}</span>
+          <span data-lage-text>{fillTimes(row.text, row.subAt, (ms) => fmtTime(ms, nowMs))}</span>
         </span>
-        {row.sub && <span className="block text-xs text-ink2 truncate">{row.sub}</span>}
+        {row.sub && <span className="block text-xs text-ink2 truncate">{fillTimes(row.sub, row.subAt, (ms) => fmtTime(ms, nowMs))}</span>}
         {share !== null && (
           <span className="block mt-1.5 h-[5px] tf-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(share * 100)} aria-label="Fortschritt">
             <span className={`block h-full rounded-[3px] ${alarm ? "bg-siegel" : "bg-accent"}`} style={{ width: `${share * 100}%` }} />

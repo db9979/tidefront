@@ -12,9 +12,19 @@ export function cartelLossValue(report: BattleReport): number {
   return loss;
 }
 
-/** Verlust in Stunden Produktion (eine Nachkommastelle); ohne Produktion null. */
+/**
+ * Mittlere Gebäudeproduktion des Hafens (Richtwert je Stunde) über die 24 h ab `atMs`, stündlich gemessen: unabhängig
+ * von Tageszeit (Sonne, Wind) und Unterhalt (Prüfbericht W-10: vorher Netto-Rate genau zur Überfallstunde).
+ */
+export function meanProductionValue(state: BaseState, mods: Modifiers | undefined, atMs: number): number {
+  let sum = 0;
+  for (let h = 0; h < 24; h++) sum += resValue(productionRates(state, balance, mods, atMs + h * 3_600_000).buildingPerHour);
+  return sum / 24;
+}
+
+/** Verlust in Stunden Produktion (mittlere Gebäudeproduktion über 24 h, eine Nachkommastelle); ohne Produktion null. */
 export function cartelLossHours(state: BaseState, report: BattleReport, mods: Modifiers | undefined, atMs: number): number | null {
-  const perHour = resValue(productionRates(state, balance, mods, atMs).perHour);
+  const perHour = meanProductionValue(state, mods, atMs);
   if (!(perHour > 0)) return null;
   return Math.round((cartelLossValue(report) / perHour) * 10) / 10;
 }

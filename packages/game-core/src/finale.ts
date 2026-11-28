@@ -4,6 +4,7 @@
 // balance.worldEvents.finale; das Flaggschiff ist die NPC-Einheit `flaggschiff` (eine Sektion).
 import type { AttackerInput, Balance, Counts, ResourceMap } from "./types.ts";
 import { resolveBattle } from "./combat.ts";
+import type { CombatWeather } from "./weather.ts";
 import { worldEventsBalance } from "./world-events.ts";
 
 const HOUR_MS = 3600000;
@@ -204,14 +205,14 @@ export function finaleTreasure(totalHp: number, balance: Balance): ResourceMap {
 }
 
 /** Probekampf mit festen Seeds: Siegquote (alle Schiffe des Abschnitts versenkt) und mittlerer Schaden in LP. */
-export function finaleProbe(attacker: AttackerInput, sector: Counts, balance: Balance, runs = need(balance).probeRuns): { winRate: number; damageHp: number } {
+export function finaleProbe(attacker: AttackerInput, sector: Counts, balance: Balance, runs = need(balance).probeRuns, weather?: CombatWeather): { winRate: number; damageHp: number } {
   const all = { ...balance.units, ...balance.npcUnits };
   const hp = (c: Counts) => Object.entries(c).reduce((s, [id, n]) => s + (all[id]?.hp ?? 0) * n, 0);
   const before = hp(sector);
   let wins = 0, dmg = 0;
   const n = Math.max(1, runs);
   for (let i = 0; i < n; i++) {
-    const r = resolveBattle(attacker, { units: sector, defenses: {} }, finaleBattleBalance(balance), Math.imul(i + 1, 0x9e3779b1) >>> 0);
+    const r = resolveBattle(attacker, { units: sector, defenses: {} }, finaleBattleBalance(balance), Math.imul(i + 1, 0x9e3779b1) >>> 0, weather); // Wetter wie im echten Kampf
     if (!r.ok) return { winRate: 0, damageHp: 0 };
     const left = r.report.defender.final;
     const ships = Object.entries(left).some(([id, k]) => k > 0 && all[id]?.branch === "see");

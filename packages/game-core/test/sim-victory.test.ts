@@ -109,8 +109,11 @@ test("Hinweis „Nicht berücksichtigt“ nur, wenn zutreffend", () => {
   assert.deepEqual(simNotConsidered({ units: {} }, nest.defender, weather), []);
   assert.deepEqual(simNotConsidered({ units: {} }, nest.defender, undefined), ["Wetter am Kampfort"]);
   const harbor = { units: {}, defenses: {}, resources: { stahl: 100 } };
-  assert.equal(simNotConsidered({ units: {} }, harbor, weather).length, 2);
-  assert.deepEqual(simNotConsidered({ units: {}, priorAttacksInWindow: 0, weakTarget: false }, harbor, weather), []);
+  assert.equal(simNotConsidered({ units: {} }, harbor, weather).length, 4);
+  // K-6: Spielerhafen aus der Aufklärung – Forschung/Hafenkommandant des Ziels und Gäste kämpfen beim Server mit.
+  const hidden = ["Forschung und Hafenkommandant des Ziels", "dort stationierte Verbündete"];
+  assert.deepEqual(simNotConsidered({ units: {}, priorAttacksInWindow: 0, weakTarget: false }, harbor, weather), hidden);
+  assert.deepEqual(simNotConsidered({ units: {}, priorAttacksInWindow: 0, weakTarget: false }, { ...harbor, modifiers: {} }, weather), []);
 });
 
 test("Wetter aus der Vorhersage: Mitte der Spanne; ohne Vorlauf das tatsächliche Wetter", () => {

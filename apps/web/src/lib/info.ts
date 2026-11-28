@@ -11,7 +11,7 @@ export const BUILDING_TEXT: Record<string, { kurz: string; lang: string }> = {
   stahlwerk: { kurz: "Produziert Stahl", lang: "Stahl braucht fast alles: Gebäude, Schiffe, Panzer. Verbraucht Strom." },
   raffinerie: { kurz: "Produziert Treibstoff", lang: "Treibstoff kosten vor allem Missionen (Hin- und Rückweg werden beim Auslaufen bezahlt). Verbraucht Strom." },
   chipfabrik: { kurz: "Produziert Elektronik", lang: "Elektronik brauchen Flugzeuge, Radar und Anlagen. Verbraucht viel Strom." },
-  versorgungshof: { kurz: "Produziert Proviant", lang: "Jede Einheit isst Proviant. Fällt der Bestand auf 0, herrscht Versorgungsmangel: keine Ausbildung, Angriff −20 %." },
+  versorgungshof: { kurz: "Produziert Proviant", lang: "Jede Einheit isst Proviant. Fällt der Bestand auf 0, herrscht Versorgungsmangel: keine Einheiten ausbilden (Anlagen gehen weiter), Angriff −20 %." },
   kraftwerk: { kurz: "Liefert Strom, verbrennt Treibstoff", lang: "Verlässlicher Strom bei jedem Wetter, verbraucht aber {kwFuel} Treibstoff je Stunde und Stufe. Ist kein Treibstoff mehr da, verbrennt es nur, was nachkommt – dann tragen Wind, Sonne und Speicher die Last. Reicht der Strom nicht, wird nach fester Rangfolge versorgt: Radar, Produktion, Ausbildung, Forschung." },
   windpark: { kurz: "Strom aus Wind", lang: "Liefert bis zu {windMax} Strom je Stufe, im Verhältnis zum Wind am Hafen – ohne Treibstoff. Bei Orkan (Wind über {windCut} %) schalten die Anlagen ab. Lohnt sich vor allem im Norden: Nordsee, Nordatlantik, Skandinavien." },
   solarfeld: { kurz: "Strom aus Sonne", lang: "Liefert bis zu {solarMax} Strom je Stufe, im Verhältnis zum Sonnenstand; Wolken kosten bis zu {cloudLoss} %. Nachts liefert es nichts. Lohnt sich vor allem im Süden: Mittelmeer und Nordafrika." },

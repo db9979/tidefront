@@ -7,6 +7,7 @@ import {
   allianceOpsOf,
   isNestRespawned,
   jointSchedule,
+  missionTravelKm,
   planMission,
   protectionStatus,
   returnMission,
@@ -334,7 +335,8 @@ export const raidLaunch: Handler = async (tx, ev, due) => {
     const mods = await modifiersFor(tx, m.playerId, { state: origin.state, nowMs: due, baseId: origin.id, isHome: origin.isHome });
     const hasShips = Object.entries(plan.units).some(([id, n]) => n > 0 && balance.units[id]?.branch === "see");
     const w = missionWeather(origin.col, origin.row, raid.targetCol, raid.targetRow, due);
-    const seconds = (travelSeconds(plan.units, plan.distanceKm, balance, mods) ?? 0) * (hasShips && w ? w.shipFactor : 1);
+    // Seewege: wie die Einzelmission über die Route (vorher Luftlinie – Schiffe „flogen“ übers Land).
+    const seconds = (travelSeconds(plan.units, missionTravelKm(plan), balance, mods) ?? 0) * (hasShips && w ? w.shipFactor : 1);
     keep.push({ playerId: m.playerId, mission, travelMs: Math.ceil(seconds * 1000), stealth: mods.stealth ?? 1 });
   }
   if (keep.length === 0) {
