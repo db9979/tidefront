@@ -28,6 +28,7 @@ import {
 import { worldEventSpawn } from "./world-events-spawn.ts";
 import { FINALE_HANDLERS } from "./finale-run.ts";
 import { modsOf } from "./modifiers.ts";
+import { nOf } from "./names.ts";
 import { battleWeather } from "./weather.ts"; // Wetter am Kampfort wie bei normalen Kämpfen (v1.6)
 
 const HOUR_MS = 3600000;
@@ -132,7 +133,7 @@ const worldEventAttack: Handler = async (tx, ev, due) => {
     const ids = [...targets.map((t) => t.playerId), ...(await contributors(tx, e.id))];
     await systemMessage(tx, ids, "Großflotte abgezogen", beaten
       ? "Die Großflotte des Kartells ist zerschlagen."
-      : `Die Großflotte des Kartells ist nach ihren Angriffen abgezogen (verbleibend: ${units.schnellboot ?? 0} Schnellboote).`, due);
+      : `Die Großflotte des Kartells ist nach ihren Angriffen abgezogen (übrig: ${nOf(units.schnellboot ?? 0, "Schnellboot", "Schnellboote")}).`, due);
     notify.push([null, "messages"]);
   } else {
     const at = due + g.attackIntervalHours * HOUR_MS;

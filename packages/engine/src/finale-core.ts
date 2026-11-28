@@ -180,7 +180,7 @@ export async function closeFinale(tx: Tx, ev: WorldEventRow, outcome: "defeated"
     ? `Der Leviathan ist versenkt! Die Kartell-Armada ist geschlagen.`
     : `Die Kartell-Armada ist entkommen. Der Leviathan zieht ab, die Restbeute verfällt.`;
   const lines = [head, `Vernichtet: ${fmt(destroyed)} von ${fmt(ev.data.initialHp)} Lebenspunkten.`];
-  if (champion) lines.push(`Bezwinger des Leviathan: ${champion.name} (${fmt(champion.hp)} LP, ${champion.share} %).`);
+  if (champion) lines.push(`Bezwinger des Leviathans: ${champion.name} (${fmt(champion.hp)} LP, ${champion.share} %).`);
   if (fleet) lines.push(`Leviathan-Flotte: [${fleet.tag}] ${fleet.name} (${fmt(fleet.hp)} LP).`);
   if (players.length > 1) lines.push(`Rangliste: ${players.slice(0, 5).map((p, i) => `${i + 1}. ${p.name} ${fmt(p.hp)} LP`).join(", ")}.`);
   lines.push("Das Ergebnis steht nach dem Saisonende in der Ruhmeshalle.");

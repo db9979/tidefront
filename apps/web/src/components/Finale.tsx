@@ -68,7 +68,7 @@ export function FinaleCard({ e, onPlan }: { e: WorldEventInfo; onPlan: () => voi
         {e.distanceKm !== null && <div className="text-ink2">Entfernung zu deinem Hafen etwa {fmtNum(e.distanceKm)} km</div>}
       </div>
       {!ended && <Button className="w-full mt-2" onClick={onPlan}>Angriff planen</Button>}
-      {!ended && f.flagshipOpen && <p className="text-xs text-ink2 mt-1">Tipp: Im Planungsblatt unten „Sammelangriff öffnen“ – gemeinsam verliert ihr weniger und teilt den Schatz des Leviathan.</p>}
+      {!ended && f.flagshipOpen && <p className="text-xs text-ink2 mt-1">Tipp: Im Planungsblatt unten „Sammelangriff eröffnen“ – gemeinsam verliert ihr weniger und teilt den Schatz des Leviathans.</p>}
     </div>
   );
 }
@@ -114,8 +114,8 @@ export function FinalePreview({ p }: { p: FinalePreviewData }) {
       <div><span className="text-ink2">Siegchance: </span><strong className={chance >= 90 ? "text-moos" : chance >= 50 ? "text-messing" : "text-siegel"}>{chance} %</strong>
         {" "}<span className="text-ink2">· erwarteter Schaden {fmtNum(p.damageHp)} LP</span></div>
       <div><span className="text-ink2">Beute (bei der Heimkehr): </span><span className="text-moos">{resLine(p.loot)}</span></div>
-      {p.treasure && <div><span className="text-ink2">Schatz des Leviathan, wenn er sinkt: </span><span className="text-moos">{resLine(p.treasure)}</span></div>}
-      {p.flagship && chance < 50 && <div className="text-siegel">Allein kaum zu schaffen – öffne einen Sammelangriff.</div>}
+      {p.treasure && <div><span className="text-ink2">Schatz des Leviathans, wenn er sinkt: </span><span className="text-moos">{resLine(p.treasure)}</span></div>}
+      {p.flagship && chance < 50 && <div className="text-siegel">Allein kaum zu schaffen – eröffne einen Sammelangriff.</div>}
     </div>
   );
 }
@@ -140,7 +140,7 @@ export function FinaleHall({ f }: { f: FinaleHallData }) {
         {" "}· {fmtNum(f.destroyedHp)} LP vernichtet
       </div>
       <dl className="grid grid-cols-2 gap-x-3 gap-y-0.5">
-        <dt className="text-slate-400">Bezwinger des Leviathan</dt><dd className="text-right truncate">{f.champion ?? "–"}</dd>
+        <dt className="text-slate-400">Bezwinger des Leviathans</dt><dd className="text-right truncate">{f.champion ?? "–"}</dd>
         <dt className="text-slate-400">Leviathan-Flotte</dt><dd className="text-right truncate">{f.fleet ? `[${f.fleet.tag}] ${f.fleet.name}` : "–"}</dd>
       </dl>
       {f.top.length > 1 && <div className="text-slate-400 mt-0.5">{f.top.map((p, i) => `${i + 1}. ${p.name} ${p.share} %`).join(" · ")}</div>}

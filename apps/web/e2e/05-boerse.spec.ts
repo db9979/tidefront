@@ -53,12 +53,12 @@ test("Börse: verkaufen und kaufen", async ({ page, player, seed }) => {
   await expect(page.getByRole("heading", { name: "Marktlage" })).toBeVisible();
   await expectNoHorizontalOverflow(page, "Börse · Marktlage");
   // UX 0.43 (B-1): außerhalb von „Handel“ ist der Kopf eine Zeile mit dem Talerkonto (ohne Klappknopf).
-  await expect(page.getByText(/^Konto [\d.,]+ T$/)).toBeVisible();
+  await expect(page.getByText(/^Konto [\d.,]+ Taler$/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Kopf einklappen" })).toHaveCount(0);
   // Unter „Handel“ einklappbar: eine Zeile mit Talerkonto, Zustand bleibt gemerkt.
   await page.getByRole("tab", { name: "Handel" }).click();
   await page.getByRole("button", { name: "Kopf einklappen" }).click();
-  await expect(page.getByText(/^Konto [\d.,]+ T$/)).toBeVisible();
+  await expect(page.getByText(/^Konto [\d.,]+ Taler$/)).toBeVisible();
   await page.getByRole("button", { name: "Kopf aufklappen" }).click();
   // Kurse mit Dezimalkomma und zwei Stellen.
   await expect(page.getByRole("radio", { name: /^Stahl: \d+,\d{2} Taler/ })).toBeVisible();

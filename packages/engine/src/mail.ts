@@ -322,7 +322,7 @@ export async function setEmail(engine: Engine, playerId: number, email: string |
     heading: "Bitte bestätige deine Adresse",
     paragraphs: ["Du hast diese Adresse für Benachrichtigungen aus TIDEFRONT hinterlegt. Der Link gilt 24 Stunden."],
     button: { label: "Adresse bestätigen", url: `${publicUrl()}/api/mail/verify?t=${token}` },
-    footerNote: "Wenn du das nicht warst, ignoriere diese Nachricht.",
+    footerNote: "Wenn du das nicht warst, ignoriere diese E-Mail.",
   });
   return { ok: true, sent: r.ok };
 }
@@ -367,7 +367,7 @@ export async function sendTestMail(engine: Engine, playerId: number): Promise<{ 
   const r = await sendMail(engine, pe.email, {
     subject: "Test-E-Mail",
     heading: "Der E-Mail-Versand funktioniert",
-    paragraphs: ["Diese Nachricht kommt aus der Verwaltung von TIDEFRONT."],
+    paragraphs: ["Diese E-Mail kommt aus der Verwaltung von TIDEFRONT."],
     facts: [["Server", publicUrl()], ["Gesendet", new Date().toLocaleString("de-DE", { timeZone: gameTimeZone() })]],
     button: { label: "Im Spiel öffnen", url: `${publicUrl()}/` },
     unsubscribeUrl: unsubUrl(pe.unsubscribeToken),

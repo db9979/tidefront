@@ -41,7 +41,7 @@ export function OrderEscort({ base, resource, qty, value, onChange }: { base: Ba
       {!escorted && (
         <p className="text-xs text-ink2 mt-1" role="note">
           {chance > 0
-            ? <>Ohne Geleit: Das Kartell fängt diesen Konvoi mit etwa {pct(chance)} ab und nimmt dann {pct(cv.lossShareUnescorted)} der Ladung – im Mittel {pct(loss)} Verlust.{recent > 0 ? ` Deine Börsenkäufe der letzten ${cv.marketValueWindowHours ?? 4} Stunden (${fmtNum(Math.round(recent))} Warenwert) zählen dabei mit.` : ""} Kriegsgegner können ihn abfangen.</>
+            ? <>Ohne Geleit: Das Kartell fängt diesen Konvoi mit etwa {pct(chance)} Wahrscheinlichkeit ab und nimmt dann {pct(cv.lossShareUnescorted)} der Ladung – im Mittel {pct(loss)} Verlust.{recent > 0 ? ` Deine Börsenkäufe der letzten ${cv.marketValueWindowHours ?? 4} Stunden (${fmtNum(Math.round(recent))} Warenwert) zählen dabei mit.` : ""} Kriegsgegner können ihn abfangen.</>
             : <>Kurze Strecke: Das Kartell fängt hier nicht ab. Kriegsgegner können den Konvoi abfangen.</>}
         </p>
       )}

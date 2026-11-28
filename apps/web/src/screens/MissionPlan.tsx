@@ -77,12 +77,12 @@ const SENT_TEXT: Record<string, string> = {
   raeumen: "Der Räumbericht erscheint nach der Ankunft unter „Meldungen“.",
   blockade: "Nach der Ankunft beginnt die Blockade; das Ziel wird benachrichtigt.",
   abfangen: "Der Kampfbericht erscheint nach dem Abfangen unter „Meldungen“.",
-  besetzen: "Nach dem Sieg hält deine Besatzung das Feld; den Ertrag und den Rückruf findest du unter „Truppen“ → Meine Felder.", // Felder
+  besetzen: "Nach dem Sieg hält deine Besatzung das Feld; den Ertrag und den Rückruf findest du unter „Truppen → Meine Felder“.", // Felder
   gruendung: "Bei Ankunft entsteht dein Außenposten; wechsle dann oben in der Kopfleiste dorthin.",
   verlegung: "Bei Ankunft gehören die Einheiten zum Zielhafen; die Bestätigung erscheint unter „Meldungen“.",
-  patrouille: "Ab dem ersten Wegpunkt fährt der Verband seine Runde; was er sieht, steht auf der Karte und unter „Karte“ → Sichtungen.",
+  patrouille: "Ab dem ersten Wegpunkt fährt der Verband seine Runde; was er sieht, steht auf der Karte und unter „Karte → Sichtungen“.",
   kampagne: "Je Ziel kommt ein Lagebild unter „Meldungen“; der Verband fährt danach zum nächsten Ziel.",
-  radarposten: "Bei Ankunft steht der Posten; verwalten unter „Karte“ → Sichtungen.",
+  radarposten: "Bei Ankunft steht der Posten; verwalten unter „Karte → Sichtungen“.",
   postenangriff: "Den Kampfbericht findest du nach der Ankunft unter „Meldungen“.",
 };
 
@@ -353,7 +353,7 @@ export function MissionPlan({ base, initialTarget, onClose, preset }: { base: Ba
               if (!input) return;
               // TST-05: aussichtsloser Überfall (Probekampf unter 10 %) nur nach Rückfrage.
               if (type === "ueberfall" && tInfo?.nest && probeRate !== null && probeRate < 0.1
-                && !window.confirm(`Probekampf: ${fmtNum(Math.round(probeRate * 100))} % Sieg – aussichtslos. Trotzdem ${dep.verb.toLowerCase()}?`)) return;
+                && !window.confirm(`Probekampf: ${fmtNum(Math.round(probeRate * 100))} % Siegchance – aussichtslos. Trotzdem ${dep.verb.toLowerCase()}?`)) return;
               const r = await launch.run(input);
               if (r && r.ok) { setSent({ arriveAtMs: r.arriveAtMs, type }); askPushAfter("mission"); } // A7: Push im Moment des Nutzens
             }}
@@ -433,7 +433,7 @@ function Strength({ balance, units, level, lagebild, weather, modifiers, versorg
   }
   const rows: [string, number, number][] = [["See", sea, enemySea], ["Land", land, enemyLand]];
   const noLanding = space === 0 || troops === 0;
-  const probe = rate === null ? "" : ` (Probekampf: ${fmtNum(Math.round(rate * 100))} % Sieg)`;
+  const probe = rate === null ? "" : ` (Probekampf: ${fmtNum(Math.round(rate * 100))} % Siegchance)`;
   const verdict = noLanding ? ["Ohne Landungsschiff und Truppen kein Sieg und keine Beute.", "text-red-300"]
     : rate === null ? ["Einschätzung rechnet …", "text-slate-400"]
     : rate >= 0.8 ? [`Gute Aussichten${probe}.`, "text-emerald-300"] : rate >= 0.5 ? [`Knapp – mit Verlusten rechnen${probe}.`, "text-brass-300"] : rate >= 0.1 ? [`Riskant – der Verband ist wohl zu schwach${probe}.`, "text-red-300"] : [`Aussichtslos – der Verband ist zu schwach${probe}.`, "text-red-300"];

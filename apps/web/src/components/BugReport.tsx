@@ -35,7 +35,7 @@ function autoMeta(screen: string, playerName: string): Record<string, string | n
 
 const ERRORS: Record<string, string> = {
   rate: "Höchstens 5 Meldungen pro Stunde. Bitte später noch einmal.",
-  bad_screenshot: "Der Screenshot ist zu groß oder beschädigt. Ohne Screenshot senden?",
+  bad_screenshot: "Das Bildschirmfoto ist zu groß oder beschädigt. Ohne Bildschirmfoto senden?",
 };
 
 export function BugReportSheet({ draft, playerName, onClose }: { draft: BugDraft; playerName: string; onClose: () => void }) {
@@ -75,7 +75,7 @@ export function BugReportSheet({ draft, playerName, onClose }: { draft: BugDraft
         <p className="text-sm mb-3">
           {done.mailed
             ? `Danke! Meldung #${done.id} ist per E-Mail an die Verwaltung gegangen.`
-            : `Danke! Meldung #${done.id} ist gespeichert – die Verwaltung sieht sie unter Einstellungen → Verwaltung.`}
+            : `Danke! Meldung #${done.id} ist gespeichert – die Verwaltung sieht sie unter Menü → Verwaltung.`}
         </p>
         <Button className="w-full" onClick={onClose}>Schließen</Button>
       </Sheet>
@@ -104,12 +104,12 @@ export function BugReportSheet({ draft, playerName, onClose }: { draft: BugDraft
           <>
             <label className="flex items-center gap-2 text-sm mb-2">
               <input type="checkbox" checked={withShot} onChange={(e) => setWithShot(e.target.checked)} />
-              Screenshot mitsenden <span className="text-xs text-ink2">({kb} KB, Ansicht beim Öffnen)</span>
+              Bildschirmfoto mitsenden <span className="text-xs text-ink2">({kb} KB, Ansicht beim Öffnen)</span>
             </label>
-            <img src={draft.shot} alt="Screenshot der Ansicht" className={`w-full max-h-72 object-contain border border-rule rounded ${withShot ? "" : "opacity-30"}`} />
+            <img src={draft.shot} alt="Bildschirmfoto der Ansicht" className={`w-full max-h-72 object-contain border border-rule rounded ${withShot ? "" : "opacity-30"}`} />
           </>
         ) : (
-          <p className="text-sm text-ink2">Kein Screenshot möglich – bitte beschreibe die Ansicht kurz.</p>
+          <p className="text-sm text-ink2">Kein Bildschirmfoto möglich – bitte beschreibe die Ansicht kurz.</p>
         )}
       </div>
 

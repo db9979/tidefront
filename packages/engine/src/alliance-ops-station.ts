@@ -169,11 +169,11 @@ export async function stationArrive(tx: Tx, m: MissionRow, due: number): Promise
   }
   await tx.update(tables.mission).set({ status: "stationed", returning: { ...plan.units } }).where(eq(tables.mission.id, m.id));
   if (ownHost) {
-    await systemMessage(tx, notes, [owner], "Stationierung angekommen", `Dein Verband liegt jetzt in ${host.name} und verteidigt dort mit, bis du ihn zurückrufst.`);
+    await systemMessage(tx, notes, [owner], "Verband stationiert", `Dein Verband liegt jetzt in ${host.name} und verteidigt dort mit, bis du ihn zurückrufst.`);
     return { notify: [...notes, [[owner], "missions"], [[owner], "base"]] };
   }
   const ownerName = await nameOf(tx, owner);
-  await systemMessage(tx, notes, [owner], "Stationierung angekommen", `Dein Verband liegt jetzt in ${host.name} und verteidigt dort mit, bis du ihn zurückrufst.`);
+  await systemMessage(tx, notes, [owner], "Verband stationiert", `Dein Verband liegt jetzt in ${host.name} und verteidigt dort mit, bis du ihn zurückrufst.`);
   await systemMessage(tx, notes, [host.playerId], "Verbündete Truppen eingetroffen", `${ownerName} hat Truppen in deinem Hafen stationiert. Sie verteidigen mit; du kannst sie jederzeit heimschicken.`);
   return { notify: [...notes, [[owner], "missions"], [[host.playerId], "base"]], push: [
     { playerId: host.playerId, notice: { kind: "fleet", title: "Verbündete Truppen eingetroffen", body: `${ownerName} verteidigt ${host.name} mit.`, url: "/?tab=basis", tag: `station-${m.id}` } },
@@ -289,7 +289,7 @@ export async function stationsAfterExit(tx: Tx, notes: Notes, playerIds: number[
     const [host] = await tx.select({ playerId: tables.base.playerId, name: tables.base.name }).from(tables.base).where(eq(tables.base.id, m.targetId!));
     if (host && (host.playerId === m.playerId || (await sameAlliance(tx, m.playerId!, host.playerId)))) continue; // eigener Hafen bleibt
     await sendHome(tx, m, nowMs);
-    await systemMessage(tx, notes, [m.playerId!], "Stationierung beendet", `Ihr gehört nicht mehr derselben Allianz an: deine Truppen ${host ? `in ${host.name} ` : ""}fahren heim.`);
+    await systemMessage(tx, notes, [m.playerId!], "Stationierung beendet", `Ihr seid nicht mehr in derselben Allianz: Deine Truppen ${host ? `in ${host.name} ` : ""}fahren heim.`);
     notes.push([[m.playerId!], "missions"], [[m.playerId!], "base"]);
     if (host) notes.push([[host.playerId], "base"]);
   }

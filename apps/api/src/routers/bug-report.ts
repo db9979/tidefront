@@ -36,7 +36,7 @@ export function registerBugReportBodyLimit(app: FastifyInstance, defaultLimit: n
     const raw = req.headers["content-length"];
     const len = Number(raw);
     if ((raw !== undefined && (!Number.isFinite(len) || len > defaultLimit)) || (raw === undefined && req.headers["transfer-encoding"])) {
-      return reply.code(413).send({ error: { message: "Request body is too large", code: -32600, data: { code: "PAYLOAD_TOO_LARGE", httpStatus: 413 } } });
+      return reply.code(413).send({ error: { message: "Die Meldung ist zu groß – bitte ein kleineres Bildschirmfoto oder ein kürzeres Protokoll anhängen.", code: -32600, data: { code: "PAYLOAD_TOO_LARGE", httpStatus: 413 } } });
     }
   });
 }

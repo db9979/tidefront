@@ -54,7 +54,7 @@ export function EinsatzTiles({ base, balance, onShowOnMap }: { base: BaseData; b
           hint={!a ? "" : admiralTileHint(a)} onOpen={() => setOpen("admirale")} />
         <Tile icon="oelfeld" title={"Rohstoff\u00ADfelder"} figure={f ? `${f.mine.length}/${f.maxFields}` : "…"} can={!!f && f.maxFields > 0 && f.mine.length < f.maxFields && warships}
           hint={!f ? "" : f.maxFields === 0 ? "ab Hafen\u00ADkommandantur" : f.mine.length >= f.maxFields ? "Ertrag per Konvoi" : !warships ? "erst Kriegsschiffe bauen" : f.mine.length === 0 ? "besetzen möglich" : "Ertrag per Konvoi"} onOpen={() => setOpen("felder")} />
-        <Tile icon="geleit" title="Vorlagen" figure={tpl.data ? String(tpl.data.length) : "…"} hint="Verband mit einem Tipp" onOpen={() => setOpen("vorlagen")} />
+        <Tile icon="geleit" title="Vorlagen" figure={tpl.data ? String(tpl.data.length) : "…"} hint="Verband mit einem Antippen" onOpen={() => setOpen("vorlagen")} />
         <Tile icon="wuerfel" title={"Kampf\u00ADsimulator"} hint="Kämpfe durchrechnen" onOpen={() => setOpen("simulator")} />
       </div>
 

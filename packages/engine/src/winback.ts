@@ -71,7 +71,7 @@ export function winbackMail(d: WinbackData, unsubscribeUrl: string, stage: 1 | 2
   const steps: string[] = ["Drei neue Tagesbefehle abholen – Rohstoffe und Saisonpunkte."];
   if (d.idleQueue) steps.push("Die Bauschlange ist leer: nächsten Ausbau in Auftrag geben.");
   if (d.storage?.full) steps.push("Vorräte ausgeben oder an der Börse verkaufen, bevor weitere Produktion verfällt.");
-  if (d.season && d.season.days - d.season.day > 0) steps.push(`Noch ${nOf(d.season.days - d.season.day, "Tag", "Tage")} bis Saisonende – Zeit genug für Plätze in der Rangliste.`);
+  if (d.season && d.season.days - d.season.day > 0) steps.push(`Noch ${nOf(d.season.days - d.season.day, "Tag", "Tage")} bis Saisonende – Zeit genug, um in der Rangliste aufzusteigen.`);
   blocks.push({ type: "section", title: "Was sich jetzt lohnt" }, { type: "list", items: steps });
   const head = stage === 2 ? "Noch da, Kapitän?" : "Dein Hafen wartet";
   return {
@@ -83,8 +83,8 @@ export function winbackMail(d: WinbackData, unsubscribeUrl: string, stage: 1 | 2
     button: { label: "Zurück in den Hafen", url: `${publicUrl()}/?tab=basis` },
     unsubscribeUrl,
     footerNote: stage === 2
-      ? "Das ist die letzte Erinnerung für diese Pause. Abschalten: Einstellungen → E-Mail → „Rückkehr-Erinnerung“."
-      : "Diese Erinnerung kommt höchstens zweimal je Pause. Abschalten: Einstellungen → E-Mail → „Rückkehr-Erinnerung“.",
+      ? "Das ist die letzte Erinnerung für diese Pause. Abschalten: Einstellungen → Benachrichtigungen → „Rückkehr-Erinnerung und Saisonwechsel“."
+      : "Diese Erinnerung kommt höchstens zweimal je Pause. Abschalten: Einstellungen → Benachrichtigungen → „Rückkehr-Erinnerung und Saisonwechsel“.",
   };
 }
 

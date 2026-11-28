@@ -74,7 +74,7 @@ export function AdminBots() {
         <Button disabled={busy || d.bots.length >= d.max} onClick={() => run(async () => {
           const r = await trpcClient.bots.add.mutate({ profile });
           return r;
-        }, "Bot angelegt.")}>Bot hinzufügen</Button>
+        }, "KI-Spieler angelegt.")}>KI-Spieler hinzufügen</Button>
         {d.bots.length === 0 && (
           <Button kind="secondary" disabled={busy} onClick={() => run(() => trpcClient.bots.start.mutate(), "Startbesetzung angelegt.")}>
             Startbesetzung (je Spielweise einer)

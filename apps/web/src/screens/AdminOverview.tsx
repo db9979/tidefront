@@ -31,7 +31,7 @@ export function AdminOverview() {
     {
       key: "system", label: "Systemzustand", target: "admin-system", setup: true,
       tone: s.problems.length ? "red" : s.backlog.count ? "brass" : "green",
-      text: s.problems.length ? s.problems.map((p) => p.text).join(" · ") : s.backlog.count ? `Rückstau ${s.backlog.count}, ältestes ${Math.round(s.backlog.oldestOverdueSec / 60)} Min.` : "läuft",
+      text: s.problems.length ? s.problems.map((p) => p.text).join(" · ") : s.backlog.count ? `Rückstau ${s.backlog.count}, ältestes ${Math.round(s.backlog.oldestOverdueSec / 60)} min` : "läuft",
     },
     { key: "bugs", label: "Fehlermeldungen", target: "admin-fehler", tone: openBugs ? "red" : "green", text: openBugs ? `${openBugs} offen` : "nichts offen" },
     { key: "events", label: "Fehlgeschlagene Ereignisse", target: "admin-ereignisse", tone: s.failed.count ? "red" : "green", text: s.failed.count ? `${s.failed.count} – neu einreihen oder prüfen` : "keine" },
@@ -90,7 +90,7 @@ export function AdminOverview() {
               <div id="admin-system">
                 <Card title="Systemwerte">
                   <StatTable rows={[
-                    ["Rückstau (> 2 Min.)", s.backlog.count ? `${s.backlog.count}, ältestes ${Math.round(s.backlog.oldestOverdueSec / 60)} Min.` : "keiner"],
+                    ["Rückstau (> 2 min)", s.backlog.count ? `${s.backlog.count}, ältestes ${Math.round(s.backlog.oldestOverdueSec / 60)} min` : "keiner"],
                     ["Letzter Prüflauf", s.audit ? `${s.audit.ok ? "ok" : "FEHLER"}, ${when(s.audit.at)}` : "–"],
                     ["Letzte Sicherung", s.backup ? `${when(s.backup.at)} (${Math.round(s.backup.ageHours)} h)` : "keine erfasst"],
                     ["Letzte E-Mail", s.mail.lastSentAt ? when(s.mail.lastSentAt) : "–"],

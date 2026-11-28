@@ -99,7 +99,7 @@ export function PushCard({ isAdmin }: { isAdmin: boolean }) {
         <>
           {pushDenied() && !error && <p className="text-sm text-siegel mb-2">{DENIED_HINT}</p>}
           {status.isError && <p className="text-sm text-siegel mb-2">{errorText("network")}</p>}
-          <Button onClick={enable} disabled={busy || blockedIos || !s} className="w-full">Benachrichtigungen aktivieren</Button>
+          <Button onClick={enable} disabled={busy || blockedIos || !s} className="w-full">Benachrichtigungen einschalten</Button>
         </>
       )}
       {s?.subscribed && (

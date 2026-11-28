@@ -20,7 +20,7 @@ test("Auftragsbuch: Schützen-Auftrag führt zum Ausbilden, rückt live weiter, 
   await expect(page.getByRole("tab", { name: "Ausbilden" })).toHaveAttribute("aria-selected", "true");
   const sch = page.getByRole("listitem").filter({ has: page.getByRole("button", { name: /^Schützen: Info/ }) });
   await sch.getByLabel("Anzahl").fill("30");
-  await sch.getByRole("button", { name: "Bauen" }).click();
+  await sch.getByRole("button", { name: "Ausbilden" }).click();
   await expect(page.getByText(/30 × Schützen/)).toBeVisible();
 
   // Ausbildungsende: ohne Neuladen steht sofort der nächste Auftrag da.
@@ -34,7 +34,7 @@ test("Auftragsbuch: Schützen-Auftrag führt zum Ausbilden, rückt live weiter, 
   await page.reload();
   await next.getByRole("button", { name: /^Auftragsbuch:/ }).click();
   const sheet = page.getByRole("dialog");
-  await expect(sheet.getByText(/Lager zu voll: [\d.]+ verfielen/).first()).toBeVisible();
+  await expect(sheet.getByText(/Lager zu voll: [\d.]+ würden verfallen/).first()).toBeVisible();
   await expectNoHorizontalOverflow(page, "Auftragsbuch mit Lagerwarnung");
   await sheet.getByRole("button", { name: "Lagerkomplex ausbauen" }).click();
   await expect(page.getByRole("dialog").getByRole("heading", { name: /Lagerkomplex/ })).toBeVisible();

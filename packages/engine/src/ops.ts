@@ -60,7 +60,7 @@ export async function opsStatus(db: Db, nowMs = Date.now()): Promise<OpsStatus> 
   };
   const p = status.problems;
   if (status.backlog.count > 0) {
-    p.push({ key: "backlog", text: `Rückstau: ${status.backlog.count} Ereignisse überfällig (ältestes seit ${Math.round(status.backlog.oldestOverdueSec / 60)} Min.).` });
+    p.push({ key: "backlog", text: `Rückstau: ${status.backlog.count} Ereignisse überfällig (ältestes seit ${Math.round(status.backlog.oldestOverdueSec / 60)} min).` });
   }
   if (status.failed.count > 0) {
     p.push({ key: `failed:${status.failed.lastId}`, text: `${status.failed.count} fehlgeschlagene Ereignisse (zuletzt ${status.failed.lastType}).` });

@@ -46,7 +46,7 @@ function PowerField({ base, now, onOpen }: { base: BaseData; now: number; onOpen
   // UI-09: kurz genug für die Spalte (vorher „KW 41…“ abgeschnitten) – Kraftwerk als Symbol statt „KW“.
   const second = g.now.capacity > 0 ? `${Math.round(fill * 100)} %` : plant ? <><Icon id="kraftwerk" size={11} className="shrink-0 inline -mt-px mr-px" />{load} %</> : demand > 0 ? `Last ${short(demand)}` : "–";
   const desc = covered ? `gedeckt (Bedarf ${fmtNum(demand)})` : `Bilanz ${sign}${fmtNum(Math.abs(bal))}`;
-  const store = g.now.capacity > 0 ? `Speicher ${Math.round(fill * 100)} %` : plant ? `Kraftwerk ausgelastet zu ${load} %` : "kein Speicher";
+  const store = g.now.capacity > 0 ? `Speicher ${Math.round(fill * 100)} %` : plant ? `Kraftwerk zu ${load} % ausgelastet` : "kein Speicher";
   return (
     <button
       type="button"
@@ -79,7 +79,7 @@ export function ResourceBar({ base, asOf, onMenu, onSwitchBase, onPlanFounding, 
   const [menu, setMenu] = useState(false);
   const now = useNow(); // gemeinsame Uhr: Bestände sekündlich hochgerechnet
   return (
-    <header className="tf-head sticky top-0 z-30" style={{ paddingTop: "env(safe-area-inset-top)" }}>
+    <header className="tf-head sticky top-0 z-30">{/* Abstand zur Statusleiste: #root (styles.css) */}
       <HarborSwitcher base={base} now={now} onSwitch={onSwitchBase} onPlanFounding={onPlanFounding} />
       <div className={desktop ? "flex flex-wrap items-stretch gap-x-4 gap-y-2 pl-5 pr-3 py-2.5" : "flex items-stretch gap-2 pl-3 pr-2 py-2"}>
         {desktop && <div className="hidden min-[1400px]:block self-center shrink-0 font-serif font-bold text-[20px] tracking-[0.08em]" aria-hidden="true">TIDEFRONT</div>}
@@ -104,7 +104,7 @@ export function ResourceBar({ base, asOf, onMenu, onSwitchBase, onPlanFounding, 
           const fill = Math.min(1, v / base.capacity);
           const full = fill >= 0.999;
           return (
-            <button type="button" key={r} onClick={() => setOpen(r)} className="flex-1 min-w-0 flex flex-col justify-center text-left mono" aria-label={`${label(r)} ${fmtNum(v)}, ${fmtNum(rate)} pro Stunde – Details`}>
+            <button type="button" key={r} onClick={() => setOpen(r)} className="flex-1 min-w-0 flex flex-col justify-center text-left mono" aria-label={`${label(r)} ${fmtNum(v)}, ${fmtNum(rate)} je Stunde – Details`}>
               <div className="text-[10.5px] leading-tight text-ink2 truncate font-sans">{SHORT[r] ?? label(r)}</div>
               <div className={`text-[14px] leading-tight truncate ${full ? "text-messing" : ""}`}>{short(v)}</div>
               <div className={`text-[10.5px] leading-tight ${rate < 0 ? "text-siegel" : "text-moos"}`}>

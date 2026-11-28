@@ -18,7 +18,7 @@ type Span = "1h" | "24h" | LongSpan;
 const SPANS: { id: Span; text: string; aria: string }[] = [
   { id: "1h", text: "1 h", aria: "1 Stunde" },
   { id: "24h", text: "24 h", aria: "24 Stunden" },
-  { id: "7d", text: "7 T", aria: "7 Tage" },
+  { id: "7d", text: "7 Tage", aria: "7 Tage" },
   { id: "season", text: "Saison", aria: "Saison" },
 ];
 

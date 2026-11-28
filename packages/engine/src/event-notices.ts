@@ -167,7 +167,7 @@ const SPY_KIND: Record<string, string> = { erkunden: "Erkunden", sabotage: "Sabo
 async function spyReturnNotice(tx: Tx, m: { id: number; playerId: number | null; plan: unknown; reportId: number | null }): Promise<NoticeJob[]> {
   const spy = (m.plan as { spy?: { kind?: string } } | null)?.spy;
   const kind = SPY_KIND[spy?.kind ?? ""] ?? "Spionage";
-  let result = "Auftrag ausgeführt";
+  let result = "ausgeführt";
   let target = "";
   if (m.reportId !== null) {
     const [r] = await tx.select({ winner: tables.battleReport.winner, report: tables.battleReport.report }).from(tables.battleReport).where(eq(tables.battleReport.id, m.reportId));
@@ -175,7 +175,7 @@ async function spyReturnNotice(tx: Tx, m: { id: number; playerId: number | null;
     target = info?.targetName ?? "";
     result = info?.aborted ? "abgebrochen" : r?.winner === "attacker" ? "gelungen" : result;
   }
-  const facts: [string, string][] = [["Auftrag", kind], ...(target ? [["Ziel", target] as [string, string]] : []), ["Ergebnis", result]];
+  const facts: [string, string][] = [["Einsatz", kind], ...(target ? [["Ziel", target] as [string, string]] : []), ["Ergebnis", result]];
   return [{ playerId: m.playerId!, notice: {
     kind: "fleet", url: "/?tab=meldungen", tag: `spy-back-${m.id}`, title: "Spione zurück",
     body: `${kind}${target ? ` gegen ${target}` : ""}: ${result}. Die Spione sind wieder im Hafen.`, facts,

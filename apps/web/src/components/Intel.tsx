@@ -12,10 +12,10 @@ type Counts = Record<string, number>;
 const SABOTAGE_EFFECT: Record<string, string> = {
   kraftwerk: "Gebäudeproduktion halbiert",
   radarstation: "keine Vorwarnung vor Angriffen",
-  werft: "Bau steht still, neue Aufträge dauern doppelt so lang",
-  kaserne: "Ausbildung steht still, neue Aufträge dauern doppelt so lang",
-  flugfeld: "Ausbildung steht still, neue Aufträge dauern doppelt so lang",
-  forschungsamt: "Forschung steht still, neue dauert doppelt so lang",
+  werft: "Bau steht still, neue Aufträge dauern doppelt so lange",
+  kaserne: "Ausbildung steht still, neue Aufträge dauern doppelt so lange",
+  flugfeld: "Ausbildung steht still, neue Aufträge dauern doppelt so lange",
+  forschungsamt: "Forschung steht still, neue dauert doppelt so lange",
   seekabel: "Seekabel unterbrochen",
   bauschlange: "Ausbau verzögert",
 };

@@ -37,9 +37,9 @@ Balance v1.38
 
 ## 0.49.0 – 28.11.2026
 
-- Weltpolitik: Neue Gezeit-Art „Sturmzeit“ – 72 Stunden mehr und stärkere Stürme, Schiffe langsamer, Konvois sicherer vor dem Kartell, Schatzschiffe doppelt wertvoll. Je Saison kommen drei der vier Arten.
+- Weltpolitik: Neue Gezeit-Art „Sturmzeit“ – 72 Stunden mehr und stärkere Stürme, Schiffe langsamer, Konvois sicherer vor dem Kartell, Schatzschiffe kommen doppelt so oft. Je Saison kommen drei der vier Arten.
 - Ruf: Neben dem Ansehen bei den KI-Spielern gibt es jetzt deinen Ruf in der ganzen Welt. Er steigt durch Verträge, Gesuche, Handel und Hilfe gegen das Kartell und sinkt durch Angriffe auf Schwächere, Vertragsbruch, Blockaden und Paktbruch. In den ersten 7 Tagen kein Abzug (außer Vertragsbruch). Zu sehen unter Saison → Welt; in der Rangliste stehen „Angesehen“ und „Berüchtigt“. Kein Einfluss auf Preise und Rang.
-- Ächtung: Gibt es Berüchtigte, kann der Seerat in einer Wochensitzung ihre Ächtung beschließen – 72 Stunden keine Verträge und Gesuche bei KI-Spielern, Kopfgeld +0,2.
+- Ächtung: Gibt es Berüchtigte, kann der Seerat in einer Wochensitzung ihre Ächtung beschließen – 72 Stunden keine Verträge und Gesuche bei KI-Spielern, Kopfgeld +20 %.
 - Optischer Satellit: Beim Überflug sieht er im Streifen auch getauchte U-Boote und Verbände auf See (nicht unter Wolken) – auf der Karte mit „·U“.
 
 ## 0.48.3 – 28.11.2026

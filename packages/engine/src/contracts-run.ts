@@ -12,13 +12,12 @@ import { modsOf } from "./modifiers.ts";
 import { homeBaseOf, lockBases, readBase, saveBase, scheduleEvent, type BaseRow } from "./store.ts";
 import { siegeEffects } from "./world-events.ts";
 import { attachTradeEscort, createConvoy, tradeBlocked } from "./naval.ts";
-import { travelMs } from "./player-trade.ts";
 import { trackProgress } from "./challenges.ts";
 import { recordTies } from "./pvp-ties.ts";
 import { systemMessage } from "./alliance-core.ts";
 import { fmtInt, nameOf } from "./names.ts";
 import {
-  CONTRACT_EVENT, cents, cfgOrFail, escrowAccount, journal, lockTraders, playerAcc, saveTrader, withCredits, type ContractRow, type Line,
+  CONTRACT_EVENT, cents, cfgOrFail, contractTravelMs, escrowAccount, journal, lockTraders, playerAcc, saveTrader, withCredits, type ContractRow, type Line,
 } from "./contracts-core.ts";
 
 const HOUR_MS = 3_600_000;
@@ -46,7 +45,19 @@ async function partyBase(tx: Tx, playerId: number | null, baseId: number | null)
   return b && b.playerId === playerId ? b : homeBaseOf(tx, playerId);
 }
 
-/** Fehlbetrag 6 h vor Fälligkeit: Taler (Käufer) bzw. Ware (Verkäufer). */
+const clock = (ms: number) => new Date(ms).toLocaleString("de-DE", { timeZone: gameTimeZone(), day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+
+/** Konvoivertrag: abgerechnet wird bei der Abfahrt (settleAt = Fälligkeit − contracts.convoyHours), nicht zur Fälligkeit. */
+function departs(c: ContractRow): boolean {
+  return c.delivery === "konvoi" && c.settleAt.getTime() < c.dueAt.getTime();
+}
+
+/** Abrechnungszeitpunkt im Text: „bei der Abfahrt des Konvois (…)“ bzw. „bei Fälligkeit“. */
+function settleWhen(c: ContractRow): string {
+  return departs(c) ? `bei der Abfahrt des Konvois (${clock(c.settleAt.getTime())} Uhr; Ankunft zur Fälligkeit ${clock(c.dueAt.getTime())} Uhr)` : "bei Fälligkeit";
+}
+
+/** Fehlbetrag remindHours vor der Abrechnung (Abfahrt bzw. Fälligkeit): Taler (Käufer) bzw. Ware (Verkäufer). */
 async function remind(tx: Tx, c: ContractRow, due: number, notify: Notes, jobs: NoticeJob[]): Promise<void> {
   const ki = kiOf(c);
   const cfg = cfgOrFail();
@@ -54,8 +65,8 @@ async function remind(tx: Tx, c: ContractRow, due: number, notify: Notes, jobs: 
     const [p] = await tx.select({ trader: tables.player.trader }).from(tables.player).where(eq(tables.player.id, c.buyerId));
     const need = marketCore.ceilToCents(c.qty * c.buyerUnit) - c.buyerDepositCents - cents((p?.trader as Trader | undefined)?.credits ?? 0);
     if (need > 0) {
-      const body = `In ${cfg.remindHours} Stunden ist dein Liefervertrag über ${contractTitle(c)} fällig. Es fehlen ${credText(need)} Taler. ` +
-        `Reicht es bei Fälligkeit nicht, gilt eine Nachfrist von ${cfg.graceHours} Stunden; danach wird anteilig erfüllt und ${Math.round(cfg.penaltyShare * 100)} % des nicht erfüllten Werts verfallen.`;
+      const body = `In ${cfg.remindHours} Stunden wird dein Liefervertrag über ${contractTitle(c)} abgerechnet – ${settleWhen(c)}. Es fehlen ${credText(need)} Taler. ` +
+        `Reicht es dann nicht, gilt eine Nachfrist von ${cfg.graceHours} Stunden; danach wird anteilig erfüllt und ${Math.round(cfg.penaltyShare * 100)} % des nicht erfüllten Werts verfallen.`;
       await systemMessage(tx, notify, [c.buyerId], "Liefervertrag: Taler fehlen", body);
       jobs.push(push(c.buyerId, "Liefervertrag: Taler fehlen", body, c.id));
     }
@@ -64,8 +75,8 @@ async function remind(tx: Tx, c: ContractRow, due: number, notify: Notes, jobs: 
     const b = await partyBase(tx, c.sellerId, c.sellerBaseId);
     const have = b ? Math.floor(settle(b.state, due, balance, await modsOf(tx, b, due)).resources[c.resource] ?? 0) : 0;
     if (have < c.qty) {
-      const body = `In ${cfg.remindHours} Stunden musst du ${contractTitle(c)} liefern. Im Hafen fehlen ${fmtInt(c.qty - have)} ${nameOf(c.resource)}. ` +
-        `Reicht es bei Fälligkeit nicht, gilt eine Nachfrist von ${cfg.graceHours} Stunden; danach wird anteilig erfüllt und ${Math.round(cfg.penaltyShare * 100)} % des nicht erfüllten Werts verfallen.`;
+      const body = `In ${cfg.remindHours} Stunden musst du ${contractTitle(c)} liefern – die Ware verlässt deinen Hafen ${settleWhen(c)}. Im Hafen fehlen ${fmtInt(c.qty - have)} ${nameOf(c.resource)}. ` +
+        `Reicht es dann nicht, gilt eine Nachfrist von ${cfg.graceHours} Stunden; danach wird anteilig erfüllt und ${Math.round(cfg.penaltyShare * 100)} % des nicht erfüllten Werts verfallen.`;
       await systemMessage(tx, notify, [c.sellerId], "Liefervertrag: Ware fehlt", body);
       jobs.push(push(c.sellerId, "Liefervertrag: Ware fehlt", body, c.id));
     }
@@ -129,7 +140,7 @@ async function settleNow(tx: Tx, c: ContractRow, due: number, final: boolean, no
     if (r.buyerShort > 0 && buyerHuman) who.push([c.buyerId!, `Deine Taler reichen nur für ${fmtInt(c.qty - r.buyerShort)} von ${fmtInt(c.qty)}.`]);
     if (r.sellerShort > 0 && sellerHuman) who.push([c.sellerId!, `Im Hafen liegen nur ${fmtInt(c.qty - r.sellerShort)} von ${fmtInt(c.qty)} ${nameOf(c.resource)}.`]);
     for (const [id, why] of who) {
-      const body = `Dein Liefervertrag über ${contractTitle(c)} ist fällig. ${why} Nachfrist ${cfg.graceHours} Stunden – danach wird anteilig erfüllt, ` +
+      const body = `${departs(c) ? `Der Konvoi für deinen Liefervertrag über ${contractTitle(c)} soll jetzt auslaufen.` : `Dein Liefervertrag über ${contractTitle(c)} ist fällig.`} ${why} Nachfrist ${cfg.graceHours} Stunden – danach wird anteilig erfüllt, ` +
         `${Math.round(cfg.penaltyShare * 100)} % des nicht erfüllten Werts verfallen.`;
       await systemMessage(tx, notify, [id], "Liefervertrag: Nachfrist", body);
       jobs.push(push(id, "Liefervertrag: Nachfrist", body, c.id));
@@ -169,7 +180,7 @@ async function settleNow(tx: Tx, c: ContractRow, due: number, final: boolean, no
   let arriveMs = due;
   if (r.qty > 0 && c.delivery === "konvoi" && sellerBase && buyerBase) {
     deliveryId = `mc-${c.id}`;
-    arriveMs = Math.max(c.dueAt.getTime(), due + travelMs(sellerBase, buyerBase));
+    arriveMs = Math.max(c.dueAt.getTime(), due + contractTravelMs(sellerBase, buyerBase));
     await tx.insert(tables.delivery).values({ id: deliveryId, playerId: c.buyerId!, baseId: buyerBase.id, resource: c.resource, qty: r.qty, departAt: new Date(due), arriveAt: new Date(arriveMs) });
     await scheduleEvent(tx, "delivery_arrive", arriveMs, { deliveryId }, buyerBase.id);
     lines.push([`delivery:${deliveryId}`, c.resource, r.qty]);
@@ -222,9 +233,9 @@ async function settleNow(tx: Tx, c: ContractRow, due: number, final: boolean, no
   for (const [id, role] of [[c.buyerId, "buyer"], [c.sellerId, "seller"]] as const) {
     if (id === null || id === ki) continue;
     const parts = [`Liefervertrag über ${contractTitle(c)}: ${verdict}.`];
-    if (role === "buyer" && r.qty > 0) parts.push(deliveryId ? `Die Ware ist per Konvoi unterwegs (Ankunft ${new Date(arriveMs).toLocaleString("de-DE", { timeZone: gameTimeZone(), day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}).${escortNote}` : "Die Ware liegt im Lager.");
+    if (role === "buyer" && r.qty > 0) parts.push(deliveryId ? `Die Ware ist per Konvoi unterwegs (Ankunft ${clock(arriveMs)} Uhr).${escortNote}` : "Die Ware liegt im Lager.");
     if (role === "buyer") parts.push(`Bezahlt: ${credText(r.buyerPaysCents)} Taler.`);
-    if (role === "seller") parts.push(`Erlös: ${credText(r.sellerGetsCents)} Taler.`);
+    if (role === "seller") parts.push(`${deliveryId ? `Die Ware hat deinen Hafen per Konvoi verlassen (Ankunft beim Käufer ${clock(arriveMs)} Uhr; ein Verlust unterwegs geht zulasten des Käufers). ` : ""}Erlös: ${credText(r.sellerGetsCents)} Taler.`);
     const own = role === "buyer" ? r.buyerPenaltyCents : r.sellerPenaltyCents;
     if (own > 0) parts.push(`Verfallen: ${credText(own)} Taler (${Math.round(cfg.penaltyShare * 100)} % des nicht erfüllten Werts).`);
     await systemMessage(tx, notify, [id], `Liefervertrag ${status === "erfuellt" ? "erfüllt" : status === "teilweise" ? "teilweise erfüllt" : "geplatzt"}`, parts.join(" "));

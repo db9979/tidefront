@@ -34,7 +34,7 @@ test("Kolonieschiff bauen, Außenposten gründen, Hafen wechseln und umbenennen"
   await page.getByRole("tab", { name: "Ausbilden" }).click();
   const row = page.getByRole("listitem").filter({ has: page.getByRole("button", { name: /^Kolonieschiff: Info/ }) });
   await row.getByRole("button", { name: "mehr" }).click();
-  await row.getByRole("button", { name: "Bauen" }).click();
+  await row.getByRole("button", { name: "Ausbilden" }).click();
   await expect(page.getByText(/1 × Kolonieschiff/)).toBeVisible();
   await finishTraining(seed.sql, player.baseId);
   await page.reload();
@@ -83,7 +83,7 @@ test("Kolonieschiff bauen, Außenposten gründen, Hafen wechseln und umbenennen"
   // Außenposten umbenennen; Aufgeben-Bereich ist sichtbar.
   await page.getByRole("button", { name: /^Hafen .* verwalten$/ }).click();
   const sheet = page.getByRole("dialog");
-  await expect(sheet.getByText("Kolonie aufgeben", { exact: true })).toBeVisible();
+  await expect(sheet.getByText("Außenposten aufgeben", { exact: true })).toBeVisible();
   await sheet.getByLabel("Neuer Hafenname").fill("Vorposten Nord");
   await sheet.getByRole("button", { name: "Speichern" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Vorposten Nord" })).toBeVisible();

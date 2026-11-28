@@ -1,5 +1,5 @@
 // Zeit in der Oberfläche: Serverzeit (Versatz zur Geräteuhr), eine gemeinsame Uhr für alle Live-Anzeigen und die
-// einheitlichen Formate für Restzeiten („56 min“, „1 h 05 min“, „2 T 3 h“, „45 s“) und Uhrzeiten („18:00 Uhr“,
+// einheitlichen Formate für Restzeiten („56 min“, „1 h 5 min“, „2 Tage 3 h“, „45 s“) und Uhrzeiten („18:00 Uhr“,
 // „morgen 06:00 Uhr“).
 import { useSyncExternalStore } from "react";
 
@@ -103,7 +103,7 @@ export function useCountdownNow(...targets: (number | null | undefined)[]): numb
 // ---- Formate ---------------------------------------------------------------------------------------------------
 
 /**
- * Restzeit einheitlich und gut lesbar: „45 s“ (unter 1 min), „56 min“, „1 h 05 min“, „2 h“, „2 T 3 h“.
+ * Restzeit einheitlich und gut lesbar: „45 s“ (unter 1 min), „56 min“, „1 h 5 min“, „2 h“, „2 Tage 3 h“.
  * Aufgerundet – „1 min“ heißt „höchstens eine Minute“; nie „55:59 min“.
  */
 export function fmtDuration(ms: number): string {
@@ -115,25 +115,27 @@ export function fmtDuration(ms: number): string {
   if (totalMin < 24 * 60) {
     const h = Math.floor(totalMin / 60);
     const m = totalMin % 60;
-    return m === 0 ? `${h} h` : `${h} h ${String(m).padStart(2, "0")} min`;
+    return m === 0 ? `${h} h` : `${h} h ${m} min`;
   }
   const totalH = Math.ceil(s / 3600);
   const d = Math.floor(totalH / 24);
   const h = totalH % 24;
-  return h === 0 ? `${d} T` : `${d} T ${h} h`;
+  const dt = `${d} ${d === 1 ? "Tag" : "Tage"}`;
+  return h === 0 ? dt : `${dt} ${h} h`;
 }
 
 export function fmtSeconds(sec: number): string {
   return fmtDuration(sec * 1000);
 }
 
-/** Alter einer Angabe: „gerade eben“, „vor 12 min“, „vor 2 h“, „vor 3 T“ (abgerundet). */
+/** Alter einer Angabe: „gerade eben“, „vor 12 min“, „vor 2 h“, „vor 3 Tagen“ (abgerundet). */
 export function fmtAgo(atMs: number, now: number): string {
   const ms = Math.max(0, now - atMs);
   if (ms < MIN) return "gerade eben";
   if (ms < HOUR) return `vor ${Math.floor(ms / MIN)} min`;
   if (ms < 24 * HOUR) return `vor ${Math.floor(ms / HOUR)} h`;
-  return `vor ${Math.floor(ms / (24 * HOUR))} T`;
+  const d = Math.floor(ms / (24 * HOUR));
+  return d === 1 ? "vor einem Tag" : `vor ${d} Tagen`;
 }
 
 /** Serverzeit → Geräteuhr; kleine Abweichungen (Laufzeit der Antwort) bleiben unberücksichtigt. */

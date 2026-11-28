@@ -55,7 +55,7 @@ export function DailyOrders({ onExpandStorage }: { onExpandStorage?: () => void 
     <section className="panel rounded-xl p-3.5 mb-3" aria-label="Tagesbefehle">
       <div className="flex items-center justify-between gap-2 mb-2">
         <h2 className="font-display text-[11px] uppercase tracking-[0.16em] text-ink2">Tagesbefehle</h2>
-        <span className="text-xs text-slate-400 mono flex items-center gap-1" title="Neue Befehle um 0:00 Uhr">
+        <span className="text-xs text-slate-400 mono flex items-center gap-1" title="Neue Tagesbefehle um 00:00 Uhr">
           <Icon id="uhr" size={14} /> neu in {fmtDuration(d.nextDayAtMs - now)}
         </span>
       </div>

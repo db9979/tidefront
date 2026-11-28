@@ -73,7 +73,7 @@ export const RES_ICON: Record<string, string> = { stahl: "⛓", treibstoff: "�
 const ERRORS: Record<string, string> = {
   // Admirale
   admiral_off: "Admirale gibt es in dieser Saison nicht.",
-  admiral_slots: "Alle Plätze für Admirale sind belegt. Mehr Plätze mit der Hafenkommandantur.",
+  admiral_slots: "Alle Plätze für Admirale sind belegt. Mehr Plätze gibt es durch den Ausbau der Hafenkommandantur.",
   admiral_name: "Diesen Namen gibt es nicht in der Liste oder er ist schon vergeben.",
   admiral_spec: "Diese Spezialisierung ist nicht wählbar.",
   admiral_rank: "Die zweite Spezialisierung gibt es erst ab Vizeadmiral.",
@@ -93,7 +93,7 @@ const ERRORS: Record<string, string> = {
   raid_joined: "Du bist bei diesem Sammelangriff schon dabei.",
   raid_full: "Der Sammelangriff hat schon die Höchstzahl an Verbänden.",
   raid_limit: "Deine Allianz hat schon so viele offene Sammelangriffe wie erlaubt.",
-  raid_bad_target: "Ein Sammelangriff braucht ein festes Ziel (Hafen, Nest, Großflotte oder Belagerung) – das Schatzschiff fährt.",
+  raid_bad_target: "Ein Sammelangriff braucht ein festes Ziel: einen Hafen, ein Nest, die Großflotte, einen Belagerungsring oder die Armada. Das Schatzschiff ist ständig in Fahrt und kommt nicht infrage.",
   not_joined: "Du bist bei diesem Sammelangriff nicht dabei.",
   bad_time: "Frist oder Ankunftszeit liegt außerhalb des erlaubten Rahmens.",
   bad_text: "Der Text fehlt oder ist zu lang.", // UX-0.43 B8: Erinnerung
@@ -116,8 +116,8 @@ const ERRORS: Record<string, string> = {
   // Erfolge und Wochenziele
   no_goal: "Dieses Wochenziel gibt es nicht (mehr).",
   not_unlocked: "Diese Stufe ist noch nicht freigeschaltet.",
-  reroll_used: "Heute wurde schon ein Befehl neu gewürfelt.",
-  already_done: "Erfüllte Befehle lassen sich nicht neu würfeln.",
+  reroll_used: "Heute wurde schon ein Tagesbefehl neu gewürfelt.",
+  already_done: "Erfüllte Tagesbefehle lassen sich nicht neu würfeln.",
   no_alternative: "Gerade gibt es keinen anderen passenden Befehl.",
   bad_password: "Das bisherige Passwort stimmt nicht.",
   bad_reset: "Rücksetzcode oder Link ungültig, abgelaufen oder schon benutzt.",
@@ -130,7 +130,7 @@ const ERRORS: Record<string, string> = {
   no_bot: "KI-Spieler nicht gefunden.",
   bad_email: "Bitte eine gültige E-Mail-Adresse eingeben.",
   mail_off: "Der E-Mail-Versand ist auf diesem Server nicht eingerichtet.",
-  no_secret: "APP_SECRET fehlt auf dem Server; E-Mail ist abgeschaltet.",
+  no_secret: "Auf dem Server fehlt der Schlüssel für E-Mails (APP_SECRET); der Versand ist abgeschaltet.",
   no_email: "Keine eigene E-Mail-Adresse hinterlegt.",
   mail_failed: "Versand fehlgeschlagen.",
   push_none: "Keine Benachrichtigung zugestellt.",
@@ -145,13 +145,13 @@ const ERRORS: Record<string, string> = {
   max_level: "Höchststufe erreicht.",
   command_cap: "Erst die Kommandozentrale ausbauen.",
   building_required: "Dafür fehlt das passende Gebäude.",
-  building_level: "Dafür muss das Baugebäude weiter ausgebaut sein.",
+  building_level: "Dafür muss das Gebäude, das diese Einheit baut, weiter ausgebaut sein.",
   supply_shortage: "Versorgungsmangel: keine Ausbildung möglich.",
   no_aircraft_slots: "Keine freien Stellplätze auf dem Flugfeld.",
   troop_capacity: "Zu wenig Platz auf den Landungsschiffen.",
   command_points: "Der Verband kostet zu viele Kommandopunkte.",
   fuel: "Nicht genug Treibstoff.",
-  storm: "Sturm am Hafen: Reine Luftmissionen starten nicht. Mit Schiffen auslaufen oder das Wetter abwarten.",
+  storm: "Sturm am Hafen – reine Luftmissionen starten nicht. Mit Schiffen auslaufen oder das Wetter abwarten.",
   out_of_range: "Ein Flugzeugtyp erreicht das Ziel nicht.",
   no_mission_slot: "Alle Missionsplätze sind belegt.",
   target_protected: "Das Ziel steht unter Schutz.",
@@ -164,17 +164,17 @@ const ERRORS: Record<string, string> = {
   no_combat_units: "Keine Kampfeinheiten daheim.",
   units_unavailable: "So viele Einheiten sind nicht daheim.",
   no_carrier: "Der Verband braucht Schiffe oder Flugzeuge.",
-  cargo_capacity: "Die Ladung übersteigt die Ladekapazität.",
+  cargo_capacity: "Die Ladung passt nicht in den Laderaum.",
   cargo_not_allowed: "Ladung nur beim Transport.",
   bad_cargo: "Ungültige Ladung.",
-  bad_type: "Unbekannter Missionstyp.",
+  bad_type: "Unbekannte Missionsart.",
   bad_count: "Ungültige Anzahl.",
   unknown_unit: "Unbekannte Einheit.",
   unknown_building: "Unbekanntes Gebäude.",
   no_order: "Kein laufender Auftrag.",
   already_finished: "Der Auftrag ist schon fertig.",
   not_finished: "Der Auftrag ist noch nicht fertig.",
-  duplicate: "Dieser Befehl wurde schon ausgeführt.",
+  duplicate: "Das ist schon erledigt.",
   bad_input: "Ungültige Eingabe. Bitte die Angaben prüfen.",
   unknown_nest_level: "Unbekannte Neststufe.",
   locked: "Börse und Spielerhandel öffnen ab Hafenkommandantur Stufe 3 (in einem deiner Häfen).",
@@ -188,12 +188,12 @@ const ERRORS: Record<string, string> = {
   funds: "Bestand oder Taler reichen nicht.",
   slippage: "Der Kurs hat sich bewegt. Bitte neu prüfen.",
   price_bounds: "Der Kurs würde die erlaubten Grenzen verlassen.",
-  band: "Kursband verletzt: Handel für eine Weile pausiert.",
+  band: "Der Kurs hat seine Grenze erreicht: Der Handel ruht eine Weile.",
   invite_invalid: "Einladungscode ungültig, abgelaufen oder verbraucht.",
   invite_off: "Das Einladen von Freunden ist gerade abgeschaltet.",
   invite_open_limit: "Du hast schon die höchste Zahl offener Einladungen. Warte auf Antworten oder ziehe eine zurück.",
   invite_week_limit: "Für diese Woche hast du genug eingeladen. Bald geht es wieder.",
-  invite_member: "Diese Adresse gehört schon einem Mitspieler – schreib ihm doch eine Nachricht.",
+  invite_member: "Diese Adresse gehört schon einem Mitspieler – schick ihm doch Post.",
   invite_recent: "An diese Adresse ging in den letzten Tagen schon eine Einladung.",
   invite_blocked: "Diese Adresse möchte keine Einladungen zu TIDEFRONT erhalten.",
   invite_too_soon: "Erneut senden geht erst 24 Stunden nach dem letzten Versand.",
@@ -244,7 +244,7 @@ const ERRORS: Record<string, string> = {
   // Lieferverträge (v1.31)
   no_contracts: "Lieferverträge gibt es in dieser Saison nicht.",
   no_ki: "Diesen KI-Spieler gibt es nicht (mehr) als Vertragspartner.",
-  ki_refuses: "Dieser KI-Spieler schließt gerade nichts mit dir ab (nach deinem Überfall 72 Stunden lang, als Berüchtigter gar nicht, während einer Ächtung des Seerats kein KI-Spieler).",
+  ki_refuses: "Dieser KI-Spieler schließt gerade nichts mit dir ab. Mögliche Gründe: Du hast ihn in den letzten 72 Stunden überfallen, du bist berüchtigt, oder der Seerat hat dich geächtet.",
   // Weltpolitik (Gezeit, Seerat, Ansehen, Gesuche)
   ki_not_trusted: "Einen Nichtangriffspakt schließt dieser KI-Spieler erst, wenn dein Ansehen bei ihm „Vertraut“ ist.",
   no_gesuch: "Dieses Gesuch gibt es nicht.",
@@ -260,7 +260,7 @@ const ERRORS: Record<string, string> = {
   bad_term: "Diese Laufzeit geht nicht (Fälligkeit spätestens 24 Stunden vor Saisonende).",
   quota: "Das Kontingent des KI-Spielers reicht dafür nicht.",
   too_many_contracts: "Zu viele offene Verträge.",
-  price_band: "Der Preis liegt außerhalb des erlaubten Bands um den Kurs.",
+  price_band: "Der Preis weicht zu weit vom aktuellen Kurs ab.",
   pair_limit: "Zwischen euch beiden ist die Vertragsgrenze für diese Woche erreicht.",
   nothing: "Gerade ist nichts abholbereit.",
   storage_full: "Das Lager ist zu voll: Beim Abholen würde etwas verfallen. Erst Vorräte ausgeben oder den Lagerkomplex ausbauen.",
@@ -281,7 +281,7 @@ const ERRORS: Record<string, string> = {
   no_research: "Forschung ist in dieser Saison nicht verfügbar.",
   // Nachrichtendienst
   covert_unit: "Spione fahren nicht in Verbänden mit – sie reisen nur mit Spionageaufträgen.",
-  unit_cap: "Höchstzahl erreicht: der Nachrichtendienst führt je Stufe nur wenige Spione.",
+  unit_cap: "Höchstzahl erreicht: Der Nachrichtendienst führt je Stufe nur wenige Spione.",
   spy_level: "Dafür braucht der Nachrichtendienst eine höhere Stufe.",
   no_spies: "Nicht genug Spione daheim.",
   bad_sabotage_target: "Dieses Ziel lässt sich nicht sabotieren.",
@@ -314,7 +314,7 @@ const ERRORS: Record<string, string> = {
   own_blockade: "Die eigene Blockade kannst du nur aufheben.",
   blockade: "Seeblockade: keine Börsenverkäufe, bis die Blockade endet oder gebrochen ist.",
   no_convoy: "Diesen Konvoi gibt es nicht (mehr).",
-  own_convoy: "Eigene Konvois fängt man nicht ab.",
+  own_convoy: "Eigene Konvois kannst du nicht abfangen.",
   convoy_not_enemy: "Nur Konvois von Kriegsgegnern lassen sich abfangen.",
   // Felder
   no_field: "Dieses Rohstofffeld gibt es nicht (mehr).",
@@ -342,8 +342,8 @@ const ERRORS: Record<string, string> = {
   colony_ship: "Für die Gründung gehört genau ein Kolonieschiff in den Verband (Bau in der Werft ab Stufe 6).",
   transfer_needs_own_base: "Ziel muss einer deiner anderen Häfen sein.",
   command_level: "Die Kommandozentrale deines Heimathafens ist für einen weiteren Hafen noch zu klein.",
-  trade_port: "Hier liegt ein Handelshafen – dort kann man nicht gründen.",
-  resource_field: "Hier liegt ein Rohstofffeld – dort kann man nicht gründen.",
+  trade_port: "Hier liegt ein Handelshafen – dort kannst du nicht gründen.",
+  resource_field: "Hier liegt ein Rohstofffeld – dort kannst du nicht gründen.",
   too_close_own: "Zu nah an einem deiner eigenen Häfen.",
   same_base: "Ausgangs- und Zielhafen sind gleich.",
   admiral_elsewhere: "Dieser Admiral gehört zu einem anderen Hafen.",
@@ -351,7 +351,7 @@ const ERRORS: Record<string, string> = {
   // Mehrere Häfen: umbenennen und Kolonie aufgeben
   bad_base_name: "Hafenname ungültig: 2–32 Zeichen, Buchstaben, Ziffern, Leerzeichen und _ . ' -.",
   base_name_taken: "Einer deiner Häfen trägt schon diesen Namen.",
-  home_base: "Den Heimathafen kann man nicht aufgeben.",
+  home_base: "Den Heimathafen kannst du nicht aufgeben.",
   missions_out: "Von diesem Hafen sind noch Verbände unterwegs, gebunden oder stationiert – erst heimholen.",
   incoming_own: "Eine eigene Verlegung oder ein Transport ist auf dem Weg in diesen Hafen.",
   attack_incoming: "Ein Angriff auf diesen Hafen ist im Anmarsch.",
@@ -387,9 +387,9 @@ const ERRORS: Record<string, string> = {
   sat_tech: "Diese Satellitenart ist noch nicht erforscht (Zweig Raumfahrt).",
   sat_limit: "Höchstzahl Satelliten erreicht – erst wenn einer verglüht, startet der nächste.",
   // Verwaltung (sonst meist mit eigenem Text an Ort und Stelle)
-  not_failed: "Das Ereignis ist nicht mehr fehlgeschlagen.",
+  not_failed: "Dieses Ereignis ist nicht (mehr) als fehlgeschlagen markiert.",
   already_pending: "Für dasselbe Objekt ist bereits ein Ereignis dieses Typs offen.",
-  bad_screenshot: "Der Screenshot ist zu groß oder beschädigt.",
+  bad_screenshot: "Das Bildschirmfoto ist zu groß oder beschädigt.",
   no_file: "Die Sicherung ist nicht mehr vorhanden.",
 };
 
@@ -423,4 +423,9 @@ export function isRejected(err: unknown): boolean {
 
 export function fmtNum(n: number, digits = 0): string {
   return n.toLocaleString("de-DE", { maximumFractionDigits: digits, minimumFractionDigits: digits });
+}
+
+/** Talerbetrag ausgeschrieben („289,27 Taler“) – nie als „T“ abgekürzt (Glossar). */
+export function talerText(n: number, digits = 0): string {
+  return `${fmtNum(n, digits)} Taler`;
 }

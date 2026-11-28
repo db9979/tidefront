@@ -84,7 +84,8 @@ Beide sind gewöhnliche Schiffe (Kommandopunkte, Unterhalt, Treibstoff, Kampf) u
   Absender „Handelshafen …“) und **Lieferverträge** (`vertrag`, vom Hafen des Verkäufers – auch Albers und Falkenberg –
   zum Hafen des Käufers). Alle fahren die Route über Wasser (Seewege); Position = Anteil der Fahrzeit auf der Route
   (game-core `convoyPosition`, Server und Karte gleich), Abfangpunkt entlang der Route. Ankunftszeiten wie bisher
-  (Börse: fest `market.deliveryHours` = 4 h, siehe unten; Verträge: zur Fälligkeit). Lieferungen ohne Konvoi aus älteren Ständen
+  (Börse: fest `market.deliveryHours` = 4 h, siehe unten; Verträge: fest `contracts.convoyHours` = 4 h, Abfahrt
+  4 h vor der Fälligkeit, Ankunft zur Fälligkeit). Lieferungen ohne Konvoi aus älteren Ständen
   (laufende Börsenlieferungen, alte Verträge mit `delivery = abstrakt`) kommen unverändert an.
 - **Kartell:** Beim Auslaufen wird einmal gewürfelt. Chance = min(`cartelMaxChance`, `cartelBaseChance`
   + `cartelChancePer100Km` × Strecke/100 + `cartelChancePer1000Value` × Warenwert/1000) zum Börsenrichtwert, unter

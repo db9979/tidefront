@@ -20,7 +20,7 @@ export function awardTone(a: string): string {
 function remaining(endsAtMs: number, now: number): string {
   const ms = endsAtMs - now;
   if (ms <= 0) return "endet gleich";
-  return `noch ${fmtDuration(ms)}`; // einheitlich: „noch 5 T 3 h“
+  return `noch ${fmtDuration(ms)}`; // einheitlich: „noch 5 Tage 3 h“
 }
 
 /** Saisonleiste für die Rangliste. */

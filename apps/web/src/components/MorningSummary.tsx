@@ -52,9 +52,9 @@ export function SummaryCard() {
           <div className="flex items-center justify-between gap-3 text-sm">
             <span>Uhrzeit</span>
             <span className="flex items-center gap-1">
-              <HourSelect label="Morgenbericht Stunde" suffix="" value={h} disabled={busy} onChange={(nh) => void save({ minuteOfDay: nh * 60 + m })} />
+              <HourSelect label="Stunde des Morgenberichts" suffix="" value={h} disabled={busy} onChange={(nh) => void save({ minuteOfDay: nh * 60 + m })} />
               <span aria-hidden>:</span>
-              <select aria-label="Morgenbericht Minute" className="h-11 rounded-lg field px-2 mono" value={m - (m % 15)} disabled={busy}
+              <select aria-label="Minute des Morgenberichts" className="h-11 rounded-lg field px-2 mono" value={m - (m % 15)} disabled={busy}
                 onChange={(e) => void save({ minuteOfDay: h * 60 + Number(e.target.value) })}>
                 {[0, 15, 30, 45].map((x) => <option key={x} value={x}>{pad2(x)}</option>)}
               </select>

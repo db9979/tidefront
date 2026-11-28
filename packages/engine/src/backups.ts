@@ -115,7 +115,7 @@ export async function requestBackup(db: Db, playerId: number, nowMs = Date.now()
     // Verwaiste Aufträge (Sicherungsdienst lief nicht) abschließen, damit ein neuer möglich ist.
     await tx
       .update(tables.backupRequest)
-      .set({ status: "failed", error: "Zeitüberschreitung: der Sicherungsdienst hat den Auftrag nicht abgeschlossen.", finishedAt: new Date(nowMs) })
+      .set({ status: "failed", error: "Zeitüberschreitung: Der Sicherungsdienst hat die Sicherung nicht abgeschlossen.", finishedAt: new Date(nowMs) })
       .where(and(inArray(tables.backupRequest.status, ["pending", "running"]), lt(tables.backupRequest.createdAt, new Date(nowMs - BACKUP_REQUEST_STALE_MS))));
     const [open] = await tx
       .select({ id: tables.backupRequest.id })

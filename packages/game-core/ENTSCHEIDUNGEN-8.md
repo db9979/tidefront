@@ -348,3 +348,54 @@ Analyse und Bilder: `.claude/review-0.22/KARTE-PLAN.md`, `/tmp/tf-karte2/`.
   DOM-Teile (Legende, taktische Zeichen) nutzen die `--tf-art-*`-Tokens; Feldblatt und Kartenleiste nutzen bereits
   die Farbklassen (Tokens).
 - Keine Schemaänderung, keine Migration.
+
+
+## Lieferverträge: feste Konvoifahrzeit 4 h
+
+- **Problem:** Vertragskonvois fuhren mit der Seewegzeit (`market.convoySpeedKmh`). Bei einem 1-Tag-Vertrag mit einem fernen
+  KI-Spieler (Fahrzeit 3 Tage 22 h) wurde die Ware schon nach einer Minute abgebucht und kam drei Tage nach der Fälligkeit an.
+- **Regel:** Neuer Wert `market.contracts.convoyHours` = 4 (wie `market.deliveryHours` der Börse seit 0.36). Abwicklung und
+  Abfahrt = Fälligkeit − 4 h, Ankunft = Fälligkeit – für KI- und Spielerverträge, Kauf und Verkauf. Die Ware bleibt bis zur
+  Abfahrt beim Verkäufer (Mensch: im Hafen; KI: wie bisher in der Treuhand).
+- **Umsetzung:** `contractTravelMs` in `engine/contracts-core.ts` (fest, sonst alte Seewegregel) für Abschluss (`contracts-ki.ts`,
+  `contracts-player.ts`), Vorschau (`contracts-view.ts`) und Abwicklung (`contracts-run.ts`). Keine Schemaänderung.
+- **Laufende Verträge:** behalten ihre gespeicherte Abfahrt (`settle_at`); Ankunft = max(Fälligkeit, Abfahrt + 4 h), also
+  pünktlich statt Tage zu spät. Bereits abgewickelte Lieferungen behalten ihre gespeicherte Ankunft.
+- **Kartellrisiko** rechnet weiter mit der echten Entfernung der Häfen (Luftlinie) – nur die Fahrzeit ist fest.
+- **Vorschau:** `kiContractQuote` liefert zusätzlich `departsAtMs` (Abfahrt der ersten Tranche) und `arrivesAtMs` (Ankunft =
+  Fälligkeit); `travelMs` ist 4 h. Spielerangebote (`contractsView.proposals[]`) tragen `departsAtMs`.
+- **Spielerverträge** ebenso: Annahme (`contracts-player.ts`), Abwicklung und die Geleit-Strecke `buyerEscortRoute`
+  (`trade-routes.ts`, Fahrzeit im Geleitkasten) nutzen `contractTravelMs`.
+- **Abrechnung = Abfahrt:** Taler, Ware und Tageslimit werden bei der Abfahrt gebucht (wie bisher `settle_at`). Die Texte sagen
+  das jetzt: Erinnerung („… wird abgerechnet – bei der Abfahrt des Konvois (… Uhr; Ankunft zur Fälligkeit … Uhr)“, 6 h vor
+  der Abfahrt), Nachfrist („Der Konvoi für deinen Liefervertrag … soll jetzt auslaufen“), Annahme-Nachricht (Abfahrt und
+  Ankunft), Abschlussmeldung an den Verkäufer (Ware hat den Hafen verlassen, Ankunft, Verlust trägt der Käufer).
+- **Angebotsdauer:** `offerUntilMs(now, due)` = min(offerHours, Fälligkeit − 1 h). `contracts.band` liefert zusätzlich
+  `offerUntilMs`, `offerHours` (effektiv, bei 1 Tag 23), `dueAtMs`, `convoyHours`; `contractPropose` antwortet mit
+  `offerUntilMs`, `contractAccept` mit `departsAtMs`.
+- **Test:** `packages/engine/test/vertrag-konvoi-4h.test.ts`.
+
+## Lektorat „sehr gutes Deutsch“ und Design-Feinschliff (lek)
+
+- **Lektorat:** Fundlisten ui.md, server.md, handbuch.md (/tmp/tf-lektorat) umgesetzt; Regeln in `docs/GLOSSAR.md` ergänzt
+  (Uhrzeit „00:00 Uhr“, Dauer ohne führende Null und ab 1 Tag ausgeschrieben, Taler nie „T“, nOf/countsText, „du“ statt
+  „man“, Spieler statt Kapitän, Neststufen römisch, Auftrag nur im Auftragsbuch, Knöpfe mit Verb, Großschreibung nach
+  Doppelpunkt). Die Begriffstabelle in GLOSSAR.md wird aus `lib/glossary.ts` erzeugt (gleicher Inhalt), neu u. a.
+  Sturmzeit, Spieler, Außenposten, Hafenwahl, Siegchance, Einsatz (Spionage).
+- **Sachliche Widersprüche nach Code/Balance entschieden** (Text angeglichen, keine Regel geändert): Nachtschild unter
+  Einstellungen → Spiel; Belagerungsring aus einem anderen eigenen Hafen brechbar (`own_siege`); Armada trifft U-Boote
+  (`finale.squadronUJagd`); Sammelangriff auch auf die Armada, nur nicht aufs Schatzschiff; Finale schließt Minenleger und
+  Minenräumer aus (`excludeUnits`); Sturmzeit = Schatzschiffe doppelt so oft; Sabotage auch am Seekabel; Kopfgeld als
+  „+10 %“ (Rohwert 0,1); Probekampf „Nester in der Nähe“ 200, Suche 300 Würfe (Grund im Handbuch genannt).
+- **Format:** `fmtDuration` „1 h 5 min“, „1 Tag“, „3 Tage 22 h“; `fmtAgo` „vor einem Tag“/„vor 3 Tagen“ (wie die Engine).
+  Taler: `talerText()` („289,27 Taler“), in der engen Kurstafel das Münzzeichen `TalerMark` (Icon „credits“).
+- **„Wartet auf dich“ mit Summe vor dem Abholen:** neuer Endpunkt `rewards.preview` → `claimAllPreview` (engine
+  `rewards-claim.ts`): derselbe Kern wie „Alle abholen“ in einer Transaktion, die verworfen wird – Boni, Lagergrenze und
+  liegen bleibende Belohnungen stimmen genau. Keine Schreibwirkung, kein Befehlsschlüssel.
+- **iPhone-Statusleiste:** `black-translucent`; `#root` polstert oben um `var(--tf-safe-top)` (= env(safe-area-inset-top)),
+  ein fester Streifen `.tf-statusbar` in Kopfleistenfarbe liegt darunter – so sind auch Anmeldung, Hafenwahl, Ladebild und
+  Willkommen unter der Notch sicher; Blätter am Desktop polstern selbst. E2E simuliert die Notch über die Variable.
+- **Gebäudeblatt:** Ertragszeilen „+69 Treibstoff/h“ werden groß „+69/h“, der Rohstoff klein darunter (kein Umbruch).
+- **Verträge (Oberfläche):** Vorschau nach Richtung (Kauf: Preis · Gebühr · Gesamt; Verkauf: Erlös brutto · Gebühr · Erlös
+  netto), Preis je Einheit mit Abstand zur Börse, Anzahlung/Pfand erklärt, Abfahrt und Ankunft; Rabattsatz nur bei
+  `bonus ≠ 0` mit echtem Wert; Laufzeitknöpfe in einer Zeile. Server liefert dafür zusätzlich `feeCredits` im KI-Angebot.

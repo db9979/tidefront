@@ -107,7 +107,7 @@ test("Weltpolitik am Handy: Seerat abstimmen, Gesuch annehmen, Ansehen beim KI-H
     await page.getByRole("region", { name: "Aufträge" }).getByRole("button", { name: /^Tagesbefehle/ }).click();
     const offer = page.getByRole("dialog").getByTestId("gesuch-offer");
     await expect(offer).toContainText("Liefere 500 Stahl");
-    await expect(offer).toContainText(/Angebot gilt noch (23 h|1 T|24 h)/);
+    await expect(offer).toContainText(/Angebot gilt noch (23 h|1 Tag|24 h)/);
     await expectNoHorizontalOverflow(page, "Handy · Tagesbefehle · Gesuch");
     await shot(page, "Handy-gesuch");
     await offer.getByRole("button", { name: "Annehmen" }).click();

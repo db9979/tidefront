@@ -1,4 +1,4 @@
-// Truppen → Einsatz: Kopf „Flotte daheim“, lohnende Ziele (Nester mit Siegchance) → Angreifen öffnet die Planung
+// Truppen → Einsatz: Kopf „Einheiten daheim“, lohnende Ziele (Nester mit Siegchance) → Angreifen öffnet die Planung
 // vorbelegt, laufende Mission als Karte mit Zurückrufen, Kacheln (Admirale, Felder, Vorlagen, Simulator) als Blätter.
 // Mit E2E_SHOTS=<Ordner> entstehen Bildschirmfotos der Zustände (430 px breit).
 import type { Page } from "@playwright/test";
@@ -35,7 +35,7 @@ test("Einsatz: Flotte, Ziele, laufende Mission, Kacheln", async ({ page, player,
   await page.getByRole("tab", { name: /^Einsatz/ }).click();
 
   // Kopf: Gattungen, Missionsplätze als Punkte, Mission planen
-  const head = page.getByRole("region", { name: "Flotte daheim" });
+  const head = page.getByRole("region", { name: "Einheiten daheim" });
   await expect(head.getByLabel("See: 8 daheim")).toBeVisible();
   await expect(head.getByLabel("Land: 30 daheim")).toBeVisible();
   await expect(head.getByLabel("Missionsplätze 0 von 2 belegt")).toBeVisible();

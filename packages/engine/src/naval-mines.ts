@@ -161,7 +161,7 @@ export async function minesArrive(tx: Tx, m: MissionRowLike, plan: Mission & { m
       if (f.ownerId !== pid) await markKnown(tx, [f.id], pid, due);
     }
     reportId = await storeNavalReport(tx, {
-      kind: "minen", title: swept.length > 0 ? `Minen geräumt (${swept.reduce((s, x) => s + x.before - x.after, 0)} Stärke)` : "Räumfahrt: keine Minen gefunden",
+      kind: "minen", title: swept.length > 0 ? `Minen geräumt (Stärke −${swept.reduce((s, x) => s + x.before - x.after, 0)})` : "Räumfahrt: keine Minen gefunden",
       attackerPlayerId: pid, defenderPlayerId: null, attackerBaseId: m.baseId,
       report: { mines: { action: "raeumen", col: m.targetCol, row: m.targetRow, swept } }, atMs: due,
     });

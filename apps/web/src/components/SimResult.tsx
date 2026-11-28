@@ -48,7 +48,7 @@ function PhaseTable({ stats }: { stats: SimStats }) {
             <th className="font-normal py-0.5">Phase</th>
             <th className="font-normal text-right">fand statt</th>
             <th className="font-normal text-right">{stats.mine === "attacker" ? "vorn" : "gehalten"}</th>
-            {lost > 0 && <th className="font-normal text-right">entschied Niederl.</th>}
+            {lost > 0 && <th className="font-normal text-right">Niederlage entschieden</th>}
           </tr>
         </thead>
         <tbody>
@@ -100,7 +100,7 @@ export function SimResult({ stats, ownTitle = "Eigene Verluste", enemyTitle = "V
   );
 }
 
-const RUNS_NOTE = "Je 50 Durchläufe mit festen Seeds.";
+const RUNS_NOTE = "Je 50 Durchläufe mit fest vorgegebenen Würfen.";
 
 /** Hinweis unter dem Ergebnis: Durchläufe und – nur wenn zutreffend – was nicht berücksichtigt ist. */
 export function SimNote({ attacker, defender, weather, rule, extra }: { attacker: AttackerInput; defender: DefenderInput; weather?: CombatWeather; rule?: VictoryRule; extra?: string }) {

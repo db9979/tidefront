@@ -177,14 +177,14 @@ function BuildYard({ base, now, onResearch }: { base: BaseData; now: number; onR
                     if (confirm(q)) void cancel.run({ buildingId: o.buildingId, targetLevel: o.targetLevel });
                   }}
                 >
-                  Abbruch
+                  Abbrechen
                 </Button>
               </li>
             );
           })}
         </ol>
       )}
-      {queue.length > 1 && <p className="text-xs text-slate-400 mt-1">Abbruch: der laufende Auftrag nach Restzeit, wartende voll erstattet. Spätere Stufen desselben Gebäudes fallen mit weg.</p>}
+      {queue.length > 1 && <p className="text-xs text-slate-400 mt-1">Abbrechen erstattet den laufenden Ausbau nach Restzeit, wartende voll. Spätere Stufen desselben Gebäudes fallen mit weg.</p>}
       <ErrorLine text={cancel.error} code={cancel.code} />
       <p className="text-xs text-ink2 flex items-center gap-1.5 mt-2"><span className="diamond bg-moos shrink-0" aria-hidden="true" /> = empfohlen als Nächstes (siehe oben)</p>
       <ResearchLine base={base} now={now} onOpen={onResearch} />
@@ -281,7 +281,7 @@ function BuildingSheet({ b, live, base, res, onClose, onTroops, onResearch }: { 
           {b.id === "forschungsamt" && <Button kind="secondary" className="flex-1 whitespace-nowrap !px-2" onClick={() => { onClose(); onResearch(); }}>Forschung</Button>}
           {!maxed && (
             <Button className="flex-[2] whitespace-nowrap !px-2 h-[52px] rounded-2xl text-[15px]" disabled={!!reason || up.busy} onBlocked={reasonCode ? () => setHelp(!help) : undefined} onClick={async () => { const r = await up.run({ buildingId: b.id }); if (r?.ok) { onClose(); askPushAfter("bau"); } }}>
-              {used > 0 ? `Einreihen: Stufe ${target}` : b.planned === 0 ? "Bauen" : `Ausbauen auf ${target}`}{b.seconds !== null ? ` · ${fmtSeconds(b.seconds)}` : ""}
+              {used > 0 ? `Einreihen: Stufe ${target}` : b.planned === 0 ? "Bauen" : `Ausbauen auf Stufe ${target}`}{b.seconds !== null ? ` · ${fmtSeconds(b.seconds)}` : ""}
             </Button>
           )}
         </div>

@@ -7,8 +7,7 @@ import { tables, type DbOrTx } from "@tidefront/db";
 import { balance, marketBalance } from "./context.ts";
 import { modsOf } from "./modifiers.ts";
 import { homeBaseOf, type BaseRow } from "./store.ts";
-import { travelMs } from "./player-trade.ts";
-import { cfgOrFail, dayMs, fail, isResource, priceInputs, RUNNING, seasonEndMs, type PriceInputs, type ResourceId } from "./contracts-core.ts";
+import { cfgOrFail, contractTravelMs, dayMs, fail, isResource, priceInputs, RUNNING, seasonEndMs, type PriceInputs, type ResourceId } from "./contracts-core.ts";
 import { kiAccess } from "./politik-ansehen.ts"; // Weltpolitik: Ansehen je KI-Spieler
 import { balanceNow, marketBalanceNow as marketBalanceNowFor } from "./politik-core.ts"; // Weltpolitik: wirksame Balance (Gezeit, Beschlüsse)
 
@@ -150,7 +149,7 @@ export async function kiDeal(db: DbOrTx, ki: KiPartner, input: KiDealInput, huma
   const inputs = await priceInputs(db, input.resource, nowMs);
   const dues = input.abo ? marketCore.aboDueTimes(nowMs, input.days) : [nowMs + dayMs(input.days)];
   const convoy = !!ki.cfg.convoy;
-  const travel = convoy ? travelMs(kiBase, humanBase) : 0;
+  const travel = convoy ? contractTravelMs(kiBase, humanBase) : 0; // fest contracts.convoyHours: Abfahrt = Fälligkeit − Fahrzeit
   const effective = await marketBalanceNowFor(db, nowMs); // Weltpolitik: Vertragsgebühr (Gebührensenkung)
   const tranches = dues.map((dueMs) => ({
     dueMs, settleMs: Math.max(nowMs + 60_000, dueMs - travel), qty: input.qty,

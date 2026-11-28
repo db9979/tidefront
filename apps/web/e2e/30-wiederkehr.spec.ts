@@ -70,7 +70,7 @@ test.describe("Handy 390 × 844", () => {
 
     await post.getByTestId("lage-post-reply").click();
     await expect(page.getByRole("dialog")).toContainText(`An ${other.name}`);
-    await expect(page.getByRole("textbox", { name: "Betreff" })).toHaveValue("Re: Handel?");
+    await expect(page.getByRole("textbox", { name: "Betreff" })).toHaveValue("AW: Handel?");
     await page.keyboard.press("Escape");
 
     // Ohne Push auf diesem Gerät: „Erinnern“ legt eine Kalenderdatei an.

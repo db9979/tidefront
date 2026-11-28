@@ -36,7 +36,7 @@ export function MessagesScreen({ setCompose }: { setCompose: (d: Draft) => void 
   };
   const reply = (m: Msg) => {
     if (!m.other) return;
-    const subject = m.subject ? (m.subject.startsWith("Re: ") ? m.subject : `Re: ${m.subject}`) : "";
+    const subject = m.subject ? (/^(AW|Re): /.test(m.subject) ? m.subject : `AW: ${m.subject}`) : "";
     setOpen(null);
     setCompose({ to: m.other, subject: subject.slice(0, 80), body: "" });
   };
@@ -57,7 +57,7 @@ export function MessagesScreen({ setCompose }: { setCompose: (d: Draft) => void 
       {!list.data ? <Loading /> : list.data.length === 0 ? (
         <div className="panel rounded-xl p-4 text-center text-slate-300 text-sm" data-testid="post-empty">
           <Icon id="nav-bericht" size={40} className="mx-auto mb-1.5" />
-          {box === "inbox" ? "Noch keine Post. Schreib Mitspielern – sie stehen unter Saison → Wertung." : "Du hast noch nichts gesendet."}
+          {box === "inbox" ? "Noch keine Post. Schreib Mitspielern – sie stehen unter Meldungen → Saison → Wertung." : "Du hast noch nichts gesendet."}
           <div className="flex flex-wrap justify-center gap-2 mt-3">
             <Button onClick={() => setCompose({ to: null, subject: "", body: "" })}>Nachricht schreiben</Button>
             {box === "inbox" && <Button kind="secondary" onClick={() => nav.go({ to: "meldungen", sub: "rangliste" })}>Zur Wertung</Button>}
@@ -91,7 +91,7 @@ export function MessagesScreen({ setCompose }: { setCompose: (d: Draft) => void 
             </p>
             <p className="text-sm whitespace-pre-wrap break-words mb-4">{open.body}</p>
             {open.other && (
-              <Button className="w-full" onClick={() => reply(open)}>{box === "inbox" ? "Antworten" : "Weitere Nachricht"}</Button>
+              <Button className="w-full" onClick={() => reply(open)}>{box === "inbox" ? "Antworten" : "Noch einmal schreiben"}</Button>
             )}
           </>
         )}

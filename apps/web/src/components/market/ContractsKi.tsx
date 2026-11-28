@@ -19,11 +19,18 @@ type Ki = ContractsData["kis"][number];
 type Offer = Ki["offers"][number];
 type Res = { ok: boolean; code?: string };
 
-const CHARACTER: Record<string, string> = {
-  haendler: "Vollsortiment, auch Abos.",
-  festung: "Kauft Rüstungsgüter (Stahl, Elektronik) – Abschlag 2 Punkte kleiner.",
-  freibeuter: "Verkauft Prisen (Treibstoff, Elektronik) 2 Punkte billiger, nur 1–2 Tage, per Konvoi.",
-};
+/** Kurzbeschreibung je Spielweise; einen Rabatt nennt sie nur, wenn das Angebot wirklich einen hat (ki.bonus ≠ 0). */
+function character(k: Ki): string {
+  const pts = Math.round(Math.abs(k.bonus ?? 0) * 1000) / 10;
+  const rabatt = pts > 0 ? `${String(pts).replace(".", ",")} ${pts === 1 ? "Prozentpunkt" : "Prozentpunkte"}` : "";
+  const days = k.days.length > 0 ? (k.days.length === 1 ? `nur ${k.days[0]} ${k.days[0] === 1 ? "Tag" : "Tage"}` : `nur ${k.days[0]}–${k.days[k.days.length - 1]} Tage`) : "";
+  switch (k.profile) {
+    case "haendler": return `Vollsortiment, auch Abos${rabatt ? `, ${rabatt} günstiger` : ""}.`;
+    case "festung": return `Kauft Rüstungsgüter (Stahl, Elektronik)${rabatt ? ` – Abschlag um ${rabatt} kleiner` : ""}.`;
+    case "freibeuter": return `Verkauft Prisen (Treibstoff, Elektronik)${rabatt ? ` ${rabatt} billiger` : ""}${days ? `, ${days}` : ""}.`;
+    default: return "";
+  }
+}
 
 export function KiOffers({ base, data }: { base: BaseData; data: ContractsData }) {
   const [open, setOpen] = useState<string | null>(null);
@@ -31,14 +38,14 @@ export function KiOffers({ base, data }: { base: BaseData; data: ContractsData }
     <Card title={<><Icon id="transport" size={18} /> Angebote der KI-Spieler</>}>
       <EffectHint keys={["kiBonus", "contractFee"]} className="mb-2" />
       {data.kis.length === 0 ? (
-        <p className="text-sm text-ink2">In dieser Runde gibt es keine KI-Spieler – also keine KI-Verträge. Verträge mit Spielern gehen trotzdem.</p>
+        <p className="text-sm text-ink2">In dieser Runde gibt es keine KI-Spieler – also keine KI-Verträge. Verträge mit Spielern sind trotzdem möglich.</p>
       ) : data.kis.map((k) => (
         <section key={k.id} className="mb-3 last:mb-0 rounded-lg border border-rule p-2" aria-label={k.name}>
           <div className="flex items-baseline gap-2">
             <strong className="font-serif text-[16px]">{k.name}</strong>
             <span className="text-[11px] text-ink2 uppercase font-display">{k.profileText}</span>
           </div>
-          <p className="text-xs text-ink2">{CHARACTER[k.profile] ?? ""}</p>
+          <p className="text-xs text-ink2">{character(k)}</p>
           <KiAnsehen kiId={k.id} name={k.name} />
           {/* v1.38 (Welle 5, „Verträge verdichten“): je Richtung eine Zeile mit Ressourcen-Knöpfen statt einer Zeile je Angebot. */}
           {(["buy", "sell"] as const).map((side) => {
@@ -102,11 +109,11 @@ function DealForm({ base, ki, offer, minQty }: { base: BaseData; ki: Ki; offer: 
           <label htmlFor={`qty-${ki.id}`} className="text-[11px] font-display uppercase text-ink2">{abo ? "Menge je Tag" : "Menge"}</label>
           <input id={`qty-${ki.id}`} aria-label="Vertragsmenge" inputMode="numeric" className="h-11 rounded-lg field px-2 mono text-right"
             value={qtyText} onChange={(e) => setQtyText(e.target.value.replace(/\D/g, ""))} />
-          <span className="text-[11px] font-display uppercase text-ink2">{abo ? "Tage" : "Laufzeit"}</span>
-          <div className="flex flex-wrap gap-1" role="radiogroup" aria-label="Laufzeit">
+          <span className="text-[11px] font-display uppercase text-ink2 col-span-2 -mb-1">{abo ? "Tage" : "Laufzeit"}</span>
+          <div className="col-span-2 flex flex-nowrap gap-1 min-w-0" role="radiogroup" aria-label="Laufzeit" data-testid="contract-days">
             {daysList.map((d) => (
               <button key={d} type="button" role="radio" aria-checked={d === days} onClick={() => setDays(d)}
-                className={`tap rounded-md px-2.5 text-sm ${d === days ? "bg-accent text-on-accent" : "border border-ink/50"}`}>{d} {d === 1 ? "Tag" : "Tage"}</button>
+                className={`tap flex-1 min-w-0 rounded-md px-1 text-[14px] whitespace-nowrap ${d === days ? "bg-accent text-on-accent" : "border border-ink/50"}`}>{d} {d === 1 ? "Tag" : "Tage"}</button>
             ))}
           </div>
         </div>
@@ -117,25 +124,19 @@ function DealForm({ base, ki, offer, minQty }: { base: BaseData; ki: Ki; offer: 
         )}
         {qty > 0 && qty < minQty && <p className="text-xs text-messing mt-1">Mindestens {fmtNum(minQty)} je Vertrag bzw. Tranche.</p>}
         {quote.data && !quote.data.ok && <ErrorLine text={errorText(quote.data.code)} code={quote.data.code} />}
-        {q && (
-          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-sm mt-2" data-testid="contract-quote">
-            <dt className="text-ink2">Preis je Einheit</dt><dd className="mono text-right">{fmtNum(q.avgPrice, 3)}{abo ? " (Durchschnitt)" : ""}</dd>
-            <dt className="text-ink2">an der Börse jetzt</dt><dd className="mono text-right">{q.instantPrice !== null ? fmtNum(q.instantPrice, 3) : "–"}</dd>
-            <dt className="text-ink2">{buy ? "Gesamtpreis" : "Erlös"}</dt><dd className="mono text-right">{kr(q.totalCredits)}</dd>
-            <dt className="text-ink2">{buy ? "Anzahlung jetzt" : "Pfand jetzt"}</dt><dd className="mono text-right">{kr(q.securityCredits)}</dd>
-            <dt className="text-ink2">Fällig</dt>
-            <dd className="text-right">{q.tranches.length > 1 ? `${q.tranches.length} Tranchen, erste ${when(q.tranches[0].dueMs, now)} Uhr` : `${when(q.tranches[0].dueMs, now)} Uhr`}</dd>
-          </dl>
-        )}
+        {q && <Quote q={q} buy={buy} abo={abo} now={now} />}
         {q && !q.fits && <p className="text-xs text-siegel mt-1">Das Kontingent reicht dafür nicht (bis {fmtNum(q.quota)}).</p>}
-        {q && q.delivery === "konvoi" && <>
-          <p className="text-xs text-ink2 mt-1">
-            Lieferung per Konvoi über die Seewege (Fahrzeit {fmtDuration(q.travelMs)}): das Kartell fängt gelegentlich ab, Kriegsgegner gezielt. Den Verlust trägst du – dafür ist der Preis 2 Punkte billiger.
+        {q && q.delivery === "konvoi" && (buy ? <>
+          <p className="text-xs text-ink2 mt-1" data-testid="contract-delivery">
+            Lieferung per Konvoi ({fmtDuration(q.travelMs)}) – das Kartell fängt gelegentlich ab, Kriegsgegner gezielt. Den Verlust trägst du; Geleitschutz möglich.
           </p>
-          {buy && <EscortPicker base={base} value={escort} onChange={setEscort} hint="Die Schiffe laufen bei Abfahrt des Konvois aus, wenn sie dann im Hafen sind (Treibstoff, ein Missionsplatz)." />}
-          {buy && <ContractEscortAdvice base={base} resource={offer.resource} qty={qty} travelMs={q.travelMs} route={q.route} escort={escort} onApply={setEscort} />}
-        </>}
-        <p className="text-xs text-ink2 mt-1">{buy ? "Der Rest wird bei Fälligkeit automatisch abgebucht." : "Die Ware bleibt bis zur Fälligkeit in deinem Hafen und wird dann abgebucht."}</p>
+          <EscortPicker base={base} value={escort} onChange={setEscort} hint="Die Schiffe laufen bei Abfahrt des Konvois aus, wenn sie dann im Hafen sind (Treibstoff, ein Missionsplatz)." />
+          <ContractEscortAdvice base={base} resource={offer.resource} qty={qty} travelMs={q.travelMs} route={q.route} escort={escort} onApply={setEscort} />
+        </> : (
+          <p className="text-xs text-ink2 mt-1" data-testid="contract-delivery">
+            Die Ware bleibt bis zur Abfahrt des Konvois ({when(q.departsAtMs, now)} Uhr) in deinem Hafen. Ein Verlust unterwegs geht zulasten des Käufers.
+          </p>
+        ))}
         {done && <p className="text-moos text-sm mt-1 font-semibold" role="status">{done}</p>}
         <div className="flex justify-end mt-2">
           <Button disabled={!q || !q.fits || sign.busy || q.halted} onClick={async () => {
@@ -149,5 +150,46 @@ function DealForm({ base, ki, offer, minQty }: { base: BaseData; ki: Ki; offer: 
         <ErrorLine text={sign.error} code={sign.code} />
       </>}
     </div>
+  );
+}
+
+type QuoteData = Extract<Awaited<ReturnType<typeof trpcClient.contracts.quote.query>>, { ok: true }>;
+
+/** Vorschau eines KI-Vertrags: Preis je Einheit im Vergleich zur Börse, Beträge, Sicherheit, Abfahrt und Ankunft. */
+function Quote({ q, buy, abo, now }: { q: QuoteData; buy: boolean; abo: boolean; now: number }) {
+  const ref = q.instantPrice;
+  const diff = ref && ref > 0 ? (q.avgPrice / ref - 1) * 100 : null;
+  const vs = diff === null ? "" : Math.abs(diff) < 0.05 ? "wie an der Börse" : `${fmtNum(Math.abs(diff), 1)} % ${diff > 0 ? "über" : "unter"} Börse`;
+  const fee = q.feeCredits ?? 0;
+  const gross = buy ? q.totalCredits - fee : q.totalCredits + fee;
+  const many = q.tranches.length > 1;
+  const Row = ({ k, v, strong = false }: { k: string; v: string; strong?: boolean }) => (
+    <><dt className="text-ink2">{k}</dt><dd className={`mono text-right ${strong ? "font-semibold" : ""}`}>{v}</dd></>
+  );
+  return (
+    <>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-sm mt-2" data-testid="contract-quote">
+        <dt className="text-ink2">Preis je Einheit{abo ? " (Durchschnitt)" : ""}</dt>
+        <dd className="mono text-right">{fmtNum(q.avgPrice, 3)}{vs && <span className="block text-[12px] text-ink2 font-sans" data-testid="contract-vs">{vs}</span>}</dd>
+        <Row k="an der Börse jetzt" v={q.instantPrice !== null ? fmtNum(q.instantPrice, 3) : "–"} />
+        {buy ? <>
+          <Row k="Preis" v={kr(gross)} />
+          <Row k="Gebühr" v={`+ ${kr(fee)}`} />
+          <Row k="Gesamt" v={kr(q.totalCredits)} strong />
+        </> : <>
+          <Row k="Erlös brutto" v={kr(gross)} />
+          <Row k="Gebühr" v={`− ${kr(fee)}`} />
+          <Row k="Erlös netto" v={kr(q.totalCredits)} strong />
+        </>}
+        <Row k={buy ? "Anzahlung jetzt" : "Pfand jetzt"} v={kr(q.securityCredits)} />
+        <dt className="text-ink2">Abfahrt</dt><dd className="text-right">{many ? `${q.tranches.length} Tranchen, erste ` : ""}{when(q.departsAtMs, now)} Uhr</dd>
+        <dt className="text-ink2">Ankunft</dt><dd className="text-right">{when(q.arrivesAtMs, now)} Uhr</dd>
+      </dl>
+      <p className="text-xs text-ink2 mt-1" data-testid="contract-security">
+        {buy
+          ? "Die Anzahlung wird auf den Preis angerechnet; der Rest wird bei der Abfahrt des Konvois abgebucht. Zahlst du ihn nicht, verfällt sie anteilig."
+          : "Das Pfand bekommst du bei Lieferung zurück; es verfällt anteilig, wenn du nicht lieferst. Taler gibt es bei der Abfahrt des Konvois."}
+      </p>
+    </>
   );
 }
