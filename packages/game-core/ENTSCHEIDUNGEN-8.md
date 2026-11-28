@@ -330,4 +330,21 @@ Analyse und Bilder: `.claude/review-0.22/KARTE-PLAN.md`, `/tmp/tf-karte2/`.
   `ensureNests` (Migration) legt gerückte Plätze nicht doppelt an, solange das alte Nest liegt.
 - **Kartenblätter**: Knopf „Mission planen“ heißt „Planen“ (Nest, fremder Hafen, Weltereignis) – die Planung schlägt
   den Verband vor. Überschrift der Planung bleibt „Mission planen“ (MissionPlan.tsx, anderer Entwickler).
+- **Leistung** (Integrator-Hinweis 29-huelle): gemessen mit `32-karte-darstellung.spec.ts` („Leistung“, 1440 × 900 @2,
+  150 Wracks, alle Nester, kopfloses Chromium = WebGL ohne Grafikkarte). Ursache der Blockaden: Pixi zeichnete die
+  ganze Karte 40-mal je Sekunde, auch im Stillstand; jedes Bild kostete ohne Grafikkarte 300–900 ms (Masken und
+  Vollbildebenen in 2880 × 1800) – der Hauptthread war dauerhaft belegt. Abhilfe: Zeichnen nach Bedarf
+  (map/render-loop.ts: volle Rate 1,5 s nach Eingabe/Bewegung, sonst 2 Bilder je Sekunde), keine Masken mehr (Land
+  als Vektorfläche mit dem Landbild als Textur, Linien und Gradnetz auf den Kartenrahmen zugeschnitten), Linien in
+  Kacheln mit Ausblenden außerhalb des Sichtbereichs und Vereinfachung auf Bildschirmauflösung, abgeschrägte statt
+  runde Ecken, Geländebild in kleinen Schritten statt in einem Block, ohne Grafikkarte Zeichendichte 1
+  (`localStorage tf-karte-dichte = voll` erzwingt volle Dichte). Danach: Standard – Bilder 50–85 ms, längste
+  Blockade beim Aufbau ~1 s (erstes Zeichnen/Texturhochladen im Grafiktreiber, kaum JS); Dichte 2 erzwungen – Bilder
+  130–210 ms. Mit Grafikkarte fällt die Last fast ganz weg; im Stillstand wird kaum noch gezeichnet (Akku).
+- **„Seekarte 2.0“ hell/dunkel**: Pixi-Farben aus `mapColors(theme)` (map/palette.ts setzt Symbol- und Geländefarben;
+  LazyHexMap baut die Karte bei Moduswechsel mit `key = Modus` neu auf, Geländebild je Modus zwischengespeichert).
+  Meer, Flachwasser-Saum (10 px, 35 %), Land, Küste (1,5 px), Raster, Landnamen (Fraunces-Versalien) und
+  Meeresnamen (Fraunces kursiv) nach Entwurf S5Karte; Tiefenstufen und Schummerung bleiben dezent im Farbsatz.
+  DOM-Teile (Legende, taktische Zeichen) nutzen die `--tf-art-*`-Tokens; Feldblatt und Kartenleiste nutzen bereits
+  die Farbklassen (Tokens).
 - Keine Schemaänderung, keine Migration.

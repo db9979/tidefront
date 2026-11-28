@@ -1,10 +1,10 @@
 // SVG-Nachbildungen der Kartenzeichen (für Legende und Info-Blatt), im Stil der Seekarte.
-const INK = "#18273a";
-const PAPER = "#fbf8f0";
-const SIEGEL = "#a8331f";
-const SEE = "#2d5b7a";
-const ALLY = "#3d6b4f";
-const PAKT = "#9a7424";
+const INK = "var(--tf-art-ink)";
+const PAPER = "var(--tf-art-paper)";
+const SIEGEL = "var(--tf-art-siegel)";
+const SEE = "var(--tf-art-see)";
+const ALLY = "var(--tf-art-moos)";
+const PAKT = "var(--tf-art-messing)";
 const ROMAN = ["", "I", "II", "III", "IV", "V", "VI"];
 
 /** Farben der Verhältnisse (wie map/symbols.ts). */
@@ -23,7 +23,7 @@ export function relationKind(relation: string | undefined): TacticalKind {
 function Dot({ color, r = 7, hollow = false }: { color: string; r?: number; hollow?: boolean }) {
   return hollow
     ? <circle r={r} fill={PAPER} stroke={color} strokeWidth="1.6" />
-    : <><circle r={r + 1.6} fill={PAPER} stroke="#c9c2b0" strokeWidth="0.6" /><circle r={r} fill={color} /></>;
+    : <><circle r={r + 1.6} fill={PAPER} stroke="var(--tf-rule)" strokeWidth="0.6" /><circle r={r} fill={color} /></>;
 }
 
 function Anchor({ color, k = 1 }: { color: string; k?: number }) {
@@ -65,8 +65,8 @@ export function TacticalIcon({ kind, level = 1, size = 28 }: { kind: TacticalKin
       )}
       {kind === "nestEmpty" && (
         <>
-          <polygon points="0,-13 13,0 0,13 -13,0" fill="none" stroke="#59636f" strokeWidth="1.4" strokeDasharray="3 3" />
-          <text x="0" y="3.5" textAnchor="middle" fontSize="9" fontFamily="Fraunces, Georgia, serif" fontWeight="600" fill="#59636f">{roman}</text>
+          <polygon points="0,-13 13,0 0,13 -13,0" fill="none" stroke="var(--tf-art-luft)" strokeWidth="1.4" strokeDasharray="3 3" />
+          <text x="0" y="3.5" textAnchor="middle" fontSize="9" fontFamily="Fraunces, Georgia, serif" fontWeight="600" fill="var(--tf-art-luft)">{roman}</text>
         </>
       )}
       {kind === "wreck" && (

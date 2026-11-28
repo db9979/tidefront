@@ -6,7 +6,7 @@ import { Container, Graphics, Text } from "pixi.js";
 import { TEXT_RESOLUTION } from "./density.ts"; // Karte 2: Schrift in Gerätepixeldichte
 import { hexCenterXY } from "@tidefront/world";
 import { routePosition } from "@tidefront/game-core";
-import { INK, PAPER, SIEGEL } from "./symbols.ts";
+import { BRASS, INK, MUTED, PAPER, SIEGEL } from "./symbols.ts";
 import { xyOf } from "./terrain.ts";
 import { fmtDuration } from "../lib/time.ts";
 
@@ -29,7 +29,7 @@ export interface MapWorldEvent {
 }
 
 const SERIF = "Fraunces, Georgia, 'Times New Roman', serif";
-const GOLD = 0x9a7b2f;
+
 
 function label(text: string, color: number, y: number): Container {
   const c = new Container();
@@ -47,14 +47,14 @@ function label(text: string, color: number, y: number): Container {
 export function treasureSymbol(gone = false): Container {
   const c = new Container();
   const g = new Graphics();
-  const ink = gone ? 0x59636f : INK;
+  const ink = gone ? MUTED : INK;
   g.circle(0, 0, 14).fill({ color: PAPER }).stroke({ color: gone ? ink : SIEGEL, width: 1.6 });
   g.circle(0, 0, 11.5).stroke({ color: gone ? ink : SIEGEL, width: 0.6 });
   g.poly([-8, 2, 8, 2, 5.5, 6.5, -5.5, 6.5]).fill({ color: ink });
   for (const [x, h] of [[-4, 7], [0.5, 9], [5, 6]] as const) g.moveTo(x, 2).lineTo(x, 2 - h);
   g.stroke({ color: ink, width: 1 });
   for (const [x, h] of [[-4, 7], [0.5, 9], [5, 6]] as const) g.poly([x, 2 - h + 1, x + 3.2, 2 - h / 2, x, 1]).fill({ color: ink, alpha: 0.85 });
-  if (!gone) g.rect(-3, 3.2, 3.6, 2.4).fill({ color: GOLD });
+  if (!gone) g.rect(-3, 3.2, 3.6, 2.4).fill({ color: BRASS });
   if (gone) g.moveTo(-9, -9).lineTo(9, 9).stroke({ color: SIEGEL, width: 1.4 });
   c.addChild(g);
   return c;
@@ -95,11 +95,11 @@ export function siegeRing(): Container {
 export function leviathanSymbol(gone = false): Container {
   const c = new Container();
   const g = new Graphics();
-  const ink = gone ? 0x59636f : INK;
+  const ink = gone ? MUTED : INK;
   g.circle(0, 0, 19).fill({ color: gone ? PAPER : SIEGEL }).stroke({ color: ink, width: 1.4 });
   g.circle(0, 0, 15.5).stroke({ color: PAPER, width: 0.8 });
   // Krone aus fünf Zacken (Kartell) und ein langer Rumpf mit Aufbauten (Flaggschiff).
-  g.poly([-9, -4, -9, -11, -5, -7, 0, -13, 5, -7, 9, -11, 9, -4]).fill({ color: gone ? ink : GOLD });
+  g.poly([-9, -4, -9, -11, -5, -7, 0, -13, 5, -7, 9, -11, 9, -4]).fill({ color: gone ? ink : BRASS });
   g.poly([-13, 2, 13, 2, 9, 8, -9, 8]).fill({ color: gone ? ink : PAPER });
   g.rect(-6, -2, 4, 4).rect(1, -3, 5, 5).fill({ color: gone ? ink : PAPER });
   if (gone) g.moveTo(-13, -13).lineTo(13, 13).stroke({ color: SIEGEL, width: 1.6 });
@@ -121,7 +121,7 @@ function lifeBar(f: NonNullable<MapWorldEvent["finale"]>, y: number): Container 
   const per = f.initialSections / n;
   for (let i = 0; i < n; i++) {
     const x = -w / 2 + i * seg;
-    g.rect(x + 0.5, 6, seg - 1, 3).fill({ color: i * per < f.sections ? GOLD : PAPER }).stroke({ color: INK, width: 0.5 });
+    g.rect(x + 0.5, 6, seg - 1, 3).fill({ color: i * per < f.sections ? BRASS : PAPER }).stroke({ color: INK, width: 0.5 });
   }
   c.addChild(g);
   return c;

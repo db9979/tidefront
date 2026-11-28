@@ -6,6 +6,8 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures.ts";
 
 const PREFIX = process.env.TF_KARTE2_SHOTS ?? null;
+/** „Seekarte 2.0“: Modus der Fotos (TF_KARTE2_THEME=dark für dunkel). */
+const THEME = process.env.TF_KARTE2_THEME === "dark" ? "dark" : "light";
 
 /** Regionen für die Fotos: Name, Länge, Breite, Maßstab (Bildschirmpixel je km; 0 = kleinste Stufe). */
 const REGIONS: [string, number, number, number][] = [
@@ -27,7 +29,7 @@ async function shots(page: Page, device: string): Promise<void> {
   mkdirSync("/tmp/tf-karte2", { recursive: true });
   for (const [name, lon, lat, scale] of REGIONS) {
     await view(page, lon, lat, scale);
-    await page.locator("canvas").first().screenshot({ path: `/tmp/tf-karte2/${PREFIX}-${device}-${name}.png` });
+    await page.locator("canvas").first().screenshot({ path: `/tmp/tf-karte2/${PREFIX}-${THEME === "dark" ? "dunkel" : "hell"}-${device}-${name}.png` });
   }
 }
 
@@ -47,7 +49,7 @@ test.describe("Handy 390 × 844 @3", () => {
     test.setTimeout(PREFIX ? 400_000 : 120_000); // Fotos in vielen Regionen; DPR 2–3 im kopflosen Chromium langsam
     void player;
     // Kopfloses Chromium zeichnet WebGL ohne Grafikkarte – dort deckelt die Karte sonst auf Dichte 2 (map/density.ts).
-    await page.addInitScript(() => localStorage.setItem("tf-karte-dichte", "voll"));
+    await page.addInitScript((t) => { localStorage.setItem("tf-karte-dichte", "voll"); if (t === "dark") localStorage.setItem("tf-theme", "dark"); }, THEME);
     await page.goto("/?tab=karte");
     await expectFullDensity(page, 3);
     await shots(page, "handy");
@@ -60,7 +62,7 @@ test.describe("Desktop 1440 × 900 @2", () => {
     test.setTimeout(PREFIX ? 400_000 : 120_000); // Fotos in vielen Regionen; DPR 2–3 im kopflosen Chromium langsam
     void player;
     // Kopfloses Chromium zeichnet WebGL ohne Grafikkarte – dort deckelt die Karte sonst auf Dichte 2 (map/density.ts).
-    await page.addInitScript(() => localStorage.setItem("tf-karte-dichte", "voll"));
+    await page.addInitScript((t) => { localStorage.setItem("tf-karte-dichte", "voll"); if (t === "dark") localStorage.setItem("tf-theme", "dark"); }, THEME);
     await page.goto("/?tab=karte");
     await expectFullDensity(page, 2);
     await shots(page, "desktop");

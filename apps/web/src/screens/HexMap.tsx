@@ -19,6 +19,7 @@ import { installViewHook } from "../map/view-hook.ts";
 import { chartFrame, mapClip, tappedHex } from "../map/frame.ts"; // Kartenrahmen, Maske, Tippen auf Zeichen
 import { MAP_RESOLUTION } from "../map/density.ts"; // Karte 2: volle Gerätepixeldichte
 import { renderOnDemand } from "../map/render-loop.ts";
+import { COLORS } from "../map/terrain-raster.ts"; // Farbsatz hell/dunkel
 import { MAP_BOUNDS, attachGestures, clampScale, clampView, minScale, zoomAround } from "../map/gestures.ts";
 import {
   INK, RELATION_COLOR, SEE, SIEGEL, compassRose, diamondDot, dotSymbol, mapLabel, nameTag, nestSymbol, otherBaseSymbol, jammerMark, ownBaseSymbol, portSymbol, wreckSymbol,
@@ -138,7 +139,7 @@ export function HexMap(props: HexMapProps) {
     const shot = registerSnapshotSurface();
     cleanups.push(() => shot.dispose());
     void app
-      .init({ resizeTo: el, background: 0xf4f1e7, antialias: true, resolution: MAP_RESOLUTION, autoDensity: true })
+      .init({ resizeTo: el, background: COLORS.sea, antialias: true, resolution: MAP_RESOLUTION, autoDensity: true })
       .then(fontsReady)
       .then(() => {
         if (destroyed) {
@@ -239,7 +240,7 @@ export function HexMap(props: HexMapProps) {
             s.graticule.redraw(sc);
             intelLayer.current?.rescale?.(sc);
             // Hexraster erst in der Nahansicht und nur zart; in der Übersicht ganz aus
-            s.grid.alpha = Math.max(0, Math.min(0.3, (sc - 0.3) * 0.6)); // Karte 2: Haarlinien, darum etwas kräftiger
+            s.grid.alpha = Math.max(0, Math.min(0.9, (sc - 0.3) * 1.6)); // Karte 2: Haarlinien in Rasterfarbe des Farbsatzes
             s.grid.visible = s.grid.alpha > 0.005;
             terrain.setOverview(sc);
             lastMove = 0;

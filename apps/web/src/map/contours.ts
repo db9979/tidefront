@@ -60,9 +60,16 @@ export function contourLines(f: Float32Array, w: number, h: number, th: number):
 
 const edge = (a: number, b: number) => (a < b ? `${a}-${b}` : `${b}-${a}`);
 
-/** Douglas-Peucker: Punkte mit Abweichung unter tol weglassen. */
+/** Douglas-Peucker: Punkte mit Abweichung unter tol weglassen (geschlossene Züge am fernsten Punkt geteilt). */
 export function simplify(p: Poly, tol: number): Poly {
   if (p.length < 3) return p;
+  const a = p[0], z = p[p.length - 1];
+  if (a.x === z.x && a.y === z.y) {
+    let m = 1, md = -1;
+    for (let i = 1; i < p.length - 1; i++) { const d = Math.hypot(p[i].x - a.x, p[i].y - a.y); if (d > md) { md = d; m = i; } }
+    if (md <= 0) return p;
+    return [...simplify(p.slice(0, m + 1), tol), ...simplify(p.slice(m), tol).slice(1)];
+  }
   const keep = new Uint8Array(p.length);
   keep[0] = keep[p.length - 1] = 1;
   const stack: [number, number][] = [[0, p.length - 1]];

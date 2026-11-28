@@ -67,3 +67,23 @@ Hafenmeisterei; Bericht (Markdown); idempotent.
    Häfen auf jetzt ungültigen Feldern funktionieren weiter, wirken aber auf der Karte im Land/See.
 3. Mögliche Betroffene: 106 Felder waren bis 0.50 Küste und sind jetzt See (67) oder Binnenland (39); dazu 5 neue
    Handelshafenfelder. Testwelt (Kopie der E2E-Datenbank, 8 Häfen): 1 Hafen, 11 Nester, 1 Feld.
+
+## 5. Leistung (Hinweis 29-huelle) – Messung
+
+Test `32-karte-darstellung.spec.ts` › „Leistung Desktop 1440 × 900 @2“ (150 Wracks, alle Nester, 8 Ansichten,
+Schwenken, 6× Mausrad; Long-Task-Observer). Kopfloses Chromium zeichnet WebGL ohne Grafikkarte (SwiftShader).
+
+| Stand | Bild beim Zoomen/Schwenken | im Stillstand | längste Blockade beim Aufbau |
+|---|---|---|---|
+| vorher (40 Bilder/s dauernd, Masken, Dichte 2) | 300–900 ms | 300–500 ms je Bild, dauernd | 1,6 s |
+| nachher, Dichte 2 erzwungen | 130–210 ms | 2 Bilder/s | ~1,0–1,3 s (Grafiktreiber) |
+| nachher, Standard (ohne Grafikkarte Dichte 1) | 50–85 ms | 2 Bilder/s | ~0,9–1,0 s (Grafiktreiber) |
+
+Maßnahmen: Zeichnen nach Bedarf (render-loop.ts), keine Masken (Land als Vektorfläche mit Textur, Linien zugeschnitten),
+Linienkacheln mit Ausblenden und Vereinfachung je Zoom, abgeschrägte Ecken, Geländebild in Schritten, Dichte 1 ohne
+Grafikkarte. CPU-Profil des Aufbaus: JS-Anteil klein (Gelände ~0,2 s verteilt), der Rest ist natives Zeichnen.
+
+## 6. „Seekarte 2.0“ hell/dunkel
+
+Farben aus `lib/theme-map.ts` (map/palette.ts → symbols.ts, terrain-raster.ts); Moduswechsel baut die Karte neu
+(LazyHexMap `key`). Fotos: `/tmp/tf-karte2/nachher-hell-*` und `nachher-dunkel-*` (Handy 390 @3, Desktop 1440 @2).

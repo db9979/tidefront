@@ -262,7 +262,7 @@ test("Versenkung (Finale vorgezogen per Verwaltung): Geschwader, dann Flaggschif
 
 test("Sammelangriff aufs Flaggschiff: ein Kampf aus dem gemeinsamen K, Schatz und Beute nach Beitrag ohne Laderaum, Allianz in der Ruhmeshalle", async () => {
   const x = await newPlayer("Erster", 340);
-  const y = await newPlayer("Zweiter", 342);
+  const y = await newPlayer("Zweiter", 344); // Karte 2: 342 rückt zu nah an „Erster“
   const al = (await createAlliance(engine, x.playerId, { name: "Leviathanjaeger", tag: "LJ" })).allianceId;
   await db.insert(tables.allianceMember).values({ playerId: y.playerId, allianceId: al, role: "mitglied" });
   const r = await startFinaleNow(engine, 0);

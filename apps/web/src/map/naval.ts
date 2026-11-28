@@ -8,7 +8,7 @@ import { TEXT_RESOLUTION } from "./density.ts"; // Karte 2: Schrift in Gerätepi
 import { hexCenterXY, routePointsXY } from "@tidefront/world";
 import { convoyXY, type MapConvoy } from "../lib/convoy.ts";
 import { fmtDuration, serverNow } from "../lib/time.ts";
-import { INK, PAPER, SIEGEL, SEE } from "./symbols.ts";
+import { ALLY, INK, PAPER, SIEGEL, SEE } from "./symbols.ts";
 
 export interface MapNaval {
   minefields: { id: number; col: number; row: number; strength: number; own: boolean; allied: boolean }[];
@@ -18,7 +18,7 @@ export interface MapNaval {
 }
 
 const SERIF = "Fraunces, Georgia, 'Times New Roman', serif";
-const ALLY = 0x3d6b4f;
+
 
 function tag(text: string, color: number, y: number): Container {
   const c = new Container();

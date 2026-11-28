@@ -1,12 +1,12 @@
 // Karte 2: Zeichnen nach Bedarf statt in jedem Bild. Pixi zeichnet sonst 40-mal je Sekunde die ganze Karte – auch
 // wenn sich nichts bewegt. Auf Geräten ohne Grafikbeschleunigung (kopflose Browser, ältere Rechner) blockierte das den
 // Hauptthread (je Bild 300 ms bei 1440 × 900 @2), auf Handys kostet es Akku. Jetzt: volle Bildrate nach Eingaben und
-// solange sich Ausschnitt, Zoom oder Überblendungen ändern (1,5 s nachlaufend), sonst 4 Bilder je Sekunde (die
-// Verbände, das Wetter und neue Daten aktualisieren ohnehin nur alle 250 ms).
+// solange sich Ausschnitt, Zoom oder Überblendungen ändern (1,5 s nachlaufend), sonst 2 Bilder je Sekunde (die
+// Verbände fahren langsam, Wetter und neue Daten ändern sich selten).
 import type { Application } from "pixi.js";
 
 const HOT_MS = 1500;
-const IDLE_MS = 250;
+const IDLE_MS = 500;
 
 export interface RenderLoop {
   /** Am Ende jedes Ticks: zeichnet, wenn nötig. `changed`: Ausschnitt/Zoom/Überblendung hat sich geändert. */

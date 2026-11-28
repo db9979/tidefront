@@ -10,6 +10,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { createDb, migrateDb, tables } from "@tidefront/db";
 import { nestSites, isCoast, COLS, ROWS } from "@tidefront/world";
 import { spyRollOf, type BaseState, type SpyMission } from "@tidefront/game-core";
+import { legacyFreeCoast } from "./legacy-coast.ts";
 import {
   chooseBase, deliverNotices, ensureFieldPlanner, fieldsView, flushMailDigests, launchMission, mailNotice, processDue, register,
   renderMail, reportMailParts, reportViewFor, saveSmtp, seed, setMailSender, spyLaunch, type Engine, type NoticeJob, type OutgoingMail,
@@ -26,12 +27,7 @@ const key = () => `m${++keyN}-${Date.now()}`;
 const SEED_OK = (() => { let s = 1; while (spyRollOf(s, 20) !== 1) s++; return s; })();
 
 function freeCoast(skip: number): { col: number; row: number } {
-  const nests = new Set(nestSites().map((n) => `${n.col},${n.row}`));
-  let k = 0;
-  for (let row = 10; row < ROWS; row++) for (let col = 0; col < COLS; col++) {
-    if (isCoast(col, row) && !nests.has(`${col},${row}`) && k++ === skip) return { col, row };
-  }
-  throw new Error("no coast");
+  return legacyFreeCoast(skip); // Karte 2: Lage wie bis 0.50 (legacy-coast.ts)
 }
 
 async function newPlayer(name: string, field: number) {

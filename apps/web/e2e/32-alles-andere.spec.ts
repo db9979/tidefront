@@ -52,7 +52,7 @@ test.describe("Handy 390 × 844", () => {
     await page.goto("/");
     await page.getByRole("navigation").getByRole("button", { name: "Karte" }).click();
     await tapHex(page, player, nest);
-    await page.getByRole("button", { name: "Mission planen" }).click();
+    await page.getByRole("button", { name: "Planen", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Mission planen" })).toBeVisible();
     // Ziel gewählt: Art eingeklappt (Überfall), Schnellwahl daneben, das Raster erst nach „Ändern“.
     await expect(page.getByRole("button", { name: "Ändern" })).toBeVisible();

@@ -5,6 +5,8 @@
 import { COLS, HEX_SIZE_KM, HEX_W, KM_PER_DEG_LAT, KM_PER_DEG_LON, LAT1, LON0, ROWS, ROW_H } from "@tidefront/world";
 import { coastGeometry, type XY } from "./coastline.ts";
 import { contourLines, simplify, smoothOpen } from "./contours.ts";
+import { mapColors, pixi } from "../lib/theme-map.ts";
+import type { Theme } from "../lib/theme.ts";
 
 /** Rasterauflösung: Kilometer je Pixel (weiche Flächen; Kanten kommen aus Vektoren). */
 export const KM_PX = 5;
@@ -81,13 +83,28 @@ const lerp = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1]
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const smooth = (a: number, b: number, v: number) => { const t = clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 
-/** Farben im Seekarten-Stil: Papier für Tiefsee, blau getönte Flachwasserstufen, Chamois-Land. */
-export const COLORS = {
-  sea: 0xf3f0e6, sea1: 0xe6ece4, sea2: 0xd6e5e0, sea3: 0xc2d9d6, isobath: 0x7f9fa4,
-  land: 0xe8d8ad, land2: 0xd9c591, shade: 0x8a7550, ink: 0x18273a, ice: 0xf2eee4, lowland: 0xe3d9b2,
-};
-const C = Object.fromEntries(Object.entries(COLORS).map(([k, v]) => [k, rgb(v)])) as Record<keyof typeof COLORS, RGB>;
-const SEA = [C.sea, C.sea1, C.sea2, C.sea3];
+const mix = (a: number, b: number, t: number) => { const x = lerp(rgb(a), rgb(b), t); return (Math.round(x[0]) << 16) | (Math.round(x[1]) << 8) | Math.round(x[2]); };
+
+/**
+ * Geländefarben aus dem Farbsatz „Seekarte 2.0“ (lib/theme-map.ts, hell/dunkel): Meer mit leicht zum Flachwasser
+ * getönten Stufen an der Küste, Land mit zarter Schummerung, Küste, Raster.
+ */
+function terrainColors(theme: Theme) {
+  const c = mapColors(theme);
+  const sea = pixi(c.sea), shallow = pixi(c.shallow), land = pixi(c.land), coast = pixi(c.coast);
+  const dark = theme === "dark";
+  return {
+    sea, sea1: mix(sea, shallow, 0.12), sea2: mix(sea, shallow, 0.24), sea3: mix(sea, shallow, 0.38), isobath: mix(shallow, coast, 0.35),
+    shallow, land, land2: mix(land, coast, 0.1), shade: mix(land, dark ? 0x000000 : 0x5a4a2a, 0.5), ink: coast,
+    light: mix(land, dark ? 0x8a8f94 : 0xffffff, 0.6), ice: mix(land, dark ? 0x9aa6b0 : 0xffffff, 0.45), lowland: mix(land, sea, 0.12),
+    coast, grid: pixi(c.grid),
+  };
+}
+
+/** Aktuelle Geländefarben (setTerrainTheme vor dem Aufbau). */
+export let COLORS = terrainColors("light");
+let theme: Theme = "light";
+export function setTerrainTheme(t: Theme): void { theme = t; COLORS = terrainColors(t); }
 
 export interface TerrainRaster {
   sea: HTMLCanvasElement;
@@ -96,7 +113,7 @@ export interface TerrainRaster {
   isobaths: { near: XY[][]; mid: XY[][]; far: XY[][] };
 }
 
-let cached: Promise<TerrainRaster> | null = null;
+const cached = new Map<Theme, Promise<TerrainRaster>>();
 
 /** Kurz an den Browser abgeben, damit das Rechnen den Hauptthread nicht blockiert (Eingaben, Zeichnen). */
 const yieldMain = () => new Promise<void>((r) => setTimeout(r, 0));
@@ -108,11 +125,14 @@ const ROWS_PER_STEP = 64;
  * Hauptthread (Karte 2: erstes Zeichnen ohne lange Blockade; die Karte zeigt solange flache Farben).
  */
 export function terrainRaster(): Promise<TerrainRaster> {
-  cached ??= compute();
-  return cached;
+  let r = cached.get(theme);
+  if (!r) { r = compute(COLORS); cached.set(theme, r); }
+  return r;
 }
 
-async function compute(): Promise<TerrainRaster> {
+async function compute(colors: typeof COLORS): Promise<TerrainRaster> {
+  const C = Object.fromEntries(Object.entries(colors).map(([k, v]) => [k, rgb(v)])) as Record<keyof typeof COLORS, RGB>;
+  const SEA = [C.sea, C.sea1, C.sea2, C.sea3];
   const geo = coastGeometry();
   const [mask, mctx] = canvas(W, H);
   mctx.fillStyle = "#fff";
@@ -174,7 +194,7 @@ async function compute(): Promise<TerrainRaster> {
       c = lerp(c, C.lowland, smooth(0.35, 0.12, e) * 0.5);
       const hill = smooth(0.45, 1.05, e);
       c = lerp(c, C.shade, hill * (1 - lit) * 0.55);
-      c = lerp(c, [255, 252, 240], hill * lit * 0.25);
+      c = lerp(c, C.light, hill * lit * 0.25);
       const greenland = lon < -20 && lon > -62 && lat > 59.5;
       if (greenland || (lon < -62 && lat > 66)) c = lerp(c, C.ice, smooth(0.25, 0.5, e));
       c = lerp(c, C.ink, smooth(0.99, 0.7, near[i]) * 0.05 * (m[i * 4 + 3] > 127 ? 1 : 0)); // zarter Küstensaum innen

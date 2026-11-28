@@ -70,7 +70,7 @@ class Islets {
     this.built = scale;
     this.g.clear();
     for (const s of this.list) this.g.circle(s.x, s.y, Math.max(s.r, 1.6 / scale));
-    this.g.fill({ color: COLORS.land }).stroke({ color: COLORS.ink, width: 0.9 / scale, alpha: 0.85 });
+    this.g.fill({ color: COLORS.land }).stroke({ color: COLORS.coast, width: 1.2 / scale, alpha: 1 });
   }
 }
 
@@ -97,11 +97,10 @@ export function buildTerrain(onUpdate?: () => void): TerrainLayers {
   const lines = new Container(); // alles mit fester Bildschirmbreite, auf den Kartenrahmen zugeschnitten
   const shores = clipPaths(geo.shores, b);
   const layers = [
-    // Küstensaum auf der Seeseite (die innere Hälfte deckt das Land)
-    new ScreenLines(shores, { color: 0x6f9aa6, px: 9, alpha: 0.16 }),
-    new ScreenLines(shores, { color: 0x5d8796, px: 4, alpha: 0.22 }),
+    // Küstensaum auf der Seeseite (Entwurf S5Karte: Flachwasser 10 px, 35 %; die innere Hälfte deckt das Land)
+    new ScreenLines(shores, { color: COLORS.shallow, px: 10, alpha: 0.35 }),
   ];
-  const coast = new ScreenLines(shores, { color: COLORS.ink, px: 1.25, alpha: 0.92 });
+  const coast = new ScreenLines(shores, { color: COLORS.coast, px: 1.5, alpha: 1 });
   const islets = new Islets(geo.islets);
   root.addChild(seaFlat);
   for (const l of layers) lines.addChild(l.g);
@@ -138,7 +137,7 @@ export function buildTerrain(onUpdate?: () => void): TerrainLayers {
       const { x, y } = hexCenterXY(col, row);
       g.poly(hexPoints(x, y, HEX_SIZE_KM));
     }
-    g.stroke({ color: COLORS.ink, width: 1, pixelLine: true, alpha: 1 });
+    g.stroke({ color: COLORS.grid, width: 1, pixelLine: true, alpha: 1 });
     const a = hexCenterXY(c0, r0), z = hexCenterXY(Math.min(COLS, c0 + GT) - 1, Math.min(ROWS, r0 + GT) - 1);
     gridTiles.push({ g, r: { x0: a.x - 2 * HEX_SIZE_KM, y0: a.y - HEX_SIZE_KM, x1: z.x + 2 * HEX_SIZE_KM, y1: z.y + HEX_SIZE_KM } });
     grid.addChild(g);
