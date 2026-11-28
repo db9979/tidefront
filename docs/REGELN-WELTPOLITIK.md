@@ -102,15 +102,22 @@ Idempotenzschlüssel). Alles hängt an der Saison (`season_id`) und beginnt mit 
 |---|---|---|
 | KI-Liefervertrag erfüllt (`market_contract` kind ki) | + 2 | + 4 je Tag |
 | Gesuch erfüllt (`ki_gesuch`) | + 5 | – |
-| Handel: gezahlte Gebühr an Börse und bei KI-Verträgen (`trade_ledger`, Konto `fees`) | + 1 je 1 000 Taler | + 3 je Tag; Geschäfte zwischen zwei Menschen zählen nicht |
+| Handel: gezahlte Gebühr an Börse, bei Lieferverträgen und im Spielerhandel (`trade_ledger`, Konto `fees`, nur Taler) | + 1 je 1 000 Taler | + 3 je Tag; unter Menschen nur ohne Absprache-Verbindung (`colluded` vor dem Geschäft bzw. Vertrag `counts`): Spielerhandel für den, der die Taler empfängt (er zahlt die Gebühr), Spielervertrag je zur Hälfte; Vertragsstrafen sind keine Gebühr |
+| Weltereignis bekämpft (`world_event_damage`, auch das Finale): Sieg oder ≥ 5 % der Lebenspunkte des Ereignisses vernichtet | + 4 | + 8 je Woche |
 | Hilfe: als Stationierter einen Kartell-Überfall im fremden Hafen abgewehrt (Bericht `kartell`, Gäste) | + 2 | je Gastgeber in 7 Tagen × 1 / 0,5 / 0,25 / 0 |
 | Kartell-Abwehr: Konvoi oder Feld gegen eine Kartellgruppe ≥ 6 Boote gehalten (Bericht `konvoi`/`feld`) | + 1 | + 4 je Woche |
-| Überfall auf ein Schwachziel (`isWeakTarget`, im Bericht nach Kriegsprüfung), Ziel ein Mensch | − 8 | – |
-| Vertragsstrafe (jede Vertragsart) | − 10 | – |
+| Überfall auf ein Schwachziel (`isWeakTarget`, im Bericht nach Kriegsprüfung), Ziel ein Mensch; ebenso jeder Teilnehmer eines Sammelangriffs, für den das Ziel schwach war (`report.weakBy`) | − 8 | – |
+| Vertragsstrafe (jede Vertragsart; nicht bei Spielerverträgen unter verbundenen Spielern) | − 10 | – |
 | Blockade vor einem Spielerhafen ohne Krieg (Tabelle `blockade`) | − 3 je angefangenem Tag | – |
+| Minen: eigenes Minenfeld trifft einen Menschen ohne Krieg (Verband oder Handelskonvoi; Bericht `minen`, `hits[].ownerId`) | − 3 | einmal je Tag |
 | Paktbruch: Überfall auf den Ex-Partner oder Kriegserklärung an ihn ≤ 48 h nach Erlöschen des selbst gekündigten Pakts | − 15 (einmal) | – |
 | Abwehr im eigenen Hafen, Angriffe auf Gleich-/Stärkere, im Krieg, auf Nester, Kartell, KI-Spieler | 0 | – |
 
+- **Lieferverträge unter verbundenen Spielern** (Allianz, Pakt, Handel – `colluded`) bleiben erlaubt, zählen aber weder für
+  Erfolge noch für den Ruf; das Angebot trägt für sie „zählt nicht für Erfolge“.
+- **Abfragen:** der Ruf eines Spielers wird beim Lesen gerechnet und je Spieler 45 s zwischengespeichert (Börse, Verträge,
+  Gesuche fragen oft nacheinander); Buchungen im selben Prozess (Börsengeschäft, Spielerhandel, Vertragsbuchung) verwerfen
+  den Stand. Die Rangliste rechnet alle 60 s.
 - **Anfängerschutz:** in den ersten 7 Tagen nach der Anmeldung kein Abzug außer der Vertragsstrafe. KI-Spieler haben
   keinen Ruf; ein Überfall auf einen KI-Spieler wirkt nur auf das Ansehen bei ihm.
 - **Wirkung:** nur bei den KI-Spielern (Angesehen = „Vertraut“ bei allen; Berüchtigt = keine Verträge und Gesuche bei
@@ -176,6 +183,9 @@ Idempotenzschlüssel). Alles hängt an der Saison (`season_id`) und beginnt mit 
 
 ## 6. Oberfläche
 
+- **Morgenbericht und Rückkehrkarte:** eine Zeile zur laufenden bzw. (36 h voraus) kommenden Gezeit oder Sturmzeit, sonst
+  zum laufenden Seerat-Beschluss („Gezeit: Sturmzeit läuft bis …“ mit dem Satz für den Spieler); eine seit dem letzten Besuch
+  begonnene Gezeit ist Anlass für die Rückkehrkarte.
 - **Basis → Lage → Weltpolitik:** laufende und (24 h vorher) angekündigte Gezeit bzw. Beschlüsse mit Restzeit und den
   wirkenden Reglern, offene Seerat-Sitzung mit einem Knopf je Option (eigene Stimme markiert, änderbar), Ergebnis der
   letzten 48 h mit Auszählung (Stimmen, Gewichte, KI-Stimmen), Paktangebote, Kalender der Saison zum Aufklappen.

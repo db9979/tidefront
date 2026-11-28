@@ -1,5 +1,5 @@
 // Einstellungen (UX-0.43 A6/B2): eigene Ansicht neben Handbuch und Verwaltung (App.tsx), vier Gruppen –
-// Benachrichtigungen (Push, Ruhezeit, E-Mail-Arten, Morgenbericht), Spiel (Nachtschild-Startzeit, Kurszeile),
+// Benachrichtigungen (Push, Ruhezeit, E-Mail-Arten, Morgenbericht), Spiel (Darstellung hell/dunkel, Nachtschild-Startzeit, Kurszeile),
 // Konto (Name, E-Mail-Adresse, Passwort, Abmelden), Hilfe (Handbuch, Neuigkeiten, Fehler melden, Tastaturkürzel).
 // Querverweise nur als Textlinks; Freunde einladen, Fehler melden und Verwaltung haben ihren Ort im Menü.
 // Am Desktop zwei Spalten (Benachrichtigungen links, der Rest rechts).
@@ -17,6 +17,7 @@ import { NightShieldSetting } from "../components/NightShieldSetting.tsx";
 import { EmailNotifyCard, PushCard, QuietCard } from "../components/settings/NotifyCards.tsx";
 import { EmailCard, PasswordCard } from "../components/settings/AccountCards.tsx";
 import { ChangelogSheet, VersionLine } from "../components/Changelog.tsx";
+import { setThemePref, useThemePref, type ThemePref } from "../lib/theme.ts";
 
 export type SettingsFocus = "push";
 type Group = "benachrichtigungen" | "spiel" | "konto" | "hilfe";
@@ -32,7 +33,7 @@ const link = "tap underline text-see text-left";
 function GroupBox({ id, title, children }: { id: Group; title: string; children: ReactNode }) {
   return (
     <section id={`einstellungen-${id}`} aria-labelledby={`einstellungen-${id}-h`} className="scroll-mt-4 min-w-0">
-      <h2 id={`einstellungen-${id}-h`} className="font-serif text-xl mb-2 pb-1 border-b-[3px] border-double border-ink">{title}</h2>
+      <h2 id={`einstellungen-${id}-h`} className="font-serif text-[22px] font-bold mb-2 pb-1 border-b-2 border-ink">{title}</h2>
       {children}
     </section>
   );
@@ -44,11 +45,22 @@ function TickerChoice() {
   return <FilterChips label="Börsen-Kurszeile" value={pos} onChange={setTickerPos} items={items} className="mb-0" />;
 }
 
+/** Darstellung (Seekarte 2.0): Hell, Dunkel oder wie das System; geräteweit gespeichert, wirkt sofort. */
+function ThemeChoice() {
+  const pref = useThemePref();
+  const items: { id: ThemePref; label: string }[] = [{ id: "system", label: "Wie System" }, { id: "light", label: "Hell" }, { id: "dark", label: "Dunkel" }];
+  return <FilterChips label="Darstellung" value={pref} onChange={setThemePref} items={items} className="mb-0" testId="theme-choice" />;
+}
+
 function GameGroup() {
   const nav = useNav();
   const now = useNow(60000);
   return (
     <GroupBox id="spiel" title="Spiel">
+      <Card title="Darstellung">
+        <p className="text-sm text-ink2 mb-2">Helle Seekarte oder Nachtkarte. „Wie System“ folgt der Einstellung des Geräts.</p>
+        <ThemeChoice />
+      </Card>
       <Card title="Nachtschild">
         {nav.base ? <NightShieldSetting base={nav.base} now={now} id="tf-night-settings" /> : <p className="text-sm text-ink2">Erst einen Hafen gründen.</p>}
       </Card>
@@ -100,7 +112,7 @@ export function SettingsScreen({ onClose, onHandbook, onLogout, focus }: { onClo
   return (
     <div data-testid="settings-screen">
       <div className="flex items-center justify-between mb-3">
-        <h1 className="font-display text-2xl font-bold uppercase">Einstellungen</h1>
+        <h1 className="font-serif text-[28px] font-bold">Einstellungen</h1>
         <BackButton onClick={onClose} />
       </div>
       <FilterChips label="Gruppen der Einstellungen" value={group} onChange={jump} items={GROUPS} className="lg:hidden" />

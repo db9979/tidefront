@@ -26,7 +26,7 @@ export function Supply({ base }: { base: BaseData }) {
           <span>Bunkerschutz</span><span className="text-right">{fmtNum(base.bunkerProtection)}<Note text={researchNote(base.modifiers, "bunker")} /></span>
           <span>Proviant erzeugt</span><span className="text-right">+{fmtNum((base.rates.proviant ?? 0) + base.upkeepPerHour, 1)}/h</span>
           <span>Truppen essen (Unterhalt)</span><span className="text-right">−{fmtNum(base.upkeepPerHour, 1)}/h</span>
-          <span className="font-semibold">Proviant-Saldo</span><span className={`text-right font-semibold ${(base.rates.proviant ?? 0) < 0 ? "text-siegel" : "text-[#3f6b3a]"}`}>{(base.rates.proviant ?? 0) >= 0 ? "+" : "−"}{fmtNum(Math.abs(base.rates.proviant ?? 0), 1)}/h</span>
+          <span className="font-semibold">Proviant-Saldo</span><span className={`text-right font-semibold ${(base.rates.proviant ?? 0) < 0 ? "text-siegel" : "text-moos"}`}>{(base.rates.proviant ?? 0) >= 0 ? "+" : "−"}{fmtNum(Math.abs(base.rates.proviant ?? 0), 1)}/h</span>
           <span>Kommandopunkte</span><span className="text-right">{fmtNum(base.commandPoints)}</span>
           <span>Missionsplätze</span><span className="text-right">{base.activeMissions}/{base.missionSlots}</span>
           <span>Stellplätze Flugfeld</span><span className="text-right">{base.aircraftSlots.used}/{base.aircraftSlots.total}</span>

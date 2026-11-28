@@ -99,7 +99,7 @@ export function RemedyPanel({ remedy: r, onGo, bare = false }: { remedy: Remedy;
   );
   if (bare) return body;
   return (
-    <div className="mt-2 rounded-lg border border-messing/45 border-l-[3px] border-l-messing bg-[#f7efdf] p-3 text-ink normal-case tracking-normal font-sans text-left" data-remedy>
+    <div className="mt-2 rounded-lg border border-messing/45 border-l-[3px] border-l-messing bg-inset p-3 text-ink normal-case tracking-normal font-sans text-left" data-remedy>
       {r.summary && <p className="text-sm font-medium mb-2">{r.summary}</p>}
       {body}
     </div>
@@ -115,7 +115,7 @@ function BlockerCard({ reason, remedy: r, open, setOpen, role }: {
 }) {
   if (!r) return <p className="text-sm text-siegel" role={role}>{reason}</p>;
   return (
-    <div className="mt-2 rounded-lg border border-messing/45 border-l-[3px] border-l-messing bg-[#f7efdf] text-ink normal-case tracking-normal font-sans text-left" role={role} data-remedy>
+    <div className="mt-2 rounded-lg border border-messing/45 border-l-[3px] border-l-messing bg-inset text-ink normal-case tracking-normal font-sans text-left" role={role} data-remedy>
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="tap w-full flex items-center gap-2.5 px-3 py-2 text-left">
         <span aria-hidden className="shrink-0 w-6 h-6 rounded-full border border-messing text-messing grid place-items-center font-serif text-sm leading-none">!</span>
         <span className="flex-1 min-w-0">

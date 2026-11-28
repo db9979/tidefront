@@ -14,6 +14,7 @@ import { kiOffersView } from "./contracts-ki.ts";
 import { kiOf } from "./contracts-run.ts";
 import { cancelPenalty } from "./contracts-cancel.ts";
 import { pairWeekValue, playerBand } from "./contracts-player.ts";
+import { colluded } from "./pvp.ts"; // verbundene Spieler: Vertrag erlaubt, zählt nicht für Erfolge und Ruf
 
 const DAY_MS = 86_400_000;
 
@@ -73,6 +74,7 @@ export async function contractsView(engine: Engine, playerId: number, baseId?: n
     return c.buyerUnit >= b.min - 1e-9 && c.buyerUnit <= b.max + 1e-9;
   };
   const pairLeft = new Map<number, number>();
+  const counts = new Map<number, boolean>(); // je Anbieter: zählt der Vertrag (keine Absprache-Verbindung)?
   // TST-03: Vertragsgrenze (limitShare × Tageslimit je 24-h-Fenster) vorab je Angebot – wie checkWindow bei der Annahme.
   const windowLimit = cfg.limitShare * limit;
   const points = await duePoints(db, playerId);
@@ -95,6 +97,7 @@ export async function contractsView(engine: Engine, playerId: number, baseId?: n
       securityCredits: marketCore.depositCents(c.qty, iBuy ? c.buyerUnit : c.sellerUnit, cfg.depositShare) / 100,
       dueAtMs: c.dueAt.getTime(), offerUntilMs: c.offerUntil?.getTime() ?? null, course: c.course,
       inBand: await inBand(c),
+      counts: counts.get(c.proposerId) ?? counts.set(c.proposerId, !(await colluded(db, playerId, c.proposerId, nowMs))).get(c.proposerId)!,
       pairLeft: pairLeft.get(c.proposerId) ?? pairLeft.set(c.proposerId, Math.max(0, cfg.player.pairWeekValue - (await pairWeekValue(db, playerId, c.proposerId, nowMs)))).get(c.proposerId)!,
     });
   }

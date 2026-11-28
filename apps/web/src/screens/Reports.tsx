@@ -78,7 +78,7 @@ export function ReportsScreen() {
         <div className="mb-2"><HScroll className="gap-1.5" role="radiogroup" label="Berichte filtern" watch={filter}>
           {FILTERS.map((f) => (
             <button key={f.id} type="button" role="radio" aria-checked={filter === f.id} onClick={() => { setFilter(f.id); setLimit(PAGE); }}
-              className={`tap shrink-0 rounded-full border px-3 text-[13px] ${filter === f.id ? "bg-ink text-paper border-ink" : "bg-card text-ink2 border-rule"}`}>
+              className={`tap shrink-0 rounded-full border px-3 text-[13px] ${filter === f.id ? "bg-accent text-on-accent border-accent" : "bg-card text-ink2 border-rule"}`}>
               {f.label} <span className="mono text-[11px] opacity-75">{count(f.id)}</span>
             </button>
           ))}

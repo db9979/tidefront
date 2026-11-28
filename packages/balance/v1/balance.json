@@ -589,7 +589,8 @@
       "contract": 2, "contractMaxPerDay": 4, "gesuch": 5, "feePer": 1000, "feePoint": 1, "feeMaxPerDay": 3,
       "help": 2, "helpPairFactors": [1, 0.5, 0.25, 0], "helpPairDays": 7,
       "cartelHold": 1, "cartelHoldMinBoats": 6, "cartelHoldMaxPerWeek": 4,
-      "weakRaid": -8, "penalty": -10, "pactBreak": -15, "pactBreakHours": 48, "blockadePerDay": -3,
+      "worldEvent": 4, "worldEventMinShare": 0.05, "worldEventMaxPerWeek": 8,
+      "weakRaid": -8, "penalty": -10, "pactBreak": -15, "pactBreakHours": 48, "blockadePerDay": -3, "minesPerDay": -3,
       "protectionDays": 7, "notoriousBounty": 0.1, "aechtungHours": 72, "aechtungBounty": 0.2
     },
     "ansehen": {

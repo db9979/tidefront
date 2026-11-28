@@ -2,7 +2,7 @@
 // Transport, Stationierung, Allianz, Pakt in den letzten Tagen) und der Stempel report.pvp, den storeReport bzw.
 // storeNavalReport jedem Kampfbericht zwischen zwei Spielern beim Kampf mitgibt. Die Wertung (scoring.ts) liest
 // daraus Kopfgeld und Mutfaktor; die Paarbremse leitet sie aus der Reihenfolge der Berichte ab.
-import { and, eq, gte, inArray, or, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, lte, or, sql } from "drizzle-orm";
 import { pvpOf, pvpStamp, type PvpStamp } from "@tidefront/game-core";
 import { tables, type DbOrTx, type Tx } from "@tidefront/db";
 import { balance } from "./context.ts";
@@ -95,7 +95,7 @@ export async function colluded(db: DbOrTx, a: number, b: number, atMs: number): 
   }
   const both = [a, b];
   const [offer] = await db.select({ id: tables.playerOffer.id }).from(tables.playerOffer).where(and(
-    eq(tables.playerOffer.status, "accepted"), gte(tables.playerOffer.closedAt, since),
+    eq(tables.playerOffer.status, "accepted"), gte(tables.playerOffer.closedAt, since), lte(tables.playerOffer.closedAt, new Date(atMs)), // bis atMs (Ruf rechnet rückwirkend)
     inArray(tables.playerOffer.sellerId, both), inArray(tables.playerOffer.buyerId, both),
     sql`${tables.playerOffer.sellerId} <> ${tables.playerOffer.buyerId}`,
   )).limit(1);

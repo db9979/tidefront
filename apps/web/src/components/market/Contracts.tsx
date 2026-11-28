@@ -122,7 +122,7 @@ function MineRow({ c, now, busy, onCancel, onWithdraw }: { c: Mine & { more: num
         {c.delivery === "konvoi" && <span>Konvoi über die Seewege{c.deliveryId && c.closedAtMs ? " – unterwegs bzw. eingelaufen (Karte)" : ""}</span>}
         {c.deliveredQty !== null && c.status !== "erfuellt" && <span>geliefert {fmtNum(c.deliveredQty)}</span>}
         {c.penaltyCredits > 0 && <span className="text-siegel">verfallen {kr(c.penaltyCredits)}</span>}
-        {!c.counts && <span>zählt nicht für Erfolge (verbundene Spieler)</span>}
+        {!c.counts && <span>zählt nicht für Erfolge und Ruf (verbundene Spieler)</span>}
       </div>
       {running && !confirm && (
         <div className="flex justify-end mt-1">

@@ -90,11 +90,13 @@ async function fightBase(tx: Tx, parts: Part[], joint: ReturnType<typeof combine
       eq(tables.battleReport.defenderBaseId, target.id),
       gt(tables.battleReport.createdAt, new Date(due - balance.loot.repeatWindowHours * HOUR_MS)),
     ));
-  let weak = false;
+  // Schwachziel je Teilnehmer (Ruf: Sammelangriff gegen Schwächere wie ein Überfall, report.weakBy).
+  const weakBy: number[] = [];
   for (const p of parts) {
     const origin = p.mission.baseId ? await readBase(tx, p.mission.baseId) : null;
-    if (origin && isWeakTarget(baseStrength(origin.state), baseStrength(defenderBase), balance) && !(await atWar(tx, p.playerId, target.playerId, due))) weak = true;
+    if (origin && isWeakTarget(baseStrength(origin.state), baseStrength(defenderBase), balance) && !(await atWar(tx, p.playerId, target.playerId, due))) weakBy.push(p.playerId);
   }
+  const weak = weakBy.length > 0;
   const attacker = { ...joint, priorAttacksInWindow: prior?.n ?? 0, weakTarget: weak };
   const defender: DefenderInput = defenderFromBase(defenderBase, balance, targetMods);
   const guests = await stationedGuests(tx, target.id); // stationierte Verbündete verteidigen mit
@@ -103,7 +105,7 @@ async function fightBase(tx: Tx, parts: Part[], joint: ReturnType<typeof combine
   if (!res.ok) throw new Error(`battle: ${res.code}`);
   const [owner] = await tx.select({ name: tables.player.name }).from(tables.player).where(eq(tables.player.id, target.playerId));
   notify.push([[target.playerId], "base"], [[target.playerId], "reports"], [[target.playerId], "missions"]);
-  const extra: Record<string, unknown> = { protectedPerResource: defender.protectedPerResource ?? 0, seed };
+  const extra: Record<string, unknown> = { protectedPerResource: defender.protectedPerResource ?? 0, seed, ...(weak ? { weakBy: [...new Set(weakBy)] } : {}) };
   return {
     kind: "sammelangriff", title: `Sammelangriff auf ${target.name}`, defenderPlayerId: target.playerId, defenderBaseId: target.id, nestId: null,
     defenderName: owner?.name ?? "?", report: res.report, loot: res.report.loot, extra,

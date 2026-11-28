@@ -29,6 +29,7 @@ import { ReturnCard, useLageAck } from "./ReturnCard.tsx";
 import { BuildAdvice, FirstSteps, useBeforeFirstWin, useNewcomer } from "./NextStep.tsx";
 import { NextVisit } from "./NextVisit.tsx"; // UX-0.43 B8: Nächster lohnender Besuch mit „Erinnern“
 import { LagePost, useUnreadPost } from "./LagePost.tsx"; // UX-0.43 C3: Post mit „Antworten“
+import { LageInvite } from "./LageInvite.tsx"; // Spieler ohne Allianz einladen (Führung mit freien Plätzen)
 
 const RECENT = 5;
 const REPORT_ICON: Record<string, string> = { ueberfall: "ueberfall", kartell: "kartell", aufklaerung: "aufklaerung", transport: "transport", spionage: "spionage", sabotage: "sabotage", konvoi: "konvoi", blockade: "blockade", minen: "mine", patrouille: "patrouille", satellit: "satellit", sichtung: "sichtung" };
@@ -157,6 +158,7 @@ export function LageTab({ onShowOnMap, unreadMsgs, seenReport, quests: questBar,
           {waiting.every((x) => x.kind === "belohnung") && <LagePost rows={post} onOpen={() => nav.go({ to: "meldungen", sub: "nachrichten" })} />}
         </LageGroup>
       )}
+      {!newcomer && <LageInvite />}
       {beforeWin && <FirstSteps base={base} onGuide={onGuide} />}
       {!newcomer && <BuildAdvice advice={lage.data.advice} />}
       <NextVisit visit={lage.data.visit} nowMs={now} />

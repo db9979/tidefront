@@ -4,7 +4,7 @@ import { fmtDuration } from "../../lib/time.ts";
 import { Icon } from "../../icons.tsx";
 import { changePct, refPct, series, signed, trend, DAY, TONE_TEXT, type MarketRes } from "./calc.ts";
 
-const STROKE = { up: "#2f6b47", down: "#a8331f", flat: "#4f5b69" } as const;
+const STROKE = { up: "var(--tf-moos)", down: "var(--tf-siegel)", flat: "var(--tf-ink2)" } as const;
 
 export function PriceBoard({ resources, selected, onSelect, nowMs, halfLife }: {
   resources: MarketRes[];
@@ -70,7 +70,7 @@ export function Spark({ r, nowMs, halfLife, tone }: { r: MarketRes; nowMs: numbe
   return (
     <svg viewBox="0 0 120 32" className="w-full h-8 mt-1.5" preserveAspectRatio="none" aria-hidden="true">
       <path d={`${d} L120,16 L0,16 Z`} fill={STROKE[tone]} opacity="0.14" />
-      <line x1="0" x2="120" y1="16" y2="16" stroke="#4f5b69" strokeDasharray="3 3" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+      <line x1="0" x2="120" y1="16" y2="16" stroke="var(--tf-ink2)" strokeDasharray="3 3" strokeWidth="1" vectorEffect="non-scaling-stroke" />
       <path d={d} fill="none" stroke={STROKE[tone]} strokeWidth="1.8" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
     </svg>
   );

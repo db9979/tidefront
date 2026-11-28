@@ -287,7 +287,7 @@ export function AdmiralPick({ value, onChange }: { value: number | null; onChang
 }
 
 type ReportSide = {
-  /** Gegnerischer Admiral im Spielerkampf: nur Name und Rang (Server blendet den Rest aus). */
+  /** Gegnerischer Admiral im Spielerkampf: nur Name und Rang (Server blendet den Rest aus); fate nur für den Sieger. */
   hidden?: boolean;
   name: string; rankName: string; specs: { id: string; name: string }[]; lines: Line[]; xpGain: number; xp: number;
   promoted: string | null; lossShare: number; roll: number | null; fate: string; until: number | null;
@@ -309,7 +309,10 @@ export function AdmiralReport({ d, names }: { d: ReportData; names: [string, str
           <div key={who}>
             <div className="font-display text-[11px] uppercase tracking-[0.12em] text-see">{who}</div>
             {!s ? <div className="text-xs text-ink2">ohne Admiral</div> : s.hidden ? (
-              <div><strong className="font-serif">{s.rankName} {s.name}</strong> <span className="text-xs text-ink2">(Einfluss geheim)</span></div>
+              <div>
+                <strong className="font-serif">{s.rankName} {s.name}</strong> <span className="text-xs text-ink2">(Einfluss geheim)</span>
+                {s.fate ? <div className={`text-[11.5px] ${s.fate === "unversehrt" ? "" : "text-siegel"}`} data-testid="admiral-fate-opponent">Schicksal: {FATE[s.fate] ?? s.fate}{s.until ? ` bis ${fmtTime(s.until)}` : ""}</div> : null}
+              </div>
             ) : (
               <>
                 <div><strong className="font-serif">{s.rankName} {s.name}</strong> <span className="text-xs text-ink2">({s.specs.map((x) => x.name).join(", ")})</span></div>

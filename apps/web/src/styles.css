@@ -1,74 +1,99 @@
 @import "tailwindcss";
 
-/* Stil „Seekarte“: Admiralitätskarte – Papier, marineblaue Tinte, Siegelrot für Handlung.
-   Die alten Farbnamen (navy, slate, sea, brass …) bleiben als Schlüssel bestehen und zeigen auf die neue Palette,
-   damit alle Bildschirme mitziehen. navy = Papiertöne (hell), slate = Tinte (dunkel). */
+@import "./theme.css";
+
+/* Stil „Seekarte 2.0“: helles Papier bzw. Nachtkarte, Marinetinte, Akzentblau für Handlung, Siegelrot für Alarm.
+   Alle Farbklassen zeigen auf die Tokens aus theme.css (hell/dunkel) – die alten Namen (navy, slate, sea, brass,
+   red, emerald …) bleiben als Schlüssel bestehen, damit alle Bildschirme mitziehen. navy = Papiertöne, slate = Tinte. */
+@theme inline {
+  --color-paper: var(--tf-paper);
+  --color-card: var(--tf-card);
+  --color-inset: var(--tf-inset);
+  --color-track: var(--tf-track);
+  --color-plate: var(--tf-plate);
+  --color-field: var(--tf-field);
+  --color-ink: var(--tf-ink);
+  --color-ink2: var(--tf-ink2);
+  --color-rule: var(--tf-rule);
+  --color-rule2: var(--tf-rule2);
+  --color-accent: var(--tf-accent);
+  --color-on-accent: var(--tf-on-accent);
+  --color-accent-ink: var(--tf-accent-ink);
+  --color-siegel: var(--tf-siegel);
+  --color-siegel-bg: var(--tf-siegel-bg);
+  --color-siegel-ink: var(--tf-siegel-ink);
+  --color-see: var(--tf-see);
+  --color-moos: var(--tf-moos);
+  --color-moos-bg: var(--tf-moos-bg);
+  --color-moos-line: var(--tf-moos-line);
+  --color-messing: var(--tf-messing);
+  --color-brass: var(--tf-brass);
+  --color-warn: var(--tf-warn);
+  --color-warn-ink: var(--tf-warn-ink);
+  --color-on-strong: var(--tf-on-strong);
+  --color-nav-sel: var(--tf-nav-sel);
+  --color-head: var(--tf-head);
+  --color-head-ink: var(--tf-head-ink);
+  --color-head-muted: var(--tf-head-muted);
+
+  --color-navy-950: var(--tf-inset);
+  --color-navy-900: var(--tf-paper);
+  --color-navy-800: var(--tf-card);
+  --color-navy-700: var(--tf-track);
+  --color-navy-600: var(--tf-rule2);
+
+  --color-slate-50: var(--tf-ink);
+  --color-slate-100: var(--tf-ink);
+  --color-slate-200: var(--tf-ink);
+  --color-slate-300: var(--tf-ink);
+  --color-slate-400: var(--tf-ink2);
+  --color-slate-500: var(--tf-ink2);
+  --color-slate-600: var(--tf-ink2);
+  --color-slate-700: var(--tf-ink);
+  --color-slate-800: var(--tf-ink);
+  --color-slate-900: var(--tf-ink);
+  --color-slate-950: var(--tf-ink);
+
+  --color-sea-300: var(--tf-see);
+  --color-sea-400: var(--tf-see);
+  --color-sea-500: var(--tf-see);
+  --color-brass-300: var(--tf-messing);
+  --color-brass-400: var(--tf-messing);
+  --color-brass-500: var(--tf-messing);
+
+  --color-red-100: var(--tf-siegel);
+  --color-red-200: var(--tf-siegel);
+  --color-red-300: var(--tf-siegel);
+  --color-red-400: var(--tf-siegel);
+  --color-red-500: var(--tf-siegel);
+  --color-red-600: var(--tf-siegel);
+  --color-red-700: var(--tf-siegel);
+  --color-red-800: var(--tf-siegel-ink);
+  --color-red-900: var(--tf-siegel-ink);
+  --color-red-950: var(--tf-siegel-bg);
+
+  --color-emerald-300: var(--tf-moos);
+  --color-emerald-400: var(--tf-moos);
+  --color-emerald-500: var(--tf-moos);
+  --color-emerald-600: var(--tf-moos);
+  --color-emerald-700: var(--tf-moos);
+  --color-emerald-950: var(--tf-moos-bg);
+  --color-green-300: var(--tf-moos);
+
+  --color-amber-300: var(--tf-messing);
+  --color-orange-300: var(--tf-warn-ink);
+}
+
 @theme {
-  --color-paper: #f4eee1;
-  --color-card: #fbf8f0;
-  --color-inset: #efe7d5;
-  --color-ink: #18273a;
-  --color-ink2: #4f5b69;
-  --color-rule: #d5cab2;
-  --color-siegel: #a8331f;
-  --color-see: #2d5b7a;
-  --color-moos: #2f6b47;
-  --color-messing: #7e5a1e;
-
-  --color-navy-950: #efe7d5;
-  --color-navy-900: #f4eee1;
-  --color-navy-800: #fbf8f0;
-  --color-navy-700: #ebe2ce;
-  --color-navy-600: #cbbe9f;
-
-  --color-slate-50: #18273a;
-  --color-slate-100: #18273a;
-  --color-slate-200: #1f2f43;
-  --color-slate-300: #2b3a4c;
-  --color-slate-400: #4f5b69;
-  --color-slate-500: #59636f;
-  --color-slate-600: #67624f; /* ≥ 4,5:1 auf allen Papiertönen (vorher #8b8676 ≈ 3,2:1) */
-  --color-slate-700: #2b3a4c;
-  --color-slate-800: #22303f;
-  --color-slate-900: #18273a;
-  --color-slate-950: #101a27;
-
-  --color-sea-300: #2d5b7a;
-  --color-sea-400: #2d5b7a;
-  --color-sea-500: #244b66;
-  --color-brass-300: #7e5a1e;
-  --color-brass-400: #8a6424;
-  --color-brass-500: #7a5a1f;
-
-  --color-red-100: #a8331f;
-  --color-red-200: #a8331f;
-  --color-red-300: #a8331f;
-  --color-red-400: #a8331f;
-  --color-red-500: #a8331f;
-  --color-red-600: #982d1b;
-  --color-red-700: #8e2a18;
-  --color-red-800: #7a2414;
-  --color-red-900: #6a1f12;
-  --color-red-950: #f5e2d9;
-
-  --color-emerald-300: #2f6b47;
-  --color-emerald-400: #2f6b47;
-  --color-emerald-500: #2f6b47;
-  --color-emerald-600: #2a6040;
-  --color-emerald-700: #245536;
-  --color-emerald-950: #e3ecdf;
-
-  --color-amber-300: #7e5a1e;
-  --color-orange-300: #8a4a14;
-
-  --radius-lg: 3px;
-  --radius-xl: 4px;
-  --radius-2xl: 4px;
-  --radius-3xl: 8px;
+  /* Kartenformen 2.0: 6 px für Karten und Knöpfe, 8 px für große Knöpfe und Bildfelder. */
+  --radius-lg: 6px;
+  --radius-xl: 6px;
+  --radius-2xl: 8px;
+  --radius-3xl: 16px;
   --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
   --font-display: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
 html, body, #root { height: 100%; }
@@ -85,10 +110,11 @@ body {
   overflow-wrap: break-word;
   -webkit-hyphens: auto;
   hyphens: auto;
-  background-color: var(--color-paper);
-  /* Papierfaser: eine kleine Rauschkachel, einmal gerastert und gekachelt. */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .18 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Seekarte 2.0: glatte Flächen statt Papierfaser. */
+  background-color: var(--tf-paper);
+  line-height: 1.45;
 }
+html { background-color: var(--tf-paper); }
 input, select, button, textarea { font: inherit; }
 /* Zahlen, Codes und Eingaben nie trennen. */
 .mono, input, textarea, code, pre { -webkit-hyphens: manual; hyphens: manual; }
@@ -99,8 +125,8 @@ main :where(.mono, code, button) { hyphens: manual; -webkit-hyphens: manual; }
 nav, button, [role="tab"], h1, h2, h3, .font-display { -webkit-hyphens: manual; hyphens: manual; }
 [role="tab"] { white-space: nowrap; }
 input, select, textarea { color: var(--color-ink); }
-::placeholder { color: #6b7380; }
-:focus-visible { outline: 2px solid var(--color-see); outline-offset: 2px; }
+::placeholder { color: var(--tf-placeholder); }
+:focus-visible { outline: 2px solid var(--tf-accent); outline-offset: 2px; }
 .tap { min-height: 44px; min-width: 44px; }
 
 /* Beschriftungen in Versalien: Plex Sans halbfett, gesperrt (wie die Legende einer Seekarte). */
@@ -109,56 +135,74 @@ input, select, textarea { color: var(--color-ink); }
 .font-serif, h1.font-display, h2.font-display.text-lg, h2.font-display.text-xl {
   font-family: var(--font-serif); font-weight: 600; letter-spacing: -0.005em; text-transform: none;
 }
+/* Abschnittstitel 2.0 (Karten, Lage-Gruppen): Fraunces 18 px, Tinte. */
+.tf-h2 { font-family: var(--font-serif); font-weight: 600; font-size: 18px; line-height: 1.25; letter-spacing: -0.005em; color: var(--tf-ink); text-transform: none; }
+/* Zentral für alle Bildschirme: Abschnittstitel, die noch als kleine Versal-Beschriftung (h2.font-display.uppercase)
+   gesetzt sind, erscheinen als Fraunces-Titel; Knöpfe in normaler Schreibung statt Versalien. */
+h2.font-display.uppercase { font-family: var(--font-serif); font-size: 18px; font-weight: 600; line-height: 1.25; letter-spacing: -0.005em; text-transform: none; color: var(--tf-ink); }
+button.font-display.uppercase { font-family: var(--font-sans); text-transform: none; letter-spacing: 0.02em; font-weight: 600; }
+/* Kleine Versal-Beschriftung (JETZT, STUFE 2, KOSTEN AUSBAU). */
+.tf-label { font-family: var(--font-sans); font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--tf-ink2); }
+/* Große Kennzahl (Gebäudeblatt). */
+.tf-figure { font-family: var(--font-mono); font-weight: 500; font-size: 22px; line-height: 1.2; }
 .mono { font-family: var(--font-mono); font-weight: 500; }
 
-/* Fläche: Karte auf Papier, feine Tintenlinie. */
-.panel { background: var(--color-card); border: 1px solid var(--color-rule); box-shadow: 0 1px 0 rgba(24, 39, 58, 0.04); }
-/* Kopf eines Panels: doppelte Tintenlinie oben. */
-.brass-edge { border-top: 3px double var(--color-ink); }
-.rule-double { border-bottom: 3px double var(--color-ink); }
-.btn-primary { background: var(--color-ink); color: var(--color-paper); border: 1px solid var(--color-ink); }
-.btn-primary:active { background: #24384f; }
-.btn-danger { background: var(--color-siegel); color: #fff; border: 1px solid var(--color-siegel); }
-.btn-danger:active { background: #8e2a18; }
-.btn-secondary { background: transparent; color: var(--color-ink); border: 1px solid var(--color-ink); }
-.btn-secondary:active { background: var(--color-inset); }
+/* Fläche: Karte (6 px, feine Linie). */
+.panel { background: var(--tf-card); border: 1px solid var(--tf-rule); }
+/* Kopf eines Panels: feste Tintenlinie oben (2.0: 2 px statt doppelt). */
+.brass-edge { border-top: 2px solid var(--tf-ink); }
+.rule-double { border-bottom: 2px solid var(--tf-ink); }
+/* Knöpfe 2.0: Akzent gefüllt, Umriss in Akzent, leise mit feiner Linie; halbfett, normale Schreibung. */
+.btn-primary { background: var(--tf-accent); color: var(--tf-on-accent); border: 1px solid var(--tf-accent); font-weight: 600; }
+.btn-primary:active { filter: brightness(0.9); }
+.btn-danger { background: var(--tf-siegel); color: var(--tf-on-strong); border: 1px solid var(--tf-siegel); font-weight: 600; }
+.btn-danger:active { filter: brightness(0.9); }
+.btn-secondary { background: transparent; color: var(--tf-accent-ink); border: 1px solid var(--tf-accent); font-weight: 600; }
+.btn-secondary:active { background: var(--tf-inset); }
 /* Leiser Knopf (Nebenaktionen wie „alle zeigen“, „ändern“): Rahmen statt unterstrichenem Link. */
-.btn-quiet { background: var(--color-card); color: var(--color-ink); border: 1px solid var(--color-rule); }
-.btn-quiet:active { background: var(--color-inset); }
-.field { background: #fffdf8; border: 1px solid var(--color-rule); color: var(--color-ink); }
-.field:focus { border-color: var(--color-ink); }
+.btn-quiet { background: var(--tf-card); color: var(--tf-ink); border: 1px solid var(--tf-rule); }
+.btn-quiet:active { background: var(--tf-inset); }
+.field { background: var(--tf-field); border: 1px solid var(--tf-rule2); color: var(--tf-ink); }
+.field:focus { border-color: var(--tf-accent); }
+select.field, select { background-color: var(--tf-field); color: var(--tf-ink); }
+/* Gepunkteter Trenner zwischen Zeilen einer Karte. */
+.tf-dots { border-top: 1px dotted var(--tf-rule2); }
+/* Fortschrittsbalken 2.0: 5 px, gerundet, Bahn in track. */
+.tf-track { background: var(--tf-track); border-radius: 3px; overflow: hidden; }
+/* Hinweiszeile mit Messinglinie links (Gezeit, Ausbaubild). */
+.tf-note { border-left: 3px solid var(--tf-brass); padding-left: 10px; }
 
-@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(168, 51, 31, 0.45); } 100% { box-shadow: 0 0 0 8px rgba(168, 51, 31, 0); } }
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--tf-siegel) 45%, transparent); } 100% { box-shadow: 0 0 0 8px transparent; } }
 .pulse { animation: pulse-ring 2s ease-out infinite; }
 @keyframes slide-up { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 .sheet-in { animation: slide-up 220ms cubic-bezier(0.2, 0.7, 0.2, 1); }
 /* Laufender Fortschritt: schräge Schraffur. */
-.stripes { background-image: repeating-linear-gradient(135deg, rgba(251, 248, 240, 0.35) 0 2px, transparent 2px 6px); }
-.hatch { background-image: repeating-linear-gradient(135deg, rgba(24, 39, 58, 0.16) 0 1px, transparent 1px 4px); }
+.stripes { background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--tf-card) 35%, transparent) 0 2px, transparent 2px 6px); }
+.hatch { background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--tf-ink) 16%, transparent) 0 1px, transparent 1px 4px); }
 /* Hervorgehobene Kachel: innerer Seeblau-Rahmen. */
-.reticle { position: relative; box-shadow: inset 0 0 0 1px var(--color-see); border-color: var(--color-see) !important; }
+.reticle { position: relative; box-shadow: inset 0 0 0 1px var(--tf-accent); border-color: var(--tf-accent) !important; }
 .reticle::before, .reticle::after { content: none; }
 /* Raute als Aufzählungszeichen (Logbuch). */
 .diamond { width: 9px; height: 9px; transform: rotate(45deg); display: inline-block; flex: none; }
 
 
 /* Börse: Tickerband (Tinte mit Papierschrift), Kurstafel und Kurszettel. */
-.ticker { background: var(--color-ink); color: var(--color-paper); }
-.ticker-up { color: #a6dbb7; }
-.ticker-down { color: #f3a99a; }
+.ticker { background: var(--tf-head); color: var(--tf-head-ink); }
+.ticker-up { color: var(--tf-head-good); }
+.ticker-down { color: var(--tf-head-alarm); }
 .ticker-track { display: flex; width: max-content; animation: ticker-run 38s linear infinite; }
 .ticker:hover .ticker-track, .ticker:focus-within .ticker-track { animation-play-state: paused; }
 @keyframes ticker-run { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 /* Kurszettel: gezackter Abriss oben und unten. */
-.slip { background: #fffdf8; border-left: 1px solid var(--color-rule); border-right: 1px solid var(--color-rule); position: relative; }
+.slip { background: var(--tf-field); border-left: 1px solid var(--tf-rule); border-right: 1px solid var(--tf-rule); position: relative; }
 .slip::before, .slip::after { content: ""; position: absolute; left: 0; right: 0; height: 6px;
-  background: radial-gradient(circle at 4px 6px, transparent 3px, #fffdf8 3.5px) 0 0 / 8px 6px repeat-x; }
+  background: radial-gradient(circle at 4px 6px, transparent 3px, var(--tf-field) 3.5px) 0 0 / 8px 6px repeat-x; }
 .slip::before { top: -6px; transform: scaleY(-1); }
 .slip::after { bottom: -6px; }
-.dotted-row { border-bottom: 1px dotted var(--color-rule); }
+.dotted-row { border-bottom: 1px dotted var(--tf-rule2); }
 
 /* Stufenbilder der Gebäude: Bauplan als Blaupause, dezentes Einblenden beim Aufstieg in einen neuen Abschnitt. */
-.tf-plan path, .tf-plan rect, .tf-plan circle { fill: none; stroke: var(--color-see); stroke-width: 1; stroke-dasharray: 2.4 1.8; }
+.tf-plan path, .tf-plan rect, .tf-plan circle { fill: none; stroke: var(--tf-art-see); stroke-width: 1; stroke-dasharray: 2.4 1.8; }
 @keyframes tf-grow { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
 .tf-grow { animation: tf-grow 600ms ease-out; }
 /* Bewegte Gebäude (building-art/motion.tsx): nur transform/opacity; Ursprung je Element per transform-origin. */
@@ -250,6 +294,6 @@ input, select, textarea { color: var(--color-ink); }
 /* Lage (UX 0.43, L-4): Abholen-Rückmeldung steigt kurz auf; Hervorhebung „LOS“/Empfohlen (B5). */
 @keyframes tf-claim { 0% { transform: translateY(6px) scale(0.96); opacity: 0; } 40% { transform: translateY(-3px) scale(1.03); opacity: 1; } 100% { transform: none; opacity: 1; } }
 .tf-claim { animation: tf-claim 600ms cubic-bezier(0.2, 0.7, 0.2, 1); }
-@keyframes tf-flash { 0%, 100% { box-shadow: 0 0 0 0 rgba(31, 94, 130, 0); } 30% { box-shadow: 0 0 0 4px rgba(31, 94, 130, 0.45); } }
+@keyframes tf-flash { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 30% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--tf-accent) 45%, transparent); } }
 .tf-flash { animation: tf-flash 1.4s ease-out 2; }
 @media (prefers-reduced-motion: reduce) { .tf-claim, .tf-flash { animation: none !important; } }

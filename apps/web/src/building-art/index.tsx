@@ -72,8 +72,8 @@ export function BuildingArt({ id, level, size = 72, className, live }: { id: str
 export function BuildingArtTile({ id, level, size = 56 }: { id: string; level: number; size?: number }) {
   return (
     <div
-      className="shrink-0 grid place-items-center bg-[#f6f1e5] border border-rule"
-      style={{ width: size, height: Math.round((size * 80) / 96) + 4, borderRadius: 3, boxShadow: `inset 3px 0 0 ${MESSING}` }}
+      className="shrink-0 grid place-items-center bg-plate border border-rule"
+      style={{ width: size, height: Math.round((size * 80) / 96) + 4, borderRadius: 6, boxShadow: `inset 3px 0 0 ${MESSING}` }}
     >
       <BuildingArt id={id} level={level} size={size - 6} />
     </div>

@@ -57,11 +57,13 @@ function ProposalRow({ p, base, now, busy, onAccept }: { p: Proposal; base: Base
         <Icon id={p.resource} size={18} />
         <strong className="flex-1 min-w-0 truncate">{p.from}: {p.side === "buy" ? "liefert dir" : "kauft von dir"} {fmtNum(p.qty)} {label(p.resource)}</strong>
         {p.personal && <Badge tone="sea">an dich</Badge>}
+        {!p.counts && <Badge tone="brass">zählt nicht für Erfolge</Badge>}
       </div>
       <div className="text-xs text-ink2 mt-0.5 flex flex-wrap gap-x-3">
         <span className="mono">{fmtNum(p.unitPrice, 3)} je Einheit · {kr(p.totalCredits)}</span>
         <span>fällig {when(p.dueAtMs, now)} Uhr</span>
         <span>{p.side === "buy" ? "Anzahlung" : "Pfand"} {kr(p.securityCredits)}</span>
+        {!p.counts && <span data-contract-not-counting>Ihr seid verbunden (Allianz, Pakt oder Handel in den letzten Tagen): erlaubt, zählt aber nicht für Erfolge, Tagesbefehle und Ruf.</span>}
         {!p.inBand && <span className="text-siegel">Preis außerhalb des Bands – nicht mehr annehmbar</span>}
         {p.overLimit && (
           <span className="text-siegel" data-contract-over-limit>
@@ -117,7 +119,7 @@ function ProposeForm({ base, data }: { base: BaseData; data: ContractsData }) {
       <div className="flex rounded-lg bg-navy-950/70 p-0.5 mb-2" role="radiogroup" aria-label="Richtung">
         {(["sell", "buy"] as const).map((v) => (
           <button key={v} type="button" role="radio" aria-checked={side === v} onClick={() => setSide(v)}
-            className={`tap flex-1 rounded-md text-sm font-semibold ${side === v ? "bg-ink text-paper" : "text-slate-400"}`}>{v === "sell" ? "Ich liefere" : "Ich kaufe"}</button>
+            className={`tap flex-1 rounded-md text-sm font-semibold ${side === v ? "bg-accent text-on-accent" : "text-slate-400"}`}>{v === "sell" ? "Ich liefere" : "Ich kaufe"}</button>
         ))}
       </div>
       <div className="grid grid-cols-[auto_1fr] gap-2 items-center text-sm">

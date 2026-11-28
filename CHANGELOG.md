@@ -2,6 +2,15 @@
 
 Änderungen an TIDEFRONT, neueste zuerst. Die Version steht im Handbuch unten und auf dem Anmeldebildschirm.
 
+## 0.51.0 – 28.11.2026
+
+- Ruf: Teilnahme an Weltereignissen bringt Ruf (+4, höchstens +8 je Woche). Minen, die Spieler ohne Krieg treffen, und Sammelangriffe auf Schwächere kosten Ruf. Handel zwischen Menschen zählt, außer bei Absprache.
+- Lage: Allianzführung und Offiziere sehen „Spieler ohne Allianz – einladen“ mit einem Knopf zum Einladen.
+- Missionsplanung: Ist das Ziel gewählt, ist die Art eingeklappt; eine Schnellwahl (Überfall, Aufklärung, Kampagne, Spionage) bleibt sichtbar.
+- Morgenbericht und „Seit deinem letzten Besuch“ nennen die laufende oder kommende Gezeit.
+- Kampfbericht: Das Schicksal des gegnerischen Admirals sieht nur der Sieger.
+- Lieferverträge zwischen verbundenen Spielern (Allianz, Pakt, Handel) sind gekennzeichnet: Sie zählen nicht für Erfolge und Ruf.
+
 ## 0.50.0 – 28.11.2026
 
 Balance v1.38

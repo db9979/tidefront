@@ -139,6 +139,19 @@ test("Ruf: Deckel je Tag/Woche, Paarbremse der Hilfe, Anfängerschutz nur für A
   assert.deepEqual(blockadeDays(0, 2.5 * DAY, DAY), [0]);
 });
 
+test("Ruf: Weltereignis +4 (höchstens +8 je Woche), Minen −3 höchstens einmal je Tag, Anfängerschutz auch für Minen", () => {
+  assert.equal(R.worldEvent, 4);
+  assert.equal(R.minesPerDay, -3);
+  const w = rufAt([e(8, "weltereignis"), e(9, "weltereignis"), e(10, "weltereignis"), e(15, "weltereignis")], START, START + 15 * DAY + 2 * HOUR, R);
+  assert.equal(w.history.filter((x) => x.reason === "weltereignis").length, 3, "Woche 2: zwei, Woche 3: eins");
+  assert.equal(rufAt([e(8, "weltereignis")], START, START + 8 * DAY + 2 * HOUR, R).value, 4);
+  const m = rufAt([e(8, "minen"), e(8.2, "minen"), e(9, "minen")], START, START + 9 * DAY + 2 * HOUR, R);
+  assert.equal(m.history.filter((x) => x.reason === "minen").length, 2, "einmal je Tag");
+  assert.equal(m.history.find((x) => x.reason === "minen")!.delta, -3);
+  const prot = rufAt([e(1, "minen"), e(1, "weltereignis")], START, START + DAY + 3 * HOUR, R, START + 7 * DAY);
+  assert.deepEqual(prot.history.map((x) => x.reason), ["weltereignis"]);
+});
+
 // ---------------------------------------------------------------- Ächtung
 
 test("Ächtung: Option nur mit Berüchtigten, trifft nur Berüchtigte, Auszählung mit Quorum und Allianzdeckel", () => {

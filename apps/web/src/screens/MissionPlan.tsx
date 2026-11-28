@@ -86,6 +86,16 @@ const SENT_TEXT: Record<string, string> = {
   postenangriff: "Den Kampfbericht findest du nach der Ankunft unter „Meldungen“.",
 };
 
+/** Schnellwahl bei eingeklappter Art: zu einem Nest oder fremden Hafen die üblichen Alternativen (ohne die gewählte). */
+const QUICK_TYPES = ["ueberfall", "aufklaerung", "kampagne", "spionage"];
+function quickTypesFor(target: Target | null, map: { bases: { col: number; row: number; own?: boolean }[]; nests: { col: number; row: number }[] }, offered: readonly (typeof TYPES)[number][], type: PlanKind, hideAdvanced: boolean) {
+  if (!target || target.eventId || target.blockadeId || target.convoyId || target.fieldId || target.postId || target.expansion || target.naval || target.intelOp) return [];
+  const nest = map.nests.some((n) => n.col === target.col && n.row === target.row);
+  const foreign = map.bases.some((b) => b.col === target.col && b.row === target.row && !b.own);
+  if (!nest && !foreign) return [];
+  return offered.filter((t) => QUICK_TYPES.includes(t.id) && t.id !== type && (!hideAdvanced || BASIC_TYPES.has(t.id)) && (t.id !== "spionage" || foreign));
+}
+
 export function MissionPlan({ base, initialTarget, onClose, preset }: { base: BaseData; initialTarget: Target | null; onClose: () => void; onPickOnMap?: () => void; preset?: PlanPreset }) {
   const meta = useQuery({ ...trpc.meta.queryOptions(), staleTime: Infinity });
   const map = useQuery(trpc.world.map.queryOptions());
@@ -104,11 +114,12 @@ export function MissionPlan({ base, initialTarget, onClose, preset }: { base: Ba
   const [probeRate, setProbeRate] = useState<number | null>(null); // Probekampf gegen ein Nest (unter 10 %: Rückfrage)
   const [admiralId, setAdmiralId] = useState<number | null>(null); // Admirale
   const admiral = useAdmiralChoice(admiralId); // Admirale: Wirkung im Probekampf
-  // Art: nach der Auswahl auf eine Zeile mit „ändern“ eingeklappt (vorbelegt = schon gewählt).
+  // Art: nach der Auswahl auf eine Zeile mit „ändern“ eingeklappt (vorbelegt = schon gewählt; ist das Ziel schon
+  // gewählt, startet sie ebenfalls eingeklappt – mit Schnellwahl der passenden Arten, z. B. Kampagne vom Nestblatt).
   const [whyOpen, setWhyOpen] = useState(false); // „Was hilft?“ in der Vorschau
   const [barOpen, setBarOpen] = useState(false); // … und über der Aktionsleiste (grauer Knopf)
   const [moreTypes, setMoreTypes] = useState(false);
-  const [typeOpen, setTypeOpen] = useState(!preset?.type && !initialTarget?.naval && !initialTarget?.convoyId && !initialTarget?.expansion && !initialTarget?.intelOp && !initialTarget?.postId);
+  const [typeOpen, setTypeOpen] = useState(!preset?.type && !initialTarget);
   // Frische Bestände beim Öffnen
   useEffect(() => {
     void queryClient.invalidateQueries(trpc.base.pathFilter());
@@ -141,6 +152,7 @@ export function MissionPlan({ base, initialTarget, onClose, preset }: { base: Ba
   const offered = TYPES.filter((t) => (t.id !== "abfangen" || target?.convoyId) && (t.id !== "postenangriff" || target?.postId) && (!INTEL_OPS.has(t.id) || !!balance.intel?.patrol) && (t.id !== "besetzen" || target?.fieldId) && (t.id !== "verlegung" || base.bases.length > 1) && (t.id !== "gruendung" || base.bases.length < xRules.maxBases));
   const hideAdvanced = !moreTypes && base.isHome && base.bases.length === 1 && buildingLevel(base, "kommandozentrale") <= NEWBIE_KZ;
   const ownTarget = target ? base.bases.find((b) => b.col === target.col && b.row === target.row && b.id !== base.id) : undefined;
+  const quickTypes = quickTypesFor(target, map.data, offered, type, hideAdvanced);
   let cp = 0, troops = 0, space = 0, cargoCap = 0;
   for (const [id, n] of Object.entries(chosen)) {
     const d = balance.units[id];
@@ -178,13 +190,19 @@ export function MissionPlan({ base, initialTarget, onClose, preset }: { base: Ba
       {!preset && !initialTarget && <LastMission base={base} onApply={(m) => { const f = fitUnits(m.units, Object.fromEntries(base.units.map((u) => [u.id, u.home]))); setType(m.type as PlanKind); setTypeOpen(false); setTarget({ col: m.col, row: m.row }); setUnits(f.units); setNote(shortText(f.short)); }} />}
 
       <Card title="Art" right={!typeOpen ? <SmallButton className="-my-3" onClick={() => setTypeOpen(true)}>Ändern</SmallButton> : undefined}>
-        {!typeOpen ? (
+        {!typeOpen ? (<>
           <div className="flex items-center gap-2">
             <Icon id={type} size={30} />
             <span className="font-semibold">{TYPES.find((t) => t.id === type)!.text}</span>
             <span className="text-xs text-ink2 min-w-0 truncate">{TYPES.find((t) => t.id === type)!.hint}</span>
           </div>
-        ) : <>
+          {quickTypes.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 mt-2" data-testid="plan-quick-types">
+              <span className="text-xs text-ink2">Oder:</span>
+              {quickTypes.map((t) => <SmallButton key={t.id} className="h-9" onClick={() => setType(t.id)}>{t.text}</SmallButton>)}
+            </div>
+          )}
+        </>) : <>
         <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
           {offered.filter((t) => !hideAdvanced || BASIC_TYPES.has(t.id) || CONTEXT_TYPES.has(t.id) || t.id === type).map((t) => (
             <button key={t.id} type="button" onClick={() => { setType(t.id); setTypeOpen(false); }} className={`tap rounded-xl px-1 py-2 text-sm flex flex-col items-center gap-1 border ${type === t.id ? "border-sea-400 bg-sea-400/10 font-semibold reticle" : "border-navy-600 bg-navy-900"}`}>

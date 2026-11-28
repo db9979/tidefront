@@ -9,6 +9,7 @@ import { balance, GameError, marketBalance } from "./context.ts";
 import { marketRefs } from "./market-news.ts";
 import { balanceNow } from "./politik-core.ts"; // Weltpolitik: Tageslimit der Gezeit
 import { homeStorageCapacity, maxHarborLevel } from "./player-wide.ts";
+import { forgetRuf } from "./politik-ruf.ts"; // Ruf: Buchung verwirft den zwischengespeicherten Stand
 
 export const CONTRACT_EVENT = "contract_due";
 export type ContractRow = typeof tables.marketContract.$inferSelect;
@@ -110,6 +111,7 @@ export async function journal(tx: Tx, tradeId: string, tMs: number, lines: Line[
     tradeId, tMs, account, asset, amount: asset === "credits" ? amt(a) : a.toFixed(2),
   }));
   if (rows.length > 0) await tx.insert(tables.tradeLedger).values(rows);
+  forgetRuf(lines.map(([account]) => /^player:(\d+)$/.exec(account)?.[1]).filter((x): x is string => !!x).map(Number));
 }
 
 export const escrowAccount = (id: number) => `escrow:mc-${id}`;

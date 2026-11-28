@@ -399,11 +399,13 @@ function Game({ playerId, playerName, onLoggedOut }: { playerId: number; playerN
     // Desktop: Navigationsleiste links, Karte in der Mitte (immer geladen), rechts die Seitenleiste mit dem Reiter.
     return (
       <NavContext.Provider value={{ go: navTo, base: b, here }}>
-      <div className="h-full flex w-full" data-layout="desktop">
-        {nav}
-        <div className="flex-1 min-w-0 flex flex-col">
-          {resourceBar}
-          {tickerTop}
+      {/* Seekarte 2.0 (Entwurf S5Desktop): Kopfleiste über die volle Breite, darunter Leiste links, Karte, Seitenleiste. */}
+      <div className="h-full flex flex-col w-full" data-layout="desktop">
+        {resourceBar}
+        {tickerTop}
+        <div className="flex-1 min-h-0 flex">
+          {nav}
+          <div className="flex-1 min-w-0 flex flex-col">
           <div className="flex-1 min-h-0 flex">
             {/* Textansichten blenden die Karte aus (bleibt geladen, damit „Karte groß“ sofort da ist). */}
             <section className={`flex-1 min-w-0 relative ${textView && !mapActive ? "hidden" : ""}`} aria-label="Karte" data-testid="desktop-map">
@@ -411,15 +413,16 @@ function Game({ playerId, playerName, onLoggedOut }: { playerId: number; playerN
             </section>
             {!mapActive && (
               <main ref={mainScroll.ref} onScroll={mainScroll.onScroll} data-testid="desktop-side" data-text-view={textView ? "true" : undefined}
-                className={`${textView ? "flex-1 min-w-0" : "w-[min(540px,44vw)] shrink-0 border-l-[3px] border-double border-ink"} bg-paper overflow-y-auto overflow-x-hidden p-3 pb-8 scroll-pb-8`}>
+                className={`${textView ? "flex-1 min-w-0" : "w-[min(540px,44vw)] shrink-0 border-l border-rule"} bg-paper overflow-y-auto overflow-x-hidden p-3 pb-8 scroll-pb-8`}>
                 <div className={textView ? "mx-auto w-full max-w-[1180px] px-3" : ""}>
                   <Suspense fallback={<Loading cards={3} />}>{content}</Suspense><ActionBarHost />
                 </div>
               </main>
             )}
           </div>
-          {tickerBottom}
+          </div>
         </div>
+        {tickerBottom}
         {overlays}
       </div>
       </NavContext.Provider>

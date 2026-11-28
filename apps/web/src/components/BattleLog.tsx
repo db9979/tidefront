@@ -139,7 +139,7 @@ export function BattleLog({ b, names, role, protectedPerResource = null, salvage
       <section className="text-center pb-3 mb-3 border-b border-rule">
         <div className="font-display text-[11px] uppercase tracking-[0.22em] text-ink2">Kampfbericht · Logbuch</div>
         <div className="flex items-center gap-2 mx-10 mt-2" aria-hidden="true">
-          <i className="flex-1 border-t-[3px] border-double border-ink" /><span className="diamond bg-siegel" /><i className="flex-1 border-t-[3px] border-double border-ink" />
+          <i className="flex-1 border-t-2 border-ink" /><span className="diamond bg-siegel" /><i className="flex-1 border-t-2 border-ink" />
         </div>
         <h2 className={`font-serif italic text-[46px] leading-none mt-1.5 mb-1 ${won ? "text-ink" : "text-siegel"}`}>{won ? "Sieg" : "Niederlage"}</h2>
         <div className="font-serif text-[15px]">{names[0]} <em className="text-ink2">gegen</em> {names[1]}</div>

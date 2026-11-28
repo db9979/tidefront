@@ -20,10 +20,11 @@ export function clockOf(ms: number, nowMs: number): string {
 /** Gruppe mit Kopf; action steht rechts in der Kopfzeile (z. B. „Alle abholen“, UX 0.43 A1). */
 export function LageGroup({ title, count, testId, action, tone, children }: { title: string; count?: number; testId: string; action?: ReactNode; tone?: "alarm"; children: ReactNode }) {
   return (
-    <section className={`panel rounded-xl p-3.5 mb-3 ${tone === "alarm" ? "border-siegel border-l-4" : ""}`} data-testid={testId} aria-label={title}>
-      <div className="flex items-center gap-2 mb-1 min-h-8">
-        <h2 className={`font-display text-[11px] uppercase tracking-[0.16em] flex items-center gap-2 flex-1 min-w-0 ${tone === "alarm" ? "text-siegel" : "text-ink2"}`}>
-          {title}{count !== undefined && count > 0 && <span className="mono normal-case tracking-normal">{count}</span>}
+    // Seekarte 2.0: Karte mit Fraunces-Titel; Alarm als rot umrandete Alarmkarte auf zartem Rot (Entwurf S5Lage).
+    <section className={`rounded-xl p-3 mb-3 ${tone === "alarm" ? "border-2 border-siegel bg-siegel-bg" : "panel"}`} data-testid={testId} aria-label={title}>
+      <div className="flex items-center gap-2 mb-1 min-h-10">
+        <h2 className={`tf-h2 flex items-baseline gap-2 flex-1 min-w-0 ${tone === "alarm" ? "!text-siegel" : ""}`}>
+          {title}{count !== undefined && count > 0 && <span className="mono text-[13px] font-normal text-ink2">{count}</span>}
         </h2>
         {action}
       </div>
@@ -42,20 +43,20 @@ export function LageLine({ row, nowMs, onJump, onTap, past, unread }: { row: Lag
     <>
       <span className="shrink-0 mt-0.5"><Icon id={row.icon} size={24} /></span>
       <span className="flex-1 min-w-0">
-        <span className={`block text-sm leading-snug ${alarm ? "text-siegel font-semibold" : good ? "text-moos font-semibold" : ""} ${unread ? "font-semibold" : ""}`}>
+        <span className={`block text-[14px] leading-snug ${alarm ? "text-siegel font-semibold" : good ? "text-moos font-semibold" : ""} ${unread ? "font-semibold" : ""}`}>
           {unread && <span className="inline-block w-2 h-2 rounded-full bg-siegel mr-1.5 align-middle" aria-label="neu" />}
           <span data-lage-text>{row.text}</span>
         </span>
         {row.sub && <span className="block text-xs text-ink2 truncate">{row.sub}</span>}
         {share !== null && (
-          <span className="block mt-1 h-1.5 rounded-full bg-inset overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(share * 100)} aria-label="Fortschritt">
-            <span className={`block h-full ${alarm ? "bg-siegel" : "bg-see"}`} style={{ width: `${share * 100}%` }} />
+          <span className="block mt-1.5 h-[5px] tf-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(share * 100)} aria-label="Fortschritt">
+            <span className={`block h-full rounded-[3px] ${alarm ? "bg-siegel" : "bg-accent"}`} style={{ width: `${share * 100}%` }} />
           </span>
         )}
       </span>
       {row.atMs !== null && (
         <span className="text-right leading-tight shrink-0">
-          {!past && <span className={`block mono text-[13px] ${alarm ? "text-siegel" : ""}`}>{row.atMs <= nowMs ? "jetzt" : fmtDuration(row.atMs - nowMs)}</span>}
+          {!past && <span className={`block mono ${alarm ? "text-siegel text-[18px]" : "text-[13px]"}`}>{row.atMs <= nowMs ? "jetzt" : fmtDuration(row.atMs - nowMs)}</span>}
           <span className="block mono text-[11px] text-ink2">{clockOf(row.atMs, nowMs)}</span>
         </span>
       )}
@@ -63,7 +64,7 @@ export function LageLine({ row, nowMs, onJump, onTap, past, unread }: { row: Lag
   );
   const cls = "flex items-start gap-2.5 py-2 w-full text-left";
   return (
-    <li className="border-b border-dotted border-rule last:border-b-0" data-lage-row={row.kind} data-lage-key={row.key}>
+    <li className="border-b border-dotted border-rule2 last:border-b-0" data-lage-row={row.kind} data-lage-key={row.key}>
       {row.jump || onTap ? (
         <button type="button" className={`tap ${cls}`} onClick={() => (onTap ? onTap() : onJump(row.jump!))}>{body}</button>
       ) : (

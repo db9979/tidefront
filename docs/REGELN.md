@@ -225,7 +225,8 @@ Nach dem Kampf:
   Hafen (Quelle „Hafenkommandant“). Unterwegs, verwundet oder gefangen fehlt er daheim.
 - Erfahrung nur bei Sieg: zerstörte gegnerische Lebenspunkte / 60, 5 bis 120 je Kampf.
 - Nach einer Niederlage mit über 70 % verlorenen Lebenspunkten W20 aus dem Kampf-Seed: 1 gefallen, 2–5 gefangen (48 h
-  oder Lösegeld 1 500 Taler), 6–12 verwundet (12 h), sonst unversehrt. Bericht: eigener Admiral mit Einfluss, Erfahrung, Wurf; der Admiral eines Spieler-Gegners nur mit Name und Rang.
+  oder Lösegeld 1 500 Taler), 6–12 verwundet (12 h), sonst unversehrt. Bericht: eigener Admiral mit Einfluss, Erfahrung, Wurf; der Admiral eines Spieler-Gegners nur mit Name und Rang – sein
+  Schicksal (gefallen, gefangen, verwundet, unversehrt) sieht nur der Sieger (Bericht, Mail, Simulator-Übernahme).
 
 ## Freibeuter-Kartell
 
@@ -540,8 +541,8 @@ und bezahlt wird bei Fälligkeit. Gegenpartei ist ein KI-Spieler oder ein andere
   max(K, E)]` (±20 %), geprüft beim Angebot und bei der Annahme (`price_band`). Käufer zahlt den Preis, Verkäufer bekommt ihn
   abzüglich `baseFee` (4 %, Gebührentopf). **Paarbremse:** Börsenwert (Menge × Kurs beim Abschluss) aller Verträge eines Paars
   in 7 Tagen ≤ `player.pairWeekValue` (20.000; `pair_limit`). **Verbundene Spieler** (PvP-Absprache, `colluded`: Allianz,
-  Pakt, Handel, Transport, Stationierung in `collusionDays`) dürfen abschließen; der Vertrag zählt dann nicht für Erfolge und
-  Tagesbefehle. Jede Lieferung eines Spielervertrags verbindet das Paar (`pvp_ties`, 7 Tage: kein Kopfgeld). Angebote an
+  Pakt, Handel, Transport, Stationierung in `collusionDays`) dürfen abschließen; der Vertrag zählt dann nicht für Erfolge,
+  Tagesbefehle und Ruf (weder Gebühr noch Strafe); das Angebot ist für sie mit „zählt nicht für Erfolge“ gekennzeichnet. Jede Lieferung eines Spielervertrags verbindet das Paar (`pvp_ties`, 7 Tage: kein Kopfgeld). Angebote an
   einen bestimmten Spieler gehen nicht an KI-Spieler; öffentliche Angebote nimmt ein KI-Händler in seinem Zug an, wenn sie
   ihm mindestens 3 % gegenüber dem Kurs bringen und sein Lager es trägt.
 - **Erfolge und Tagesbefehle „Handel“:** zählen bei Lieferung, je Vertrag bzw. Tranche einmal, ab 500 Talern.

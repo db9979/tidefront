@@ -12,7 +12,7 @@ export const RUF_TEXT: Record<string, string> = { beruechtigt: "Berüchtigt", un
 const REASON: Record<string, string> = {
   vertrag: "KI-Liefervertrag erfüllt", gesuch: "Gesuch erfüllt", handel: "Gebühren im Handel", hilfe: "Kartell im fremden Hafen abgewehrt",
   kartell: "Konvoi/Feld gegen das Kartell gehalten", schwachziel: "Überfall auf ein Schwachziel", strafe: "Vertragsstrafe", paktbruch: "Paktbruch",
-  blockade: "Blockade eines Spielerhafens", zerfall: "Zerfall (5 % je Tag)",
+  blockade: "Blockade eines Spielerhafens", weltereignis: "Weltereignis bekämpft", minen: "Minen gegen einen Kapitän", zerfall: "Zerfall (5 % je Tag)",
 };
 const fmt1 = (x: number) => String(Math.round(x * 10) / 10).replace(".", ",").replace("-", "−");
 

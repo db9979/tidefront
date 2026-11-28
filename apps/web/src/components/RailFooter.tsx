@@ -10,8 +10,7 @@ function Entry({ id, label, icon, mark, current, onPick, keys }: { id: RailItem;
   return (
     <button type="button" onClick={() => onPick(id)} data-testid={`rail-${id}`} aria-current={current ? "page" : undefined}
       title={keys ? `${label} (Taste ${keys})` : label} aria-keyshortcuts={keys}
-      className={`tap relative flex flex-col items-center justify-center text-[10px] tracking-[-0.01em] leading-tight py-2 px-0.5 ${current ? "text-ink font-semibold" : "text-ink2"}`}>
-      {current && <span className="absolute -right-[3px] inset-y-[18%] w-[3px] bg-siegel" />}
+      className={`tap relative flex flex-col items-center justify-center text-[10.5px] tracking-[-0.01em] leading-tight py-2 px-0.5 rounded-2xl ${current ? "text-accent-ink font-semibold bg-nav-sel" : "text-ink2"}`}>
       {icon ? <Icon id={icon} size={22} /> : <span aria-hidden className="w-[22px] h-[22px] grid place-items-center font-serif text-lg leading-none">{mark}</span>}
       <span className="mt-0.5 whitespace-nowrap">{label}</span>
     </button>
