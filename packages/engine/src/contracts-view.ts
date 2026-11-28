@@ -87,7 +87,7 @@ export async function contractsView(engine: Engine, playerId: number, baseId?: n
     const prop = (propBaseId !== null ? await readBase(db, propBaseId) : null) ?? (await homeBaseOf(db, c.proposerId));
     // TST-02: Partner bekannt – echte Strecken (Konvoi Verkäufer → Käufer, Geleit vom Hafen des Käufers).
     const route = active && prop ? (iBuy ? buyerEscortRoute(active, prop) : buyerEscortRoute(prop, active)) : null;
-    const settleMs = Math.max(nowMs + 60_000, c.dueAt.getTime() - (route?.travelMs ?? 0));
+    const settleMs = Math.max(nowMs + 60_000, c.dueAt.getTime() - (route?.travelMs ?? 0)); // fest contracts.convoyHours
     const room = marketCore.contractWindowRoom(points.filter((x) => x.resource === c.resource), settleMs, windowLimit);
     open.push({
       route, room, overLimit: c.qty > room,
@@ -95,6 +95,7 @@ export async function contractsView(engine: Engine, playerId: number, baseId?: n
       resource: c.resource, qty: c.qty, unitPrice: iBuy ? c.buyerUnit : c.sellerUnit,
       totalCredits: (iBuy ? marketCore.ceilToCents(c.qty * c.buyerUnit) : marketCore.floorToCents(c.qty * c.sellerUnit)) / 100,
       securityCredits: marketCore.depositCents(c.qty, iBuy ? c.buyerUnit : c.sellerUnit, cfg.depositShare) / 100,
+      departsAtMs: settleMs, // Abfahrt beim Verkäufer (Fälligkeit − contracts.convoyHours)
       dueAtMs: c.dueAt.getTime(), offerUntilMs: c.offerUntil?.getTime() ?? null, course: c.course,
       inBand: await inBand(c),
       counts: counts.get(c.proposerId) ?? counts.set(c.proposerId, !(await colluded(db, playerId, c.proposerId, nowMs))).get(c.proposerId)!,

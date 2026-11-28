@@ -10,6 +10,7 @@ import { marketRefs } from "./market-news.ts";
 import { balanceNow } from "./politik-core.ts"; // Weltpolitik: Tageslimit der Gezeit
 import { homeStorageCapacity, maxHarborLevel } from "./player-wide.ts";
 import { forgetRuf } from "./politik-ruf.ts"; // Ruf: Buchung verwirft den zwischengespeicherten Stand
+import { travelMs } from "./player-trade.ts";
 
 export const CONTRACT_EVENT = "contract_due";
 export type ContractRow = typeof tables.marketContract.$inferSelect;
@@ -23,6 +24,16 @@ const DAY_MS = 86_400_000;
 export const RUNNING = ["offen", "nachfrist"];
 /** Zählen als offene Verträge des Spielers (eigene Angebote an Spieler eingeschlossen). */
 export const ACTIVE = ["angeboten", "offen", "nachfrist"];
+
+/**
+ * Fahrzeit eines Vertragskonvois (Verkäuferhafen → Käuferhafen): fest contracts.convoyHours (wie die Börse mit
+ * market.deliveryHours), damit die Ware zur Fälligkeit ankommt und erst convoyHours vorher den Hafen verlässt.
+ * Fehlt der Wert: alte Regel (Seeweg mit convoySpeedKmh).
+ */
+export function contractTravelMs(seller: { col: number; row: number }, buyer: { col: number; row: number }): number {
+  const h = contractsCfg()?.convoyHours;
+  return h !== undefined && h > 0 ? Math.round(h * HOUR_MS) : travelMs(seller, buyer);
+}
 
 export function contractsCfg(): marketCore.ContractsBalance | null {
   return marketCore.contractsOf(marketBalance);
