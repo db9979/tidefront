@@ -91,3 +91,37 @@ export async function claimAllIn(ctx: Ctx, playerId: number, allowLoss: boolean)
   ctx.notify.push([[playerId], "base"]);
   return { ok: true, claimed, rewards, lost, skipped };
 }
+
+export interface ClaimAllPreview {
+  /** So viele Belohnungen würde „Alle abholen“ jetzt abholen. */
+  total: number;
+  /** Summe, die gutgeschrieben würde (Ressourcen und credits, Boni eingerechnet; ohne „points“). */
+  rewards: ResourceMap;
+  /** Würden liegen bleiben, weil sonst etwas verfiele. */
+  skipped: number;
+}
+
+class PreviewRollback extends Error {
+  readonly result: Awaited<ReturnType<typeof claimAllIn>>;
+  constructor(result: Awaited<ReturnType<typeof claimAllIn>>) { super("preview"); this.result = result; }
+}
+
+/**
+ * Vorschau für „Wartet auf dich“: Summe der abholbereiten Belohnungen schon VOR dem Abholen. Läuft denselben Kern
+ * wie „Alle abholen“ (claimAllIn) in einer Transaktion, die danach verworfen wird – so stimmen Boni, Lagergrenze und
+ * liegen bleibende Belohnungen genau mit dem echten Abholen überein. Kein Befehlsschlüssel, keine Benachrichtigung.
+ */
+export async function claimAllPreview(engine: Engine, playerId: number): Promise<ClaimAllPreview> {
+  try {
+    await engine.db.transaction(async (tx) => {
+      throw new PreviewRollback(await claimAllIn({ tx, playerId, nowMs: Date.now(), notify: [] }, playerId, false));
+    });
+  } catch (err) {
+    if (!(err instanceof PreviewRollback)) throw err;
+    const r = err.result;
+    if (!r.ok) return { total: 0, rewards: {}, skipped: 0 };
+    const rewards = Object.fromEntries(Object.entries(r.rewards).filter(([k, n]) => k !== "points" && n > 0));
+    return { total: r.claimed.total, rewards, skipped: r.skipped.total };
+  }
+  return { total: 0, rewards: {}, skipped: 0 };
+}

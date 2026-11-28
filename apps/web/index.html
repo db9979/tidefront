@@ -20,13 +20,16 @@
       })();
     </script>
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <!-- Dunkle Statusleiste: Inhalt reicht bis unter Uhr/Notch; #root polstert oben um env(safe-area-inset-top),
+         der Streifen .tf-statusbar darunter trägt die Farbe der Kopfleiste (styles.css). -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
     <title>TIDEFRONT</title>
   </head>
   <body>
+    <div class="tf-statusbar" aria-hidden="true"></div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

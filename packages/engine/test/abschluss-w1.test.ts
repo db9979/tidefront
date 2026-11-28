@@ -9,7 +9,7 @@ import { createDb, migrateDb, tables } from "@tidefront/db";
 import { COLS, ROWS, hexDistanceKm, isCoast, isTradePortHex, nestSites, nearestTradePortBySea, seaRoute } from "@tidefront/world";
 import { gameTimeZone, type BaseState } from "@tidefront/game-core";
 import {
-  acceptPlayerContract, baseView, chooseBase, claimAllRewards, contractBandView, contractsView, createAlliance, dayKey, dayStartMs,
+  acceptPlayerContract, baseView, chooseBase, claimAllPreview, claimAllRewards, contractBandView, contractsView, createAlliance, dayKey, dayStartMs,
   ensureVapid, flushPushes, guideView, isRetryableDbError, lageView, marketQuote, proposePlayerContract, pushSubscribe, pushToPlayer,
   queuedPushes, quietEndMs, register, requestJoin, setQuietHours, getQuietHours, runCommand, runSeasonNotice, runWinback, seed, setPushSender, trade, type Engine, type PushTarget,
 } from "../src/index.ts";
@@ -170,6 +170,12 @@ test("TST-09: Alle abholen – eine Transaktion, Lagergrenze: volle Lager lassen
   await db.insert(tables.achievementTier).values({ playerId: a.playerId, achievementId: "kaufmann", tier: 1, reward: { credits: 100 }, unlockedAt: new Date() });
   // Lager randvoll: Ressourcen-Belohnungen würden verfallen → liegen lassen.
   await patchBase(a.baseId, (s) => { s.resources = { stahl: 1e9, treibstoff: 1e9, elektronik: 1e9, proviant: 1e9 }; });
+  // Vorschau („Wartet auf dich“): dieselbe Summe wie das echte Abholen, aber nichts wird abgeholt.
+  const p1 = await claimAllPreview(engine, a.playerId);
+  assert.equal(p1.total, 1, JSON.stringify(p1));
+  assert.equal(p1.rewards.credits, 100);
+  assert.ok(p1.skipped >= 5, JSON.stringify(p1));
+  assert.equal((await claimAllPreview(engine, a.playerId)).total, 1, "Probelauf bucht nichts");
   const r1 = await claimAllRewards(engine, a.playerId, key());
   assert.equal(r1.ok, true, JSON.stringify(r1));
   const ok1 = r1 as Extract<typeof r1, { ok: true }>;
@@ -179,11 +185,18 @@ test("TST-09: Alle abholen – eine Transaktion, Lagergrenze: volle Lager lassen
   assert.deepEqual(ok1.lost, {});
   // Platz im Lager: jetzt alles.
   await patchBase(a.baseId, (s) => { s.resources = { stahl: 0, treibstoff: 0, elektronik: 0, proviant: 0 }; });
+  const p2 = await claimAllPreview(engine, a.playerId);
+  assert.equal((await guideView(engine, a.playerId)).claimable, g0.claimable, "Vorschau holt nichts ab");
   const r2 = await claimAllRewards(engine, a.playerId, key());
   assert.equal(r2.ok, true, JSON.stringify(r2));
+  const ok2 = r2 as Extract<typeof r2, { ok: true }>;
+  assert.equal(p2.total, ok2.claimed.total);
+  assert.equal(p2.skipped, 0);
+  assert.deepEqual(p2.rewards, Object.fromEntries(Object.entries(ok2.rewards).filter(([k, n]) => k !== "points" && n > 0)));
   assert.equal((r2 as Extract<typeof r2, { ok: true }>).claimed.guide, g0.claimable);
   assert.equal((await guideView(engine, a.playerId)).claimable, 0);
   assert.deepEqual(await claimAllRewards(engine, a.playerId, key()), { ok: false, code: "nothing" });
+  assert.deepEqual(await claimAllPreview(engine, a.playerId), { total: 0, rewards: {}, skipped: 0 });
 });
 
 // ---------------------------------------------------------------- TST-15, TX-08, TST-16

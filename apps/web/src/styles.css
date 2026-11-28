@@ -97,6 +97,10 @@
 }
 
 html, body, #root { height: 100%; }
+/* iPhone (Statusleiste „black-translucent“): nichts darf unter Uhr/Notch rutschen. #root polstert oben für alle
+   Bildschirme (mit und ohne Kopfleiste), der feste Streifen färbt den Bereich wie die Kopfleiste. */
+#root { box-sizing: border-box; padding-top: env(safe-area-inset-top); }
+.tf-statusbar { position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: var(--tf-head); z-index: 70; pointer-events: none; }
 /* Safari (iPhone) vergrößert Schrift sonst eigenmächtig, etwa im Querformat – dann laufen Texte über den Rand. */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {

@@ -60,9 +60,15 @@ test.describe("Handy 390 × 844", () => {
     await shot(page, "m-lage-1");
     await shot(page, "m-lage-ganz", true);
 
+    // Summe schon VOR dem Abholen (Server-Probelauf rewards.preview) – und nach dem Abholen dieselbe Summe.
+    const preview = page.getByTestId("claim-all-preview");
+    await expect(preview).toContainText(/^\+\d[\d.]* \p{L}+( · \+\d[\d.]* \p{L}+)*/u);
+    const sum = ((await preview.getByTestId("claim-all-sum").textContent()) ?? "").trim();
     // Abholen mit Summe („+…“), dann Bauen mit einem Tipp.
     await claim.click();
     await expect(page.getByTestId("claim-all-note")).toContainText(/abgeholt: \+\d/);
+    await expect(page.getByTestId("claim-all-note")).toContainText(sum);
+    await expect(preview).toHaveCount(0);
     await shot(page, "m-lage-abgeholt");
     const label = (await next.locator("strong").first().textContent()) ?? "";
     await next.getByTestId("advice-build").click();

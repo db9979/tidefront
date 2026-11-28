@@ -79,7 +79,7 @@ export function ResourceBar({ base, asOf, onMenu, onSwitchBase, onPlanFounding, 
   const [menu, setMenu] = useState(false);
   const now = useNow(); // gemeinsame Uhr: Bestände sekündlich hochgerechnet
   return (
-    <header className="tf-head sticky top-0 z-30" style={{ paddingTop: "env(safe-area-inset-top)" }}>
+    <header className="tf-head sticky top-0 z-30">{/* Abstand zur Statusleiste: #root (styles.css) */}
       <HarborSwitcher base={base} now={now} onSwitch={onSwitchBase} onPlanFounding={onPlanFounding} />
       <div className={desktop ? "flex flex-wrap items-stretch gap-x-4 gap-y-2 pl-5 pr-3 py-2.5" : "flex items-stretch gap-2 pl-3 pr-2 py-2"}>
         {desktop && <div className="hidden min-[1400px]:block self-center shrink-0 font-serif font-bold text-[20px] tracking-[0.08em]" aria-hidden="true">TIDEFRONT</div>}

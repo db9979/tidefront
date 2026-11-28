@@ -11,11 +11,20 @@ function Lines({ text, good, name }: { text: string | null; good?: boolean; name
   // Gebäudename steht schon im Titel: „Raffinerie +60 Treibstoff/h“ → „+60 Treibstoff/h“.
   const first = line.startsWith(`${name} `) ? line.slice(name.length + 1) : line;
   const m = first.match(/^(.*?)\s*(\([+−-][^)]*\))$/);
+  const main = m ? m[1] : first;
+  // „+69 Treibstoff/h“ → groß „+69/h“, der Rohstoff klein darunter: bricht auch bei 390 px nicht um.
+  const rate = main.match(/^([+−-]?[\d.,]+)\s+(\p{L}+)\/h$/u);
+  const gain = m && <span className={`text-[13px] ml-1 whitespace-nowrap ${good ? "text-moos" : "text-ink2"}`}>{m[2]}</span>;
   return (
     <>
-      <div className="mono text-[17px] leading-snug mt-1 break-words">
-        {m ? m[1] : first}{m && <span className={`text-[13px] ml-1 whitespace-nowrap ${good ? "text-moos" : "text-ink2"}`}>{m[2]}</span>}
-      </div>
+      {rate ? (
+        <>
+          <div className="mono text-[17px] leading-snug mt-1 whitespace-nowrap" data-testid="effect-rate">{rate[1]}/h{gain}</div>
+          <div className="text-[12px] text-ink2 leading-tight">{rate[2]}</div>
+        </>
+      ) : (
+        <div className="mono text-[17px] leading-snug mt-1 break-words">{main}{gain}</div>
+      )}
       {rest.map((l) => <div key={l} className="text-[12px] text-ink2 mt-0.5">{l}</div>)}
     </>
   );
