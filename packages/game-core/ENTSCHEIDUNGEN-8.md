@@ -322,3 +322,28 @@ Nutzerauftrag „alles andere angehen“ nach Stufe 2 (oben, Punkt 7 „Abweichu
   `offerUntilMs`, `offerHours` (effektiv, bei 1 Tag 23), `dueAtMs`, `convoyHours`; `contractPropose` antwortet mit
   `offerUntilMs`, `contractAccept` mit `departsAtMs`.
 - **Test:** `packages/engine/test/vertrag-konvoi-4h.test.ts`.
+
+## Lektorat „sehr gutes Deutsch“ und Design-Feinschliff (lek)
+
+- **Lektorat:** Fundlisten ui.md, server.md, handbuch.md (/tmp/tf-lektorat) umgesetzt; Regeln in `docs/GLOSSAR.md` ergänzt
+  (Uhrzeit „00:00 Uhr“, Dauer ohne führende Null und ab 1 Tag ausgeschrieben, Taler nie „T“, nOf/countsText, „du“ statt
+  „man“, Spieler statt Kapitän, Neststufen römisch, Auftrag nur im Auftragsbuch, Knöpfe mit Verb, Großschreibung nach
+  Doppelpunkt). Die Begriffstabelle in GLOSSAR.md wird aus `lib/glossary.ts` erzeugt (gleicher Inhalt), neu u. a.
+  Sturmzeit, Spieler, Außenposten, Hafenwahl, Siegchance, Einsatz (Spionage).
+- **Sachliche Widersprüche nach Code/Balance entschieden** (Text angeglichen, keine Regel geändert): Nachtschild unter
+  Einstellungen → Spiel; Belagerungsring aus einem anderen eigenen Hafen brechbar (`own_siege`); Armada trifft U-Boote
+  (`finale.squadronUJagd`); Sammelangriff auch auf die Armada, nur nicht aufs Schatzschiff; Finale schließt Minenleger und
+  Minenräumer aus (`excludeUnits`); Sturmzeit = Schatzschiffe doppelt so oft; Sabotage auch am Seekabel; Kopfgeld als
+  „+10 %“ (Rohwert 0,1); Probekampf „Nester in der Nähe“ 200, Suche 300 Würfe (Grund im Handbuch genannt).
+- **Format:** `fmtDuration` „1 h 5 min“, „1 Tag“, „3 Tage 22 h“; `fmtAgo` „vor einem Tag“/„vor 3 Tagen“ (wie die Engine).
+  Taler: `talerText()` („289,27 Taler“), in der engen Kurstafel das Münzzeichen `TalerMark` (Icon „credits“).
+- **„Wartet auf dich“ mit Summe vor dem Abholen:** neuer Endpunkt `rewards.preview` → `claimAllPreview` (engine
+  `rewards-claim.ts`): derselbe Kern wie „Alle abholen“ in einer Transaktion, die verworfen wird – Boni, Lagergrenze und
+  liegen bleibende Belohnungen stimmen genau. Keine Schreibwirkung, kein Befehlsschlüssel.
+- **iPhone-Statusleiste:** `black-translucent`; `#root` polstert oben um `var(--tf-safe-top)` (= env(safe-area-inset-top)),
+  ein fester Streifen `.tf-statusbar` in Kopfleistenfarbe liegt darunter – so sind auch Anmeldung, Hafenwahl, Ladebild und
+  Willkommen unter der Notch sicher; Blätter am Desktop polstern selbst. E2E simuliert die Notch über die Variable.
+- **Gebäudeblatt:** Ertragszeilen „+69 Treibstoff/h“ werden groß „+69/h“, der Rohstoff klein darunter (kein Umbruch).
+- **Verträge (Oberfläche):** Vorschau nach Richtung (Kauf: Preis · Gebühr · Gesamt; Verkauf: Erlös brutto · Gebühr · Erlös
+  netto), Preis je Einheit mit Abstand zur Börse, Anzahlung/Pfand erklärt, Abfahrt und Ankunft; Rabattsatz nur bei
+  `bonus ≠ 0` mit echtem Wert; Laufzeitknöpfe in einer Zeile. Server liefert dafür zusätzlich `feeCredits` im KI-Angebot.
