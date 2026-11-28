@@ -64,6 +64,7 @@ test.describe("Handy 390 × 844", () => {
     const preview = page.getByTestId("claim-all-preview");
     await expect(preview).toContainText(/^\+\d[\d.]* \p{L}+( · \+\d[\d.]* \p{L}+)*/u);
     const sum = ((await preview.getByTestId("claim-all-sum").textContent()) ?? "").trim();
+    await page.getByTestId("lage-waiting").screenshot({ path: "/tmp/tf-lek/wartet-auf-dich-vorschau.png" });
     // Abholen mit Summe („+…“), dann Bauen mit einem Tipp.
     await claim.click();
     await expect(page.getByTestId("claim-all-note")).toContainText(/abgeholt: \+\d/);
