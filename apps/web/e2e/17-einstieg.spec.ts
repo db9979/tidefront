@@ -34,7 +34,7 @@ test("Auftragsbuch: Schützen-Auftrag führt zum Ausbilden, rückt live weiter, 
   await page.reload();
   await next.getByRole("button", { name: /^Auftragsbuch:/ }).click();
   const sheet = page.getByRole("dialog");
-  await expect(sheet.getByText(/Lager zu voll: [\d.]+ verfielen/).first()).toBeVisible();
+  await expect(sheet.getByText(/Lager zu voll: [\d.]+ würden verfallen/).first()).toBeVisible();
   await expectNoHorizontalOverflow(page, "Auftragsbuch mit Lagerwarnung");
   await sheet.getByRole("button", { name: "Lagerkomplex ausbauen" }).click();
   await expect(page.getByRole("dialog").getByRole("heading", { name: /Lagerkomplex/ })).toBeVisible();

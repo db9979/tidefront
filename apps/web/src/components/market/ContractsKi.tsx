@@ -19,11 +19,18 @@ type Ki = ContractsData["kis"][number];
 type Offer = Ki["offers"][number];
 type Res = { ok: boolean; code?: string };
 
-const CHARACTER: Record<string, string> = {
-  haendler: "Vollsortiment, auch Abos.",
-  festung: "Kauft Rüstungsgüter (Stahl, Elektronik) – Abschlag 2 Punkte kleiner.",
-  freibeuter: "Verkauft Prisen (Treibstoff, Elektronik) 2 Punkte billiger, nur 1–2 Tage, per Konvoi.",
-};
+/** Kurzbeschreibung je Spielweise; einen Rabatt nennt sie nur, wenn das Angebot wirklich einen hat (ki.bonus ≠ 0). */
+function character(k: Ki): string {
+  const pts = Math.round(Math.abs(k.bonus ?? 0) * 1000) / 10;
+  const rabatt = pts > 0 ? `${String(pts).replace(".", ",")} ${pts === 1 ? "Prozentpunkt" : "Prozentpunkte"}` : "";
+  const days = k.days.length > 0 ? (k.days.length === 1 ? `nur ${k.days[0]} ${k.days[0] === 1 ? "Tag" : "Tage"}` : `nur ${k.days[0]}–${k.days[k.days.length - 1]} Tage`) : "";
+  switch (k.profile) {
+    case "haendler": return `Vollsortiment, auch Abos${rabatt ? `, ${rabatt} günstiger` : ""}.`;
+    case "festung": return `Kauft Rüstungsgüter (Stahl, Elektronik)${rabatt ? ` – Abschlag um ${rabatt} kleiner` : ""}.`;
+    case "freibeuter": return `Verkauft Prisen (Treibstoff, Elektronik)${rabatt ? ` ${rabatt} billiger` : ""}${days ? `, ${days}` : ""}.`;
+    default: return "";
+  }
+}
 
 export function KiOffers({ base, data }: { base: BaseData; data: ContractsData }) {
   const [open, setOpen] = useState<string | null>(null);
@@ -31,14 +38,14 @@ export function KiOffers({ base, data }: { base: BaseData; data: ContractsData }
     <Card title={<><Icon id="transport" size={18} /> Angebote der KI-Spieler</>}>
       <EffectHint keys={["kiBonus", "contractFee"]} className="mb-2" />
       {data.kis.length === 0 ? (
-        <p className="text-sm text-ink2">In dieser Runde gibt es keine KI-Spieler – also keine KI-Verträge. Verträge mit Spielern gehen trotzdem.</p>
+        <p className="text-sm text-ink2">In dieser Runde gibt es keine KI-Spieler – also keine KI-Verträge. Verträge mit Spielern sind trotzdem möglich.</p>
       ) : data.kis.map((k) => (
         <section key={k.id} className="mb-3 last:mb-0 rounded-lg border border-rule p-2" aria-label={k.name}>
           <div className="flex items-baseline gap-2">
             <strong className="font-serif text-[16px]">{k.name}</strong>
             <span className="text-[11px] text-ink2 uppercase font-display">{k.profileText}</span>
           </div>
-          <p className="text-xs text-ink2">{CHARACTER[k.profile] ?? ""}</p>
+          <p className="text-xs text-ink2">{character(k)}</p>
           <KiAnsehen kiId={k.id} name={k.name} />
           {/* v1.38 (Welle 5, „Verträge verdichten“): je Richtung eine Zeile mit Ressourcen-Knöpfen statt einer Zeile je Angebot. */}
           {(["buy", "sell"] as const).map((side) => {
@@ -103,10 +110,10 @@ function DealForm({ base, ki, offer, minQty }: { base: BaseData; ki: Ki; offer: 
           <input id={`qty-${ki.id}`} aria-label="Vertragsmenge" inputMode="numeric" className="h-11 rounded-lg field px-2 mono text-right"
             value={qtyText} onChange={(e) => setQtyText(e.target.value.replace(/\D/g, ""))} />
           <span className="text-[11px] font-display uppercase text-ink2">{abo ? "Tage" : "Laufzeit"}</span>
-          <div className="flex flex-wrap gap-1" role="radiogroup" aria-label="Laufzeit">
+          <div className="flex flex-nowrap gap-1 min-w-0" role="radiogroup" aria-label="Laufzeit" data-testid="contract-days">
             {daysList.map((d) => (
               <button key={d} type="button" role="radio" aria-checked={d === days} onClick={() => setDays(d)}
-                className={`tap rounded-md px-2.5 text-sm ${d === days ? "bg-accent text-on-accent" : "border border-ink/50"}`}>{d} {d === 1 ? "Tag" : "Tage"}</button>
+                className={`tap flex-1 min-w-0 rounded-md px-1 text-[13px] whitespace-nowrap ${d === days ? "bg-accent text-on-accent" : "border border-ink/50"}`}>{d} {d === 1 ? "Tag" : "Tage"}</button>
             ))}
           </div>
         </div>

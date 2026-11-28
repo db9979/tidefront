@@ -64,7 +64,7 @@ function ProposalRow({ p, base, now, busy, onAccept }: { p: Proposal; base: Base
         <span>fällig {when(p.dueAtMs, now)} Uhr</span>
         <span>{p.side === "buy" ? "Anzahlung" : "Pfand"} {kr(p.securityCredits)}</span>
         {!p.counts && <span data-contract-not-counting>Ihr seid verbunden (Allianz, Pakt oder Handel in den letzten Tagen): erlaubt, zählt aber nicht für Erfolge, Tagesbefehle und Ruf.</span>}
-        {!p.inBand && <span className="text-siegel">Preis außerhalb des Bands – nicht mehr annehmbar</span>}
+        {!p.inBand && <span className="text-siegel">Preis außerhalb des Kursbands – nicht mehr annehmbar</span>}
         {p.overLimit && (
           <span className="text-siegel" data-contract-over-limit>
             Zu groß für dich: Vertragslieferungen höchstens {fmtNum(p.room)} {label(p.resource)} in diesem 24-h-Fenster (Vertragsgrenze).
@@ -119,7 +119,7 @@ function ProposeForm({ base, data }: { base: BaseData; data: ContractsData }) {
       <div className="flex rounded-lg bg-navy-950/70 p-0.5 mb-2" role="radiogroup" aria-label="Richtung">
         {(["sell", "buy"] as const).map((v) => (
           <button key={v} type="button" role="radio" aria-checked={side === v} onClick={() => setSide(v)}
-            className={`tap flex-1 rounded-md text-sm font-semibold ${side === v ? "bg-accent text-on-accent" : "text-slate-400"}`}>{v === "sell" ? "Ich liefere" : "Ich kaufe"}</button>
+            className={`tap flex-1 rounded-md text-sm font-semibold ${side === v ? "bg-accent text-on-accent" : "text-slate-400"}`}>{v === "sell" ? "Du lieferst" : "Du kaufst"}</button>
         ))}
       </div>
       <div className="grid grid-cols-[auto_1fr] gap-2 items-center text-sm">
@@ -140,7 +140,7 @@ function ProposeForm({ base, data }: { base: BaseData; data: ContractsData }) {
         <input aria-label="An Spieler (leer: alle)" className="h-11 rounded-lg field px-2" placeholder="alle" value={target} onChange={(e) => setTarget(e.target.value)} />
       </div>
       {b && <p className={`text-xs mt-1 ${okPrice ? "text-ink2" : "text-siegel"}`}>Erlaubt: {fmtNum(b.min, 3)} bis {fmtNum(b.max, 3)} je Einheit (Kurs {fmtNum(b.course, 3)}).
-        {side === "sell" ? ` Du bekommst ${fmtNum(price * (1 - b.fee), 3)} nach ${fmtNum(b.fee * 100)} % Grundaufschlag.` : ""}</p>}
+        {side === "sell" ? ` Du bekommst ${fmtNum(price * (1 - b.fee), 3)} je Einheit nach Abzug von ${fmtNum(b.fee * 100, 1)} % Gebühr.` : ""}</p>}
       {side === "buy" && <EscortPicker base={base} value={escort} onChange={setEscort} hint="Die Schiffe laufen bei Abfahrt des Konvois aus, wenn sie dann im Hafen sind." />}
       {side === "buy" && qty > 0 && <ContractEscortAdvice base={base} resource={resource} qty={qty} assumedKm={data.partnerKm} escort={escort} onApply={setEscort} />}
       <p className="text-xs text-ink2 mt-1">Deine {side === "buy" ? "Anzahlung" : "Pfand"} ({fmtNum(data.cfg.depositShare * 100)} %) geht sofort in Treuhand; das Angebot gilt {data.cfg.offerHours} Stunden.</p>

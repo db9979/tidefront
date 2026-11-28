@@ -66,7 +66,7 @@ test("Verträge: einem Spieler einen Liefervertrag anbieten und zurückziehen", 
   await page.getByRole("tab", { name: "Verträge" }).click();
   await page.getByText("Selbst einen Vertrag anbieten").click();
   const form = page.getByRole("group", { name: "Vertrag anbieten" });
-  await form.getByRole("radio", { name: "Ich kaufe" }).click();
+  await form.getByRole("radio", { name: "Du kaufst" }).click();
   await form.getByRole("combobox", { name: "Vertragsressource" }).selectOption("proviant");
   await form.getByRole("textbox", { name: "Angebotsmenge" }).fill("800");
   await expect(form.getByText(/Erlaubt: .* bis .* je Einheit/)).toBeVisible();
