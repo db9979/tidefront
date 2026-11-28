@@ -34,7 +34,7 @@ function blurb(e: WorldEventInfo): string {
   return `Sperrt Börsenkäufe und drosselt die Produktion um ${Math.round((e.siege?.penalty ?? 0.3) * 100)} %. Andere Spieler – oder der Besitzer aus einem anderen eigenen Hafen – brechen den Ring mit einem Überfall; Beute anteilig zum Schaden.`;
 }
 
-/** Info-Blatt (Kartenpanel): Besatzung, Restzeit, Belohnung, Beteiligte, Knopf „Mission planen“. */
+/** Info-Blatt (Kartenpanel): Besatzung, Restzeit, Belohnung, Beteiligte, Knopf „Planen“. */
 export function WorldEventCard({ e, onPlan }: { e: WorldEventInfo; onPlan: () => void }) {
   if (e.finale) return <FinaleCard e={e} onPlan={onPlan} />; // Saisonfinale
   return <EventCard e={e} onPlan={onPlan} />;
@@ -69,7 +69,7 @@ function EventCard({ e, onPlan }: { e: WorldEventInfo; onPlan: () => void }) {
         )}
         {e.distanceKm !== null && <div className="text-ink2">Entfernung zu deinem Hafen etwa {fmtNum(e.distanceKm)} km</div>}
       </div>
-      {!ended && !ownHere && <Button className="w-full mt-2" onClick={onPlan}>Mission planen</Button>}
+      {!ended && !ownHere && <Button className="w-full mt-2" onClick={onPlan}>Planen</Button>}
       {!ended && ownHere && <p className="text-xs text-siegel mt-2">Dein eigener Hafen – aus ihm selbst kannst du den Ring nicht brechen. Wechsle in einen anderen deiner Häfen oder bitte Mitspieler um Hilfe.</p>}
       {!ended && ownSiege && !ownHere && <p className="text-xs text-ink2 mt-2">Dein eigener Hafen – du greifst aus einem anderen deiner Häfen an.</p>}
     </div>

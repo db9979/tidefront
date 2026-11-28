@@ -1,6 +1,7 @@
 // Kartensymbole im Stil einer Admiralitätskarte (Kupferstich): Tinte, Papier, Siegelrot für Feinde.
 // In Bildschirm-Pixeln um (0, 0); der Aufrufer setzt Position und Gegenskalierung.
 import { Container, Graphics, Text } from "pixi.js";
+import { TEXT_RESOLUTION } from "./density.ts"; // Karte 2: Schrift in Gerätepixeldichte
 
 export const INK = 0x18273a;
 export const PAPER = 0xfbf8f0;
@@ -16,7 +17,7 @@ const ROMAN = ["", "I", "II", "III", "IV", "V", "VI"];
 
 function txt(s: string, size: number, fill: number, family = SERIF, weight = "600", spacing = 0): Text {
   const t = new Text({ text: s, style: { fontFamily: family, fontSize: size, fill, fontWeight: weight as "600", letterSpacing: spacing } });
-  t.resolution = 2;
+  t.resolution = TEXT_RESOLUTION;
   return t;
 }
 
@@ -229,7 +230,7 @@ export function compassRose(): Container {
 /** Lotung (Wassertiefe in Metern): kleine kursive Zahl. */
 export function sounding(m: number): Text {
   const t = new Text({ text: String(m), style: { fontFamily: SERIF, fontStyle: "italic", fontWeight: "600", fontSize: 9, fill: 0x5b7486 } });
-  t.resolution = 2;
+  t.resolution = TEXT_RESOLUTION;
   t.anchor.set(0.5);
   return t;
 }
@@ -248,7 +249,7 @@ export function mapLabel(name: string, kind: "sea" | "region", size: number): Te
       stroke: { color: 0xf4f1e7, width: 3, alpha: 0.85 },
     },
   });
-  t.resolution = 2;
+  t.resolution = TEXT_RESOLUTION;
   t.anchor.set(0.5);
   t.alpha = sea ? 0.95 : 0.85;
   return t;

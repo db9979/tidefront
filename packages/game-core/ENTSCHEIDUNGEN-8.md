@@ -187,3 +187,38 @@ Rohstoffmix: Die Verschiebung zu Proviant ist im Saisonlauf kleiner als das Raus
 - Satellit und Kolonie (erledigt), Weltpolitik und Lagebild (paralleler Entwickler).
 - Keine Schemaänderung, keine Migration. Neue Balance-Felder: `scoring.researchFactor`, `scoring.pvpFactor`,
   `achievements.daily` (Typen in game-core).
+
+## Karte 2: schärfere und richtigere Seekarte, Basen versetzen (kr2, nach 0.50)
+
+Analyse und Bilder: `.claude/review-0.22/KARTE-PLAN.md`, `/tmp/tf-karte2/`.
+
+- **Schärfe**: Pixi-Zeichenfläche in voller Gerätepixeldichte (bis 3 statt 2), Schrift mit Dichte × 1,3. Gelände:
+  Raster nur noch für weiche Flächen (Tiefentönung, Schummerung); Küste, Küstensaum, Tiefenlinien (Marching Squares),
+  kleine Inseln und Hexraster als Vektor in fester Bildschirmbreite (Neuaufbau ab 25 % Zoomänderung). Landbild mit
+  der Vektor-Landfläche maskiert. Keine Bergstriche/Schraffur mehr im Raster (waren beim Hineinzoomen grobe Streifen).
+- **Küstenlinien neu** (~10–25 km statt ~50 km), Ostsee/Weißes/Schwarzes Meer/Marmarameer im Hauptring statt als
+  Löcher (keine Hilfskanten im Wasser mehr), Hudson Bay ohne Loch, rund 40 Inseln als eigene Ringe, Kleininseln nur
+  gezeichnet (`ISLETS`, ändern das Gelände nicht). Darstellung leicht geglättet (Chaikin, ein Durchgang).
+- **Gelände ändert sich** (bisher galt „das Gelände ändert sich NIE“): 241 von 5 733 Feldern wechseln die Art. Damit
+  laufende Welten stabil bleiben, ist das Gelände bis 0.50 eingefroren (`legacy-terrain.ts`); `nestSites` und
+  `fieldSites` würfeln weiter darauf (Reihenfolge, Stufen, Indizes gleich) und rücken nur unpassende Plätze aufs
+  nächste passende freie Feld (`site-remap.ts`): 11/75 Nester, 14/169 Feldplätze. Der 350-km-Nestabstand kann bei
+  gerückten Plätzen um ein Feld unterschritten werden – bewusst hingenommen.
+- **Handelshäfen**: Spielfeld = nächstes Küstenfeld zur echten Lage (`tradePortHexes`; Rotterdam, Halifax, Reykjavík,
+  Hamburg, Gibraltar wechseln das Feld, Lieferwege ändern sich um ≤ 1 Feld). Der Anker wird an der echten Lage gezeichnet.
+- **Zeichen am Ufer**: Häfen und Nester auf Küstenfeldern stehen am nächsten Punkt der gezeichneten Küste im Feld,
+  nicht in der Feldmitte; Tippen auf das Zeichen wählt dessen Feld (auch wenn es optisch im Nachbarfeld steht).
+- **Seewege**: Mit genauer Küste ist Italien oft nur ein Feld breit. Küste→Küste nur, wenn die Verbindung der
+  Feldmitten höchstens 30 km von der echten Küste bleibt; keine Kehrtwende im Küstenfeld; scharfe Eckwende nur mit
+  Wasser an einer Seite; die Glättung kürzt nicht quer über Land ab, das weiter als 30 km von der Küste liegt.
+  Passagen: drei Felder im Golf von Suez ergänzt.
+- **Versetzen** (`packages/engine/scripts/relocate-bases.ts`, Trockenlauf Standard, `--apply`): Häfen auf Nicht-Küste
+  oder Handelshafen → nächstes freies Küstenfeld (Gründungsabstand, wenn ≤ 150 km; sonst nur nicht direkt neben
+  einem Hafen – das Versetzen soll den Hafen nicht weit tragen). Nester/Felder auf gerückten Plätzen auf ihren neuen
+  Platz. Ziele laufender Missionen, Sammelangriffe, Konvois, Blockaden, Radarposten auf Feldern wandern mit (keine
+  Abbrüche, keine Erstattung nötig; Ankunftszeiten bleiben, die gespeicherte Route endet am alten Feld). Nachricht
+  „Hafenmeisterei: Seekarte neu vermessen“ an Besitzer und an Spieler mit Verbänden zu versetzten Zielen.
+  `ensureNests` (Migration) legt gerückte Plätze nicht doppelt an, solange das alte Nest liegt.
+- **Kartenblätter**: Knopf „Mission planen“ heißt „Planen“ (Nest, fremder Hafen, Weltereignis) – die Planung schlägt
+  den Verband vor. Überschrift der Planung bleibt „Mission planen“ (MissionPlan.tsx, anderer Entwickler).
+- Keine Schemaänderung, keine Migration.

@@ -49,6 +49,7 @@ import {
   type Engine,
 } from "../src/index.ts";
 import { addSecondHarbor } from "./multi-base.ts";
+import { legacyFreeCoast } from "./legacy-coast.ts";
 
 const url = process.env.TEST_DATABASE_URL;
 const { db, client } = createDb(url ?? "postgres://invalid", 10);
@@ -59,12 +60,7 @@ const key = () => `a${++keyN}-${Date.now()}`;
 const HOUR = 3600000;
 
 function freeCoast(skip: number): { col: number; row: number } {
-  const nests = new Set(nestSites().map((n) => `${n.col},${n.row}`));
-  let k = 0;
-  for (let row = 10; row < ROWS; row++) for (let col = 0; col < COLS; col++) {
-    if (isCoast(col, row) && !isTradePortHex(col, row) && !nests.has(`${col},${row}`) && k++ === skip) return { col, row };
-  }
-  throw new Error("no coast");
+  return legacyFreeCoast(skip, { noTradePort: true }); // Karte 2: Lage wie bis 0.50 (legacy-coast.ts)
 }
 
 async function newPlayer(name: string, field: number) {

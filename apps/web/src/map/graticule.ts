@@ -2,6 +2,7 @@
 // Abstand der Beschriftung je Zoom (5°/10°/20°), nie überlappend, jede auf kleinem Papierschild.
 import { MAP_BOUNDS } from "./gestures.ts";
 import { Container, Graphics, Text } from "pixi.js";
+import { TEXT_RESOLUTION } from "./density.ts"; // Karte 2: Schrift in Gerätepixeldichte
 import { LAT1, LON0 } from "@tidefront/world";
 import { xyOf } from "./terrain.ts";
 import { fmtLat, fmtLon } from "./coords.ts";
@@ -30,7 +31,7 @@ export class Graticule {
   private text(s: string): Container {
     const c = new Container();
     const t = new Text({ text: s, style: STYLE });
-    t.resolution = 2;
+    t.resolution = TEXT_RESOLUTION;
     t.position.set(3, 1);
     const bg = new Graphics().roundRect(0, 0, t.width + 6, t.height + 2, 1.5).fill({ color: PAPER, alpha: 0.88 }).stroke({ color: 0x4f5b69, width: 0.6, alpha: 0.45 });
     c.addChild(bg, t);
@@ -49,14 +50,15 @@ export class Graticule {
     this.latStep = Math.max(step, pick(latKm, MIN_LAT_PX));
     const g = this.lines;
     g.clear();
-    const a = xyOf(LON_MIN, LAT_MAX), b = xyOf(LON_MAX, LAT_MIN);
+    // Karte 2: Linien enden am Kartenrahmen (zugeschnitten statt Maske – spart je Bild einen Durchgang)
+    const m = MAP_BOUNDS;
     for (let lat = LAT_MIN; lat <= LAT_MAX; lat += step) {
       const y = xyOf(LON0, lat).y;
-      g.moveTo(a.x, y).lineTo(b.x, y);
+      if (y >= m.y0 && y <= m.y1) g.moveTo(m.x0, y).lineTo(m.x1, y);
     }
     for (let lon = LON_MIN; lon <= LON_MAX; lon += step) {
       const x = xyOf(lon, LAT1).x;
-      g.moveTo(x, a.y).lineTo(x, b.y);
+      if (x >= m.x0 && x <= m.x1) g.moveTo(x, m.y0).lineTo(x, m.y1);
     }
     g.stroke({ color: 0x18273a, width: 1, pixelLine: true, alpha: scale < 0.3 ? 0.18 : 0.26 });
   }

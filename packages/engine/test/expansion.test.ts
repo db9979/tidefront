@@ -5,7 +5,7 @@ import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { and, eq, sql } from "drizzle-orm";
 import { createDb, migrateDb, tables } from "@tidefront/db";
-import { COLS, ROWS, TRADE_PORTS, hexAtLonLat, hexCenter, hexDistanceKm, isCoast, nestSites, placeNameAt } from "@tidefront/world";
+import { COLS, ROWS, tradePortHexes, hexAtLonLat, hexCenter, hexDistanceKm, isCoast, nestSites, placeNameAt } from "@tidefront/world";
 import { hexSteps, type BaseState } from "@tidefront/game-core";
 import {
   admiralSpecIds, balance, basesOfPlayer, chooseBase, homeBaseOf, launchMission, missionPreview, processDue, register,
@@ -22,7 +22,7 @@ const key = () => `ex${++keyN}-${Date.now()}`;
 const E = balance.expansion!;
 const SHIP = E.colonyShip;
 const nests = new Set(nestSites().map((n) => `${n.col},${n.row}`));
-const ports = new Set(TRADE_PORTS.map(([lon, lat]) => { const h = hexAtLonLat(lon, lat); return `${h.col},${h.row}`; }));
+const ports = new Set(tradePortHexes().map((h) => `${h.col},${h.row}`));
 type Hex = { col: number; row: number };
 
 /** Küstenfeld, das die Regeln erfüllt: Abstand zu allen Häfen ≥ minSteps, Entfernung zu `near` in [minKm, maxKm]. */

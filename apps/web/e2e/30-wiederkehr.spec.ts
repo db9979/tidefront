@@ -38,7 +38,7 @@ async function planFromNest(page: Page, seed: Seed, player: Player): Promise<voi
   await page.getByRole("navigation").getByRole("button", { name: "Karte" }).click();
   await tapHex(page, player, nest);
   await expect(page.getByText(/Piratennest Stufe \d/)).toBeVisible();
-  await page.getByRole("button", { name: "Mission planen" }).click();
+  await page.getByRole("button", { name: "Planen", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Mission planen" })).toBeVisible();
 }
 

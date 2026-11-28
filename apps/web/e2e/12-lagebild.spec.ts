@@ -38,7 +38,7 @@ test("Fremdes Nest: ohne Sicht keine Stufe, in Radarreichweite schon", async ({ 
     await expectNoHorizontalOverflow(page, "Karte mit unbekanntem Nest");
 
     // Planung gegen das unbekannte Nest: keine Stufe, kein Probekampf.
-    await page.getByRole("button", { name: "Mission planen" }).click();
+    await page.getByRole("button", { name: "Planen", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Mission planen" })).toBeVisible();
     await expect(page.getByText(/Lage unbekannt/).first()).toBeVisible();
     await page.getByRole("listitem").filter({ hasText: /^Korvette\d/ }).getByRole("button", { name: "alle" }).click();

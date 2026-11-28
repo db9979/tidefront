@@ -1,7 +1,7 @@
 // Gefundene Fehler: Tests, die das erwartete Verhalten beschreiben und derzeit scheitern (test.fixme).
 // Behobene Befunde laufen als normale Tests weiter (Regression).
 import { chooseBase, register } from "@tidefront/engine";
-import { TRADE_PORTS, hexAtLonLat, hexIndex, terrainMap } from "@tidefront/world";
+import { hexIndex, terrainMap, tradePortHexes } from "@tidefront/world";
 import { E2E } from "./env.ts";
 import { expect, test, uniqueName } from "./fixtures.ts";
 
@@ -13,7 +13,7 @@ import { expect, test, uniqueName } from "./fixtures.ts";
 test("Befund 1: Heimathafen auf einem Handelshafen wird abgelehnt", async ({ seed }) => {
   const t = terrainMap();
   const taken = new Set((await seed.sql`select col, row from base union all select col, row from nest`).map((r) => `${r.col},${r.row}`));
-  const port = TRADE_PORTS.map(([lon, lat, name]) => ({ ...hexAtLonLat(lon, lat), name }))
+  const port = tradePortHexes()
     .find((h) => t[hexIndex(h.col, h.row)] === "coast" && !taken.has(`${h.col},${h.row}`));
   expect(port, "freier Handelshafen auf Küste").toBeTruthy();
   const name = uniqueName("Port");

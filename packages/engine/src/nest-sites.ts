@@ -1,5 +1,5 @@
 // Nestplätze der Welt in die Tabelle nest eintragen (Seed beim migrate, Saisonwechsel). Idempotent.
-import { nestSites } from "@tidefront/world";
+import { legacyNestSites, nestSites } from "@tidefront/world";
 import { inArray } from "drizzle-orm";
 import { tables, type DbOrTx } from "@tidefront/db";
 
@@ -18,7 +18,11 @@ export async function ensureNests(db: DbOrTx, opts: { dropStartNests?: boolean }
     if (extra.length > 0) await db.delete(tables.nest).where(inArray(tables.nest.id, extra.map((n) => n.id)));
   }
   const taken = new Set((await db.select({ col: tables.base.col, row: tables.base.row }).from(tables.base)).map((b) => `${b.col},${b.row}`));
-  const sites = nestSites().filter((s) => !taken.has(`${s.col},${s.row}`));
+  // Karte 2: Ein Platz, der gegenüber 0.50 ein Feld gerückt ist, wird nicht doppelt angelegt, solange das Nest noch auf
+  // dem alten Feld liegt – das Versetzen übernimmt packages/engine/scripts/relocate-bases.ts (mit Missionszielen).
+  const nests = new Set((await db.select({ col: tables.nest.col, row: tables.nest.row }).from(tables.nest)).map((n) => `${n.col},${n.row}`));
+  const legacy = legacyNestSites();
+  const sites = nestSites().filter((s, i) => !taken.has(`${s.col},${s.row}`) && !(legacy[i] && nests.has(`${legacy[i].col},${legacy[i].row}`)));
   if (sites.length === 0) return 0;
   const added = await db
     .insert(tables.nest)

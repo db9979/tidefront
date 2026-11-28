@@ -6,8 +6,6 @@ import {
   HEX_SIZE_KM,
   MAP_LABELS,
   TRADE_PORTS,
-  hexAtLonLat,
-  hexAtXY,
   hexCenterXY,
   inGrid,
 } from "@tidefront/world";
@@ -15,8 +13,12 @@ import type { MapData } from "../lib/trpc.ts";
 import { MapToolbar } from "../map/MapControls.tsx";
 import { serverNow, useNow } from "../lib/time.ts";
 import { registerSnapshotSurface } from "../lib/screenshot.ts";
-import { buildTerrain, hexPoints, xyOf } from "../map/terrain.ts";
+import { buildTerrain, hexPoints, markerXY, xyOf } from "../map/terrain.ts";
 import { Graticule } from "../map/graticule.ts";
+import { installViewHook } from "../map/view-hook.ts";
+import { chartFrame, mapClip, tappedHex } from "../map/frame.ts"; // Kartenrahmen, Maske, Tippen auf Zeichen
+import { MAP_RESOLUTION } from "../map/density.ts"; // Karte 2: volle Gerätepixeldichte
+import { renderOnDemand } from "../map/render-loop.ts";
 import { MAP_BOUNDS, attachGestures, clampScale, clampView, minScale, zoomAround } from "../map/gestures.ts";
 import {
   INK, RELATION_COLOR, SEE, SIEGEL, compassRose, diamondDot, dotSymbol, mapLabel, nameTag, nestSymbol, otherBaseSymbol, jammerMark, ownBaseSymbol, portSymbol, wreckSymbol,
@@ -89,32 +91,19 @@ export interface Scene {
   pinnedMarkers: Pinned[];
   ships: Map<number, Container>;
   alert: Graphics | null;
-  grid: Graphics;
+  grid: Container;
   graticule: Graticule;
   compass: Container;
+  /** Karte 2: Lage der Hafen-/Nestzeichen (am Ufer) mit ihrem Feld – Tippen auf das Zeichen wählt sein Feld. */
+  markerHexes: { x: number; y: number; col: number; row: number }[];
+  /** Karte 2: nach Änderungen eine Weile mit voller Rate zeichnen (map/render-loop.ts). */
+  kick: () => void;
 }
 
 /** Beschriftungs-Prioritäten: Meere > große Regionen > kleine Regionen > Häfen > fremde Stützpunkte. */
 const PRIO = { always: -1, ocean: 0, sea: 1, bigRegion: 2, region: 3, port: 4, base: 5 } as const;
 /** Ab hier Namensschilder von Häfen und fremden Stützpunkten. */
 const LOD_NAMES = 0.4;
-
-/** Rechteck der Karte (Weltkoordinaten) als Maske für Ebenen, die nicht über den Rand hinaus zeichnen sollen. */
-function mapClip(): Graphics {
-  const b = MAP_BOUNDS;
-  return new Graphics().rect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0).fill(0xffffff);
-}
-
-/** Kartenrahmen wie auf einer Seekarte: kräftige Außenlinie, feine Innenlinie, dazwischen ein schmaler Rand. */
-function chartFrame(): Graphics {
-  const b = MAP_BOUNDS;
-  const gap = (b.x1 - b.x0) * 0.004;
-  const w = b.x1 - b.x0;
-  const h = b.y1 - b.y0;
-  return new Graphics()
-    .rect(b.x0, b.y0, w, h).stroke({ color: INK, width: 1, pixelLine: true, alpha: 0.55 })
-    .rect(b.x0 - gap, b.y0 - gap, w + 2 * gap, h + 2 * gap).stroke({ color: INK, width: gap * 0.45, alpha: 0.8 });
-}
 
 /** Sichtbarkeit und Größe aller Zeichen bei Zoomänderung neu bestimmen. */
 function relayout(s: Scene): void {
@@ -149,7 +138,7 @@ export function HexMap(props: HexMapProps) {
     const shot = registerSnapshotSurface();
     cleanups.push(() => shot.dispose());
     void app
-      .init({ resizeTo: el, background: 0xf4f1e7, antialias: true, resolution: Math.min(2, window.devicePixelRatio || 1), autoDensity: true })
+      .init({ resizeTo: el, background: 0xf4f1e7, antialias: true, resolution: MAP_RESOLUTION, autoDensity: true })
       .then(fontsReady)
       .then(() => {
         if (destroyed) {
@@ -172,14 +161,10 @@ export function HexMap(props: HexMapProps) {
         cleanups.push(() => ro.disconnect());
         const world = new Container();
         app.stage.addChild(world);
-        const terrain = buildTerrain(mapClip); // Gelände endet sauber am Kartenrahmen
+        const terrain = buildTerrain(() => scene.current?.kick()); // Gelände: Raster kommt in Schritten nach (Karte 2)
         world.addChild(terrain.root);
         const graticule = new Graticule();
         world.addChild(graticule.lines);
-        // Gradnetz endet am Kartenrand (beim Schwenken über den Rand sonst Linien im Leeren).
-        const gratMask = mapClip();
-        world.addChild(gratMask);
-        graticule.lines.mask = gratMask;
         world.addChild(chartFrame());
         const freeG = new Graphics();
         const routes = new Graphics();
@@ -208,8 +193,7 @@ export function HexMap(props: HexMapProps) {
             : { obj: t, max: 0.5, fixed: true, prio: l.size >= 1 ? PRIO.bigRegion : PRIO.region });
         }
         for (const [lon, lat, name] of TRADE_PORTS) {
-          const h = hexAtLonLat(lon, lat);
-          const p = hexCenterXY(h.col, h.row);
+          const p = xyOf(lon, lat); // Karte 2: an der echten Lage (Spielfeld: tradePortHexes, nächstes Küstenfeld)
           const at = (obj: Container, pin: Omit<Pinned, "obj">) => {
             obj.position.set(p.x, p.y);
             pinnedLayer.addChild(obj);
@@ -226,7 +210,7 @@ export function HexMap(props: HexMapProps) {
 
         const s: Scene = {
           app, world, free: freeG, routes, pinnedLayer, markerLayer, selection, pinnedStatic,
-          pinnedMarkers: [], ships: new Map(), alert: null, grid: terrain.grid, graticule, compass,
+          pinnedMarkers: [], ships: new Map(), alert: null, grid: terrain.grid, graticule, compass, markerHexes: [], kick: () => {},
         };
         scene.current = s;
 
@@ -255,15 +239,18 @@ export function HexMap(props: HexMapProps) {
             s.graticule.redraw(sc);
             intelLayer.current?.rescale?.(sc);
             // Hexraster erst in der Nahansicht und nur zart; in der Übersicht ganz aus
-            s.grid.alpha = Math.max(0, Math.min(0.16, (sc - 0.3) * 0.5));
+            s.grid.alpha = Math.max(0, Math.min(0.3, (sc - 0.3) * 0.6)); // Karte 2: Haarlinien, darum etwas kräftiger
             s.grid.visible = s.grid.alpha > 0.005;
             terrain.setOverview(sc);
             lastMove = 0;
           }
+          const wasFading = fading;
           if (fading) fading = fade([s.pinnedStatic, s.pinnedMarkers], 0.14);
           const pos = `${world.x | 0},${world.y | 0},${sc},${size}`;
-          if (pos !== lastPos) {
+          const moved = pos !== lastPos;
+          if (moved) {
             lastPos = pos;
+            terrain.cull({ x0: -world.x / sc - 50, y0: -world.y / sc - 50, x1: (w - world.x) / sc + 50, y1: (h - world.y) / sc + 50 }); // Karte 2
             s.graticule.place(world, w, h);
             // Windrose klein unten rechts (über der Positionsanzeige, bündig mit der Knopfleiste darüber)
             const cs = 0.55;
@@ -281,7 +268,11 @@ export function HexMap(props: HexMapProps) {
             const wl = weatherLayer.current;
             if (wl) wl.update(serverNow(), sc);
           }
+          loop.frame(moved || wasFading); // Karte 2: nur bei Bedarf zeichnen (map/render-loop.ts)
         };
+        const loop = renderOnDemand(app, app.canvas);
+        s.kick = loop.kick;
+        cleanups.push(loop.dispose);
         app.ticker.add(tick);
         app.ticker.maxFPS = 40;
         cleanups.push(() => app.ticker.remove(tick));
@@ -298,9 +289,10 @@ export function HexMap(props: HexMapProps) {
             onMissionRef.current(best.id);
             return;
           }
-          const h = hexAtXY(x, y);
+          const h = tappedHex(s, x, y, radius);
           if (inGrid(h.col, h.row)) onSelectRef.current(h);
         }));
+        cleanups.push(installViewHook(app, world)); // nur Entwicklung/E2E: Karte per Skript ausrichten
         setReady(true);
       });
     return () => {
@@ -309,6 +301,8 @@ export function HexMap(props: HexMapProps) {
       if (scene.current) { scene.current.app.destroy(true, { children: true }); scene.current = null; }
     };
   }, []);
+
+  useEffect(() => { scene.current?.kick(); }); // jede neue Darstellung (Daten, Auswahl, Ebenen) sofort zeichnen
 
   // Zentrieren
   const centerKey = center ? `${center.col},${center.row},${recenter ?? 0}` : `none,${recenter ?? 0}`;
@@ -347,8 +341,10 @@ export function HexMap(props: HexMapProps) {
     if (!ready || !s) return;
     for (const c of s.markerLayer.removeChildren()) c.destroy({ children: true });
     s.pinnedMarkers = [];
+    s.markerHexes = [];
     const add = (c: Container, col: number, row: number, pin: Omit<Pinned, "obj"> = {}) => {
-      const p = hexCenterXY(col, row);
+      const p = markerXY(col, row); // Karte 2: Küstenfelder am Ufer statt in der Feldmitte
+      s.markerHexes.push({ x: p.x, y: p.y, col, row });
       c.position.set(p.x, p.y);
       s.markerLayer.addChild(c);
       s.pinnedMarkers.push({ obj: c, floor: 0.5, ...pin });

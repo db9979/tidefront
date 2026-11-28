@@ -149,7 +149,7 @@ test("Aufklärungskampagne: zwei Nester nacheinander, je ein Lagebild", async ({
     await page.goto("/");
     await page.getByRole("navigation").getByRole("button", { name: "Karte" }).click();
     await tapHex(page, player, a!);
-    await page.getByRole("button", { name: "Mission planen" }).click();
+    await page.getByRole("button", { name: "Planen", exact: true }).click();
     await page.getByRole("button", { name: "Kampagne", exact: true }).click();
     await expect(page.getByRole("button", { name: /^1 · Piratennest/ })).toBeVisible();
     await tapPlanMap(page, a!, b!);

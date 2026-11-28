@@ -3,6 +3,7 @@
 // mit Lebensbalken aus Geschwadern und Flaggschiff-Sektionen, Vorhuten).
 // Linien in Weltkoordinaten (1 px über pixelLine), Zeichen in Bildschirmgröße (Gegenskalierung durch HexMap).
 import { Container, Graphics, Text } from "pixi.js";
+import { TEXT_RESOLUTION } from "./density.ts"; // Karte 2: Schrift in Gerätepixeldichte
 import { hexCenterXY } from "@tidefront/world";
 import { routePosition } from "@tidefront/game-core";
 import { INK, PAPER, SIEGEL } from "./symbols.ts";
@@ -33,7 +34,7 @@ const GOLD = 0x9a7b2f;
 function label(text: string, color: number, y: number): Container {
   const c = new Container();
   const t = new Text({ text: text.toUpperCase(), style: { fontFamily: SERIF, fontSize: 9.5, fill: color, fontWeight: "600", letterSpacing: 1.1 } });
-  t.resolution = 2;
+  t.resolution = TEXT_RESOLUTION;
   t.anchor.set(0.5, 0);
   const w = t.width + 8;
   const bg = new Graphics().rect(-w / 2, y, w, t.height + 2).fill({ color: PAPER }).stroke({ color, width: 1 });
