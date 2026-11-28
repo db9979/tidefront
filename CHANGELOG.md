@@ -2,6 +2,17 @@
 
 Änderungen an TIDEFRONT, neueste zuerst. Die Version steht im Handbuch unten und auf dem Anmeldebildschirm.
 
+## 0.52.0 – 29.11.2026
+
+Neues Design „Seekarte 2.0“ und neue Karte
+- Neues Erscheinungsbild für alle Bildschirme mit hellem und dunklem Modus. Der Modus folgt deinem Gerät; unter Einstellungen → Spiel → Darstellung lässt er sich fest auf Hell oder Dunkel stellen. Lesbarkeit in beiden Modi geprüft.
+- Lage, Gebäudeblatt und die Ansicht auf breiten Bildschirmen im neuen Stil: Rangzeile, Alarmkarte, große Zahlen im Gebäudeblatt („Jetzt“ und „Stufe n“ mit Zuwachs), Rohstoffleiste mit Füllstand.
+- Karte: gestochen scharf auf hochauflösenden Bildschirmen (Küsten, Flachwasser, Tiefenlinien und Raster als Vektoren, Schrift in voller Auflösung).
+- Genauere Küstenlinien mit rund 40 Inseln, durchgehender Ostsee und neuen Meeresnamen. Handelshäfen liegen an der richtigen Küste, Hafen- und Nestzeichen am Ufer. Seewege führen um Halbinseln wie Italien herum statt darüber.
+- Die Karte zeichnet nur noch bei Bedarf – deutlich flüssiger, besonders auf großen Bildschirmen.
+- Auf den Kartenblättern heißt der Knopf jetzt „Planen“.
+- Wenige Häfen, Nester und Rohstofffelder lagen nach der Korrektur auf offener See und wurden auf das nächste Küstenfeld versetzt; betroffene Spieler bekommen eine Nachricht der Hafenmeisterei.
+
 ## 0.51.0 – 28.11.2026
 
 - Ruf: Teilnahme an Weltereignissen bringt Ruf (+4, höchstens +8 je Woche). Minen, die Spieler ohne Krieg treffen, und Sammelangriffe auf Schwächere kosten Ruf. Handel zwischen Menschen zählt, außer bei Absprache.
