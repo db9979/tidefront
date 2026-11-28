@@ -62,7 +62,26 @@ test("Versorgungsmangel: Anlagen lassen sich weiter bauen (nur Einheiten gesperr
   await page.goto("/");
   await page.getByRole("navigation").getByRole("button", { name: "Truppen" }).click();
   await page.getByRole("tab", { name: /^Abwehr/ }).click();
-  const anlage = page.locator("main li").filter({ has: page.getByRole("button", { name: "Bauen" }) }).first();
+  const anlage = page.locator("main li").filter({ has: page.getByRole("button", { name: /^Küstenbatterie: Info/ }) });
   await anlage.getByLabel("Anzahl").fill("1");
   await expect(anlage.getByText(/Versorgungsmangel/)).toHaveCount(0);
 });
+
+test("Seeblockade: Verkauf als gesperrt angezeigt, Kurszettel nennt die zurückgehaltene Lieferung", async ({ page, player, seed }) => {
+  await setBuildings(seed.sql, player.baseId, { hafenkommandantur: 3, lagerkomplex: 3 });
+  await setResources(seed.sql, player.baseId, { stahl: 4000 });
+  await seed.sql`update player set trader = jsonb_set(trader, '{credits}', '5000'::jsonb) where id = ${player.id}`; // Taler für den Kauf
+  const now = Date.now();
+  await seed.sql`insert into blockade (mission_id, attacker_id, attacker_base_id, target_base_id, target_player_id, col, row, units, status, starts_at, ends_at)
+    values (0, ${player.id}, ${player.baseId}, ${player.baseId}, ${player.id}, ${player.col}, ${player.row}, ${JSON.stringify({ korvette: 2 })}::jsonb, 'active', ${new Date(now - H).toISOString()}, ${new Date(now + 10 * H).toISOString()})`;
+  await page.goto("/");
+  await page.getByRole("navigation").getByRole("button", { name: "Börse" }).click();
+  await page.getByRole("tab", { name: "Handel" }).click();
+  await page.getByRole("radio", { name: "Verkaufen", exact: true }).click();
+  await page.locator("#tf-qty").fill("500");
+  await expect(page.locator("#tf-order").getByText(/Seeblockade vor deinem Hafen: keine Verkäufe bis zu ihrem Ende/)).toBeVisible();
+  await page.getByRole("radio", { name: "Kaufen", exact: true }).click();
+  await page.locator("#tf-qty").fill("100");
+  await expect(page.getByTestId("slip-blockade")).toBeVisible();
+});
+

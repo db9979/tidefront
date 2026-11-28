@@ -10,7 +10,7 @@ import {
 import { nestProbeRate } from "../../../apps/web/src/lib/sim-nest.ts";
 import { planNestRaid } from "../../../apps/web/src/lib/raid-plan.ts";
 import { reachFilter } from "../../../apps/web/src/lib/plan-reach.ts";
-import { pairBrakeText, previewLines } from "../../../apps/web/src/lib/plan-texts.ts";
+import { pairBrakeText, previewLines, transportConvoyText } from "../../../apps/web/src/lib/plan-texts.ts";
 import type { MapNestLagebild } from "../../../apps/web/src/lib/nest-intel.ts";
 import type { Balance } from "../../../apps/web/src/lib/trpc.ts";
 import { T0, loadBalance, makeBase } from "./helpers.ts";
@@ -113,3 +113,9 @@ test("K-13: Finale-Probekampf rechnet Wetter und Versorgungsmangel mit", () => {
   assert.ok(storm.damageHp < calm.damageHp, `Sturm ${storm.damageHp} vs ${calm.damageHp}`);
   assert.ok(hungry.damageHp < calm.damageHp, `Mangel ${hungry.damageHp} vs ${calm.damageHp}`);
 });
+
+test("K-10: Transportplanung nennt den abfangbaren Konvoi mit den Zahlen der Balance", () => {
+  const t = transportConvoyText(balance as never);
+  assert.ok(t.includes(`${Math.round(balance.convoys!.cartelMaxChance * 100)} %`) && t.includes(`${Math.round(balance.convoys!.lossShareUnescorted * 100)} %`), t);
+});
+

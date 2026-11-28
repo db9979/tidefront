@@ -36,3 +36,14 @@ export function previewLines(type: string, p: { travelSeconds: number; fuelCost:
       return { travel: `Reisezeit ${travel} je Richtung`, fuel: `Treibstoff ${fuel} (hin und zurück)`, times: `Ankunft ${fmt(p.arriveAtMs)} · zurück ${fmt(p.returnAtMs)}` };
   }
 }
+
+/**
+ * Transport (K-10): Jeder Transport fährt als Konvoi (commands.ts → createConvoy) – das Kartell fängt ab, Kriegsgegner
+ * gezielt; ohne Geleit geht dann ein Teil der Ladung verloren.
+ */
+export function transportConvoyText(b: { convoys?: { cartelMaxChance?: number; lossShareUnescorted?: number } }): string {
+  const max = Math.round((b.convoys?.cartelMaxChance ?? 0.12) * 100);
+  const loss = Math.round((b.convoys?.lossShareUnescorted ?? 0.3) * 100);
+  return `Der Transport fährt als Konvoi: Das Kartell fängt mit bis zu ${max} % Chance ab (mehr bei weiter Fahrt und wertvoller Ladung), Kriegsgegner gezielt. Ohne Geleit gehen dann etwa ${loss} % der Ladung verloren; gutgeschrieben wird bei Ankunft, was ankommt.`;
+}
+

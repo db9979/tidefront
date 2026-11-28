@@ -103,9 +103,15 @@ test("K-4: Großflotte – Vorschau und Start lehnen eine Ankunft nach ihrem End
 });
 
 test("K-12: Weltereignis-Beute mit Laderaum-Forschung (Logistik) wie jeder andere Kampf", async () => {
-  const a = await newPlayer("Logistiker", 60);
-  const id = await spawn("schatzschiff", a.baseId);
-  const [e] = await db.select().from(tables.worldEvent).where(eq(tables.worldEvent.id, id));
+  // Ein Hafen, in dessen Nähe ein Schatzschiff fahren kann (je nach Küste kommt sonst ein anderes Ereignis zustande).
+  let a = await newPlayer("Logistiker", 60);
+  let e = await db.select().from(tables.worldEvent).where(eq(tables.worldEvent.id, await spawn("schatzschiff", a.baseId))).then((r) => r[0]);
+  for (let k = 1; k < 8 && (e.kind !== "schatzschiff" || !(e.data as { path?: unknown }).path); k++) {
+    a = await newPlayer(`Logistiker${k}`, 60 + 7 * k);
+    e = await db.select().from(tables.worldEvent).where(eq(tables.worldEvent.id, await spawn("schatzschiff", a.baseId))).then((r) => r[0]);
+  }
+  assert.equal(e.kind, "schatzschiff");
+  const id = e.id;
   const now = Date.now();
   const data = e.data as { path: { col: number; row: number }[]; loot?: Record<string, number> };
   const route = buildRoute(data.path.map((h) => hexCenter(h.col, h.row)), now, now + 48 * HOUR);

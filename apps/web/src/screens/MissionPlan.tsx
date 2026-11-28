@@ -6,7 +6,7 @@ import { errorText, fmtNum, label } from "../lib/names.ts";
 import { Icon, IconTile } from "../icons.tsx";
 import { unitTone } from "../lib/info.ts";
 import { fmtSeconds, fmtTime } from "../lib/time.ts";
-import { previewLines } from "../lib/plan-texts.ts"; // Vorschau-Zeilen je Missionsart
+import { previewLines, transportConvoyText } from "../lib/plan-texts.ts"; // Vorschau-Zeilen je Missionsart
 import { useLiveBase } from "../lib/live-base.ts";
 import type { Target } from "../App.tsx";
 import { HexMap } from "./LazyHexMap.tsx";
@@ -277,6 +277,7 @@ export function MissionPlan({ base, initialTarget, onClose, preset }: { base: Ba
 
       {(type === "transport" || type === "verlegung") && (
         <Card title="Ladung">
+          {type === "transport" && <p className="text-xs text-ink2 mb-1" data-testid="transport-konvoi">{transportConvoyText(balance)}</p>}
           {balance.resources.map((r) => (
             <div key={r} className="py-1 flex items-center justify-between gap-2">
               <span className="flex items-center gap-1 min-w-0 flex-1"><Icon id={r} size={20} /><span className="min-w-0 break-words leading-tight">{label(r)} <span className="text-xs text-slate-400 whitespace-nowrap">({fmtNum(stock[r] ?? 0)})</span></span></span>

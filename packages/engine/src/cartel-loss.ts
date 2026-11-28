@@ -13,12 +13,13 @@ export function cartelLossValue(report: BattleReport): number {
 }
 
 /**
- * Mittlere Gebäudeproduktion des Hafens (Richtwert je Stunde) über die 24 h ab `atMs`, stündlich gemessen: unabhängig
+ * Mittlere Bruttoproduktion des Hafens (Grundproduktion + Gebäude, Richtwert je Stunde) über die 24 h ab `atMs`, stündlich gemessen: unabhängig
  * von Tageszeit (Sonne, Wind) und Unterhalt (Prüfbericht W-10: vorher Netto-Rate genau zur Überfallstunde).
  */
 export function meanProductionValue(state: BaseState, mods: Modifiers | undefined, atMs: number): number {
   let sum = 0;
-  for (let h = 0; h < 24; h++) sum += resValue(productionRates(state, balance, mods, atMs + h * 3_600_000).buildingPerHour);
+  const trickle = resValue(balance.baseTricklePerHour); // Grundproduktion des Hafens zählt mit (auch ohne Gebäude)
+  for (let h = 0; h < 24; h++) sum += trickle + resValue(productionRates(state, balance, mods, atMs + h * 3_600_000).buildingPerHour);
   return sum / 24;
 }
 
