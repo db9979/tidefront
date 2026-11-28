@@ -15,20 +15,20 @@ export function Ticker({ resources, nowMs, halfLife, bar = false }: { resources:
       {items.map(({ r, pct, basis, halted }) => {
         const t = trend(pct);
         return (
-          <li key={r.id} className="flex items-center gap-1.5 px-3 h-9 border-r border-white/15 whitespace-nowrap text-[13px]">
+          <li key={r.id} className="flex items-center gap-1.5 px-3 h-9 border-r border-rule whitespace-nowrap text-[13px]">
             <Icon id={r.id} size={18} className="rounded-full bg-paper p-px" />
-            <span className="font-display uppercase text-[11px] text-paper/85">{label(r.id)}</span>
+            <span className="font-display uppercase text-[11px] text-ink/85">{label(r.id)}</span>
             <span className="mono">{fmtNum(r.price, 2)}</span>
-            <span className={`mono ${t.tone === "up" ? "ticker-up" : t.tone === "down" ? "ticker-down" : "text-paper/80"}`}>{t.arrow} {signed(pct)}</span>
-            <span className="text-[11px] text-paper/70">{basis}</span>
-            {halted && <span className="font-display text-[11px] uppercase border border-[#f3a99a] text-[#f3a99a] px-1">Pause</span>}
+            <span className={`mono ${t.tone === "up" ? "ticker-up" : t.tone === "down" ? "ticker-down" : "text-ink/80"}`}>{t.arrow} {signed(pct)}</span>
+            <span className="text-[11px] text-ink/70">{basis}</span>
+            {halted && <span className="font-display text-[11px] uppercase border border-siegel text-siegel px-1">Pause</span>}
           </li>
         );
       })}
     </ul>
   );
   return (
-    <section className={`ticker overflow-hidden ticker-scroll ${bar ? "border-y border-ink" : "rounded-xl mb-3 border border-ink"}`} aria-label="Kurszeile">
+    <section className={`ticker tf-head overflow-hidden ticker-scroll ${bar ? "border-y border-ink" : "rounded-xl mb-3 border border-ink"}`} aria-label="Kurszeile">
       <p className="sr-only">{summary}</p>
       <div className="ticker-track" aria-hidden="true">
         {row(true)}

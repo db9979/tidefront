@@ -161,7 +161,7 @@ export function Guide({ base: snap, onAction }: { base: BaseData; onAction: (a: 
       <ErrorLine text={claim.error ?? claimFinal.error} code={claim.error ? claim.code : claimFinal.code} />
       {current ? (
         <div className="flex gap-3 mt-3">
-          <div className="shrink-0 self-start w-16 h-14 grid place-items-center bg-[#f6f1e5] border border-rule"><Icon id={current.icon} size={46} /></div>
+          <div className="shrink-0 self-start w-16 h-14 grid place-items-center bg-plate border border-rule"><Icon id={current.icon} size={46} /></div>
           <div className="min-w-0 flex-1">
             <h3 className="font-serif text-[19px] leading-tight mb-0.5">{current.title}</h3>
             <p className="text-[13.5px] leading-snug text-ink2">{whyText(current, meta.data?.balance)}</p>
@@ -216,7 +216,7 @@ function FinalCard({ g, busy, onClaim }: { g: GuideData; busy: boolean; onClaim:
   const hours = Math.round(g.final.boostSeconds / 360) / 10;
   const boost = `−${fmtNum(hours)} ${hours === 1 ? "Stunde" : "Stunden"} Bauzeit`;
   return (
-    <div className="flex gap-3 mt-3 border border-messing/60 bg-[#f6f1e5] p-2.5">
+    <div className="flex gap-3 mt-3 border border-messing/60 bg-plate p-2.5">
       <div className="shrink-0 self-start grid place-items-center"><Icon id="hafenmeister" size={56} /></div>
       <div className="min-w-0 flex-1">
         {g.final.claimed ? (

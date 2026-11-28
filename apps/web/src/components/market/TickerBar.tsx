@@ -57,7 +57,7 @@ export function TickerSetting() {
           type="button"
           aria-pressed={pos === v}
           onClick={() => setTickerPos(v)}
-          className={`tap rounded-lg border px-2 py-2 text-xs font-semibold ${pos === v ? "border-ink bg-ink text-paper" : "border-rule text-ink"}`}
+          className={`tap rounded-lg border px-2 py-2 text-xs font-semibold ${pos === v ? "border-accent bg-accent text-on-accent" : "border-rule text-ink"}`}
         >
           {t}
         </button>

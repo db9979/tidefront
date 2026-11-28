@@ -25,6 +25,7 @@ import { buildingLive, harborWeather } from "../lib/live-art.ts"; // Bewegte Geb
 import { CatchUpLine, CreditCost, useBuildCost } from "../components/CatchUp.tsx"; // Aufholhilfe: Baugutschrift
 import { upgradeCost, type Balance as CoreBalance } from "@tidefront/game-core";
 import { ElectrolysisAdvice } from "../components/ElectrolysisAdvice.tsx"; // v1.38: lohnt die nächste Stufe? (M-06)
+import { CostBox, EffectCards } from "../components/BuildingFacts.tsx"; // Seekarte 2.0: Kennzahlen und Kostenkachel
 
 const invalidateBase = () => [trpc.base.pathFilter().queryKey];
 
@@ -256,50 +257,30 @@ function BuildingSheet({ b, live, base, res, onClose, onTroops, onResearch }: { 
   const effective = balance ? buildingBreakdown(balance, base.modifierSources, b.id, b.level).filter((r) => r.parts.length > 1) : [];
   const buildNote = researchNote(base.modifiers, "buildTime");
   return (
-    <Sheet open onClose={onClose} title={<>{label(b.id)} <span className="text-ink2 font-sans text-sm mono">Stufe {b.level}</span></>} icon={<IconTile id={b.id} size={56} />}>
-      <p className="text-sm text-slate-200 mb-3">{buildingText(balance, b.id)}</p>
+    <Sheet open onClose={onClose} title={<>{label(b.id)} <span className="block text-ink2 font-sans font-normal text-[12px] mono">Stufe {b.level}</span></>} icon={<IconTile id={b.id} size={60} />}>
+      <p className="text-[14px] leading-relaxed text-ink2 mb-3">{buildingText(balance, b.id)}</p>
       <StagePictures id={b.id} level={b.level} target={maxed ? null : target} live={live} />
       {sabotaged !== null && <p className="text-sm text-siegel mb-2">Sabotiert bis {fmtTime(sabotaged)} – der Täter ist unbekannt.</p>}
       {b.id === "nachrichtendienst" && b.level > 0 && <IntelPanel base={base} now={Date.now()} />}
-      {(now || next) && (
-        <div className="grid grid-cols-2 gap-2 mb-3">
-          <div className="rounded-xl bg-paper border border-rule p-2">
-            <div className="text-[11px] uppercase tracking-wider text-slate-400">Jetzt</div>
-            <div className="text-sm font-semibold whitespace-pre-line">{now ?? "–"}</div>
-          </div>
-          {maxed ? (
-            <div className="rounded-xl bg-paper border border-messing/60 p-2">
-              <div className="text-[11px] uppercase tracking-wider text-slate-400">Höchststufe</div>
-              <div className="text-sm font-semibold">Voll ausgebaut</div>
-            </div>
-          ) : (
-            <div className="rounded-xl bg-emerald-950 border border-moos/50 p-2">
-              <div className="text-[11px] uppercase tracking-wider text-emerald-300">Stufe {target}</div>
-              <div className="text-sm font-semibold whitespace-pre-line">{next ?? "–"}</div>
-            </div>
-          )}
-        </div>
-      )}
+      {(now || next) && <EffectCards now={now} next={next} target={target} maxed={maxed} name={label(b.id)} />}
       {effective.length > 0 && <div className="mb-3"><Breakdown rows={effective} digits={0} /></div>}
       {b.id === "elektrolyse" && balance && !maxed && b.planned === b.level && <ElectrolysisAdvice base={base} level={b.level} balance={balance} />}
       {!maxed && (
-        <div className="rounded-xl bg-paper border border-rule p-2 mb-3">
-          <div className="text-[11px] uppercase tracking-wider text-slate-400 mb-1">Kosten</div>
+        <CostBox cost={split.stock} have={res} time={b.seconds !== null && <span className="flex items-center gap-1">· <Icon id="uhr" size={14} /> Bauzeit {fmtSeconds(b.seconds)}{buildNote && <span className="text-moos">({buildNote})</span>}</span>}>
           {split.credit && split.stock ? <CreditCost credit={split.credit} stock={split.stock} have={res} /> : <Cost cost={b.cost} have={res} />}
-          {b.seconds !== null && <div className="text-sm mt-1 flex items-center gap-1"><Icon id="uhr" size={16} /> {fmtSeconds(b.seconds)}{buildNote && <span className="text-xs text-emerald-300">({buildNote})</span>}</div>}
-        </div>
+        </CostBox>
       )}
       {b.planned > b.level && <p className="text-sm text-sea-300 mb-2">In der Bauschlange bis Stufe {b.planned}. Ein weiterer Ausbau wird dahinter eingereiht.</p>}
       {b.id === "hafenkommandantur" && <p className="text-xs text-slate-400 mb-2">Missionsplätze jetzt: {base.missionSlots}</p>}
       {/* UX 0.43 (A4 / H-2): feste Aktionsleiste am Blattende – Bauknopf mit Dauer immer sichtbar, ohne Scrollen. */}
-      <div className="sticky bottom-0 -mx-4 px-4 pt-2 pb-1 mt-2 bg-card border-t-[3px] border-double border-ink z-10" data-testid="building-actions">
+      <div className="sticky bottom-0 -mx-4 px-4 pt-3 pb-1 mt-2 bg-card border-t border-rule z-10" data-testid="building-actions">
         {reason && <ReasonLine code={reasonCode} text={reason} detail={{ cost: b.cost, building: b.id }} open={help} onOpenChange={setHelp} className="text-sm text-brass-300 mb-1.5" />}
         <ErrorLine text={up.error} code={up.code} detail={{ cost: b.cost, building: b.id }} />
         <div className="flex gap-2">
           {trains && b.level > 0 && <Button kind="secondary" className="flex-1 whitespace-nowrap !px-2" onClick={() => { onClose(); onTroops(); }}>Ausbilden</Button>}
           {b.id === "forschungsamt" && <Button kind="secondary" className="flex-1 whitespace-nowrap !px-2" onClick={() => { onClose(); onResearch(); }}>Forschung</Button>}
           {!maxed && (
-            <Button className="flex-[2] whitespace-nowrap !px-2" disabled={!!reason || up.busy} onBlocked={reasonCode ? () => setHelp(!help) : undefined} onClick={async () => { const r = await up.run({ buildingId: b.id }); if (r?.ok) { onClose(); askPushAfter("bau"); } }}>
+            <Button className="flex-[2] whitespace-nowrap !px-2 h-[52px] rounded-2xl text-[15px]" disabled={!!reason || up.busy} onBlocked={reasonCode ? () => setHelp(!help) : undefined} onClick={async () => { const r = await up.run({ buildingId: b.id }); if (r?.ok) { onClose(); askPushAfter("bau"); } }}>
               {used > 0 ? `Einreihen: Stufe ${target}` : b.planned === 0 ? "Bauen" : `Ausbauen auf ${target}`}{b.seconds !== null ? ` · ${fmtSeconds(b.seconds)}` : ""}
             </Button>
           )}
@@ -317,24 +298,24 @@ function StagePictures({ id, level, target, live }: { id: string; level: number;
   if (!changes) {
     return (
       <div className="mb-3 flex items-center gap-3">
-        <figure className="rounded-xl bg-[#f6f1e5] border border-rule p-1 shrink-0"><BuildingArt id={id} level={level} size={84} live={live} /></figure>
-        <p className="text-xs text-ink2">{target === null ? "Prachtbau – höchste Ausbaustufe." : next !== null ? `Neues Ausbaubild ab Stufe ${next}.` : ""}</p>
+        <figure className="rounded-2xl bg-plate border border-rule p-1 shrink-0"><BuildingArt id={id} level={level} size={84} live={live} /></figure>
+        <p className="text-[13px] tf-note py-1.5 pr-2 bg-paper flex-1">{target === null ? "Prachtbau – höchste Ausbaustufe." : next !== null ? `Neues Ausbaubild ab Stufe ${next}.` : ""}</p>
       </div>
     );
   }
   return (
     <div className="mb-3">
       <div className="grid grid-cols-2 gap-2">
-        <figure className="rounded-xl bg-[#f6f1e5] border border-rule p-1.5 flex flex-col items-center">
+        <figure className="rounded-xl bg-plate border border-rule p-1.5 flex flex-col items-center">
           <BuildingArt id={id} level={level} size={104} live={live} />
-          <figcaption className="text-[11px] uppercase tracking-wider text-slate-400 mt-1">Jetzt · Stufe {level}</figcaption>
+          <figcaption className="tf-label mt-1">Jetzt · Stufe {level}</figcaption>
         </figure>
-        <figure className="rounded-xl bg-[#f6f1e5] border border-moos/60 p-1.5 flex flex-col items-center">
+        <figure className="rounded-2xl bg-plate border border-moos-line p-1.5 flex flex-col items-center">
           <BuildingArt id={id} level={target!} size={104} />
-          <figcaption className="text-[11px] uppercase tracking-wider mt-1 text-emerald-300">Stufe {target}</figcaption>
+          <figcaption className="tf-label mt-1 !text-moos">Stufe {target}</figcaption>
         </figure>
       </div>
-      <p className="text-xs text-ink2 mt-1">Mit diesem Ausbau wächst das Gebäude sichtbar.</p>
+      <p className="text-[13px] tf-note mt-2 py-1">Mit diesem Ausbau wächst das Gebäude sichtbar.</p>
     </div>
   );
 }

@@ -44,10 +44,11 @@ export function ProgressChip({ onOpen }: { onOpen: () => void }) {
   return (
     <button type="button" onClick={onOpen} data-testid="progress-chip" title="Saison öffnen"
       aria-label={`${text} – Saison öffnen`}
-      className="tap shrink-0 self-center rounded-full border border-ink bg-card px-3 h-9 text-[13px] font-serif whitespace-nowrap flex items-center gap-1.5">
-      <span aria-hidden className="font-display text-[11px] uppercase tracking-[0.1em] text-ink2">Saison</span>
-      <span className="mono hidden xl:inline">{text}</span>
-      <span className="mono xl:hidden">Platz {p.rank}/{p.of}{p.day !== null ? ` · Tag ${p.day}/${p.days}` : ""}</span>
+      className="tap shrink-0 self-center rounded-2xl border border-ink2 px-3 h-10 text-[13px] whitespace-nowrap flex items-center gap-1.5">
+      {/* Seekarte 2.0: Rang-Chip – Platz in Fraunces, Rest leise. */}
+      <span className="font-serif font-bold text-[14px]">Platz {p.rank} von {p.of}</span>
+      <span className="text-ink2 hidden xl:inline">{text.split(" · ").slice(1).map((t) => `· ${t}`).join(" ")}</span>
+      <span className="text-ink2 xl:hidden">{p.day !== null ? `· Tag ${p.day}/${p.days}` : ""}</span>
     </button>
   );
 }

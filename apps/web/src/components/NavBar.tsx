@@ -43,8 +43,8 @@ export function NavBar({ tab, active, rail, badges, onPick, mapBig, footer }: { 
       aria-label="Hauptnavigation"
       data-testid={rail ? "nav-rail" : "nav-bottom"}
       className={rail
-        ? "w-[96px] shrink-0 flex flex-col gap-1 pt-2 bg-paper border-r-[3px] border-double border-ink"
-        : "grid grid-cols-5 bg-paper border-t-[3px] border-double border-ink"}
+        ? "w-[96px] shrink-0 flex flex-col gap-1 px-1.5 pt-3 bg-card border-r border-rule overflow-y-auto"
+        : "grid grid-cols-5 bg-paper border-t-2 border-ink"}
       style={rail ? undefined : { paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       {TABS.map((t, i) => {
@@ -60,16 +60,16 @@ export function NavBar({ tab, active, rail, badges, onPick, mapBig, footer }: { 
             aria-label={badge ? `${name}, ${badge.text}` : name}
             title={rail ? `${badge ? `${name} – ${badge.text}` : name} (Taste ${i + 1})` : badge?.text}
             aria-keyshortcuts={String(i + 1)}
-            className={`tap relative flex flex-col items-center justify-center text-[11px] leading-tight ${rail ? "py-2.5" : "pt-1.5 pb-1"} ${on ? "text-ink font-semibold" : "text-ink2"}`}
+            className={`tap relative flex flex-col items-center justify-center leading-tight ${rail ? "py-2.5 rounded-2xl text-[13px]" : "pt-1.5 pb-1 text-[12px]"} ${on ? `text-accent-ink font-semibold ${rail ? "bg-nav-sel" : ""}` : "text-ink2"}`}
             aria-current={on && !toggle ? "page" : undefined}
             aria-pressed={toggle ? on : undefined}
           >
-            {on && <span className={rail ? "absolute -right-[3px] inset-y-[18%] w-[3px] bg-siegel" : "absolute -top-[3px] inset-x-[22%] h-[3px] bg-siegel"} />}
+            {on && !rail && <span className="absolute -top-[2px] inset-x-[22%] h-[2px] bg-accent" />}
             <Icon id={t.icon} size={24} />
             <span className="mt-0.5 whitespace-nowrap">{name}</span>
             {badge && (badge.n !== null ? (
               <span data-testid={`nav-badge-${t.id}`} aria-hidden="true"
-                className={`absolute top-1 right-[18%] min-w-5 h-5 px-1 rounded-full ${badge.alarm ? "bg-siegel pulse" : t.id === "basis" ? "bg-messing" : "bg-siegel"} text-white text-[11px] mono grid place-items-center`}>{badge.n}</span>
+                className={`absolute top-1 right-[18%] min-w-5 h-5 px-1 rounded-full ${badge.alarm ? "bg-siegel pulse" : t.id === "basis" ? "bg-messing" : "bg-siegel"} text-on-strong text-[11px] mono grid place-items-center`}>{badge.n}</span>
             ) : (
               <span data-testid={`nav-badge-${t.id}`} aria-hidden="true" className="absolute top-1.5 right-[24%] w-3 h-3 rotate-45 bg-siegel pulse" />
             ))}

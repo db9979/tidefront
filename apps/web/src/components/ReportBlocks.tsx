@@ -25,7 +25,7 @@ function Banner({ b }: { b: Extract<ReportBlock, { type: "banner" }> }) {
     <section className="text-center pb-3 mb-3 border-b border-rule" data-testid="report-banner">
       {b.kicker && <div className="font-display text-[11px] uppercase tracking-[0.18em] text-ink2 break-words">{b.kicker}</div>}
       <div className="flex items-center gap-2 mx-10 mt-2" aria-hidden="true">
-        <i className="flex-1 border-t-[3px] border-double border-ink" /><span className={`diamond ${TONE_RULE[b.tone]}`} /><i className="flex-1 border-t-[3px] border-double border-ink" />
+        <i className="flex-1 border-t-2 border-ink" /><span className={`diamond ${TONE_RULE[b.tone]}`} /><i className="flex-1 border-t-2 border-ink" />
       </div>
       <h2 className={`font-serif italic text-[34px] leading-tight mt-1.5 mb-1 break-words ${b.tone === "loss" ? "text-siegel" : "text-ink"}`}>{b.title}</h2>
       {b.sub && <div className="text-[12px] text-ink2 break-words">{b.sub}</div>}

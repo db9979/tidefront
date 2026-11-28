@@ -44,13 +44,15 @@ export function BasisScreen(props: {
     <div>
       <SeasonEndBanner onOpen={props.onSeasonEnd} />
       {base.incoming.filter(isThreat).map((i) => (
-        <div key={i.id} className="rounded-xl bg-red-950 border border-siegel border-l-4 p-3 mb-3 flex gap-3 items-center" role="alert">
-          <Icon id={i.type === "kartell" ? "kartell" : "ueberfall"} size={40} />
-          <div className="text-sm">
-            <strong className="text-siegel uppercase font-display text-xs">{label(i.type)} im Anmarsch</strong>
-            <div className="font-serif text-lg leading-tight">Ankunft in <span className="mono">{fmtDuration(i.arriveAtMs - now)}</span></div>
-            {i.units && <div className="text-xs text-ink2"><CountsLine counts={i.units} /></div>}
+        // Seekarte 2.0: Alarmkarte – 2 px Siegelrot, zarter Grund, Countdown groß in Mono rechts.
+        <div key={i.id} className="rounded-xl bg-siegel-bg border-2 border-siegel p-3 mb-3 flex gap-3 items-center" role="alert">
+          <Icon id={i.type === "kartell" ? "kartell" : "ueberfall"} size={36} />
+          <div className="text-sm flex-1 min-w-0">
+            <strong className="block text-siegel font-semibold text-[15px]">{label(i.type)} im Anmarsch</strong>
+            <div className="text-[12px] text-siegel-ink">Ankunft in {fmtDuration(i.arriveAtMs - now)}</div>
+            {i.units && <div className="text-xs text-siegel-ink"><CountsLine counts={i.units} /></div>}
           </div>
+          <span className="mono text-[20px] text-siegel shrink-0">{fmtDuration(i.arriveAtMs - now)}</span>
         </div>
       ))}
       <SabotageBanner base={base} now={now} />

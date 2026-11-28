@@ -23,7 +23,7 @@ export function SeasonChart({ r, nowMs, span }: { r: MarketRes; nowMs: number; s
   const uid = useId();
   const q = useQuery({ ...trpc.market.chart.queryOptions({ resource: r.id }), refetchInterval: 10 * 60_000 });
   const name = span === "7d" ? "letzte 7 Tage" : "ganze Saison";
-  if (!q.data) return <div className="h-[190px] border border-rule bg-[#fffdf8] grid place-items-center text-sm text-ink2" role="status">Kursverlauf wird geladen …</div>;
+  if (!q.data) return <div className="h-[190px] border border-rule bg-field grid place-items-center text-sm text-ink2" role="status">Kursverlauf wird geladen …</div>;
 
   const baseRef = r.baseRef ?? q.data.baseRef;
   const since = span === "7d" ? nowMs - 7 * DAY : -Infinity;
@@ -51,7 +51,7 @@ export function SeasonChart({ r, nowMs, span }: { r: MarketRes; nowMs: number; s
   const refStep = pts.map((p, i) => (i ? `H${x(p.t).toFixed(1)}V${y(p.ref).toFixed(1)}` : `M${x(p.t).toFixed(1)},${y(p.ref).toFixed(1)}`)).join(" ");
   const pct = pts[0].p > 0 ? (r.price / pts[0].p - 1) * 100 : 0;
   const t = trend(pct);
-  const color = t.tone === "up" ? "#2f6b47" : t.tone === "down" ? "#a8331f" : "#18273a";
+  const color = t.tone === "up" ? "var(--tf-moos)" : t.tone === "down" ? "var(--tf-siegel)" : "var(--tf-ink)";
   const prices = pts.map((p) => p.p);
   const min = Math.min(...prices);
   const max = Math.max(...prices);
@@ -80,22 +80,22 @@ export function SeasonChart({ r, nowMs, span }: { r: MarketRes; nowMs: number; s
           <div>Tief <span className="mono text-ink">{fmtNum(min, 2)}</span></div>
         </div>
       </div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto bg-[#fffdf8] border border-rule" role="img" aria-labelledby={`${uid}-t ${uid}-d`} data-testid="saisonchart">
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto bg-field border border-rule" role="img" aria-labelledby={`${uid}-t ${uid}-d`} data-testid="saisonchart">
         <title id={`${uid}-t`}>Saisonchart {label(r.id)}</title>
         <desc id={`${uid}-d`}>{desc}</desc>
-        {yt.map((v) => <line key={v} x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="#d5cab2" strokeWidth="0.6" />)}
-        {xt.map((k) => <line key={k} x1={x(k)} x2={x(k)} y1={T} y2={H - B} stroke="#d5cab2" strokeWidth="0.6" strokeDasharray="2 3" />)}
+        {yt.map((v) => <line key={v} x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="var(--tf-rule)" strokeWidth="0.6" />)}
+        {xt.map((k) => <line key={k} x1={x(k)} x2={x(k)} y1={T} y2={H - B} stroke="var(--tf-rule)" strokeWidth="0.6" strokeDasharray="2 3" />)}
         {/* Grundrichtwert (balance.json) und effektiver Richtwert (Marktnachrichten) */}
-        <line x1={L} x2={W - R} y1={y(baseRef)} y2={y(baseRef)} stroke="#18273a" strokeDasharray="5 4" strokeWidth="1" />
-        {refMoved && <path d={refStep} fill="none" stroke="#7e5a1e" strokeWidth="1.4" strokeDasharray="1.5 2.5" strokeLinecap="round" />}
+        <line x1={L} x2={W - R} y1={y(baseRef)} y2={y(baseRef)} stroke="var(--tf-ink)" strokeDasharray="5 4" strokeWidth="1" />
+        {refMoved && <path d={refStep} fill="none" stroke="var(--tf-messing)" strokeWidth="1.4" strokeDasharray="1.5 2.5" strokeLinecap="round" />}
         <path d={`${line((p) => p.p)} L${x(nowMs)},${H - B} L${x(from)},${H - B} Z`} fill={color} opacity="0.08" />
         <path d={line((p) => p.p)} fill="none" stroke={color} strokeWidth="1.8" strokeLinejoin="round" />
-        <circle cx={x(nowMs)} cy={y(r.price)} r="3.5" fill={color} stroke="#fffdf8" strokeWidth="1.5" />
-        {yt.filter((v) => Math.abs(y(v) - y(r.price)) > 12).map((v) => <text key={v} x={W - R + 4} y={y(v) + 3} fontSize="9" fill="#4f5b69" fontFamily="IBM Plex Mono">{fmtNum(v, hi - lo < 0.04 ? 3 : 2)}</text>)}
+        <circle cx={x(nowMs)} cy={y(r.price)} r="3.5" fill={color} stroke="var(--tf-field)" strokeWidth="1.5" />
+        {yt.filter((v) => Math.abs(y(v) - y(r.price)) > 12).map((v) => <text key={v} x={W - R + 4} y={y(v) + 3} fontSize="9" fill="var(--tf-ink2)" fontFamily="IBM Plex Mono">{fmtNum(v, hi - lo < 0.04 ? 3 : 2)}</text>)}
         <rect x={W - R + 1} y={y(r.price) - 8} width={R - 2} height="16" fill={color} />
-        <text x={W - R + 4} y={y(r.price) + 3.5} fontSize="10" fill="#fffdf8" fontFamily="IBM Plex Mono" fontWeight="600">{fmtNum(r.price, 2)}</text>
-        <line x1={L} x2={W - R} y1={H - B} y2={H - B} stroke="#18273a" strokeWidth="1" />
-        {xt.map((k) => <text key={k} x={x(k)} y={H - 8} fontSize="9" fill="#4f5b69" textAnchor="middle" fontFamily="IBM Plex Mono">{day(k)}</text>)}
+        <text x={W - R + 4} y={y(r.price) + 3.5} fontSize="10" fill="var(--tf-field)" fontFamily="IBM Plex Mono" fontWeight="600">{fmtNum(r.price, 2)}</text>
+        <line x1={L} x2={W - R} y1={H - B} y2={H - B} stroke="var(--tf-ink)" strokeWidth="1" />
+        {xt.map((k) => <text key={k} x={x(k)} y={H - 8} fontSize="9" fill="var(--tf-ink2)" textAnchor="middle" fontFamily="IBM Plex Mono">{day(k)}</text>)}
       </svg>
       <ul className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-ink2 mt-1.5" aria-hidden="true">
         <li className="flex items-center gap-1"><i className="inline-block w-4 border-t-2" style={{ borderColor: color }} /> Kurs (Stundenschluss)</li>

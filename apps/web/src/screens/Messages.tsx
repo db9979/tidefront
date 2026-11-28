@@ -47,7 +47,7 @@ export function MessagesScreen({ setCompose }: { setCompose: (d: Draft) => void 
         <div className="flex rounded-lg bg-navy-950/70 p-0.5 flex-1" role="tablist">
           {(["inbox", "sent"] as const).map((b) => (
             <button key={b} type="button" role="tab" aria-selected={box === b} onClick={() => setBox(b)}
-              className={`tap flex-1 rounded-md text-sm font-semibold ${box === b ? "bg-ink text-paper" : "text-slate-400"}`}>
+              className={`tap flex-1 rounded-md text-sm font-semibold ${box === b ? "bg-accent text-on-accent" : "text-slate-400"}`}>
               {b === "inbox" ? "Posteingang" : "Gesendet"}
             </button>
           ))}

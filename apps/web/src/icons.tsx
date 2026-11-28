@@ -44,9 +44,9 @@ export function Icon({ id, size = 24, className }: { id: string; size?: number; 
 const TONE: Record<string, string> = {
   see: SEE,
   land: MOOS,
-  luft: "#4f5b69",
+  luft: "var(--tf-art-luft)",
   gebaeude: MESSING,
-  anlage: "#6b5a3a",
+  anlage: "var(--tf-art-anlage)",
   feind: SIEGEL,
 };
 
@@ -54,8 +54,8 @@ const TONE: Record<string, string> = {
 export function IconTile({ id, size = 48, tone = "gebaeude" }: { id: string; size?: number; tone?: keyof typeof TONE }) {
   return (
     <div
-      className="shrink-0 relative grid place-items-center bg-[#f6f1e5] border border-rule"
-      style={{ width: size, height: size, borderRadius: 3, boxShadow: `inset 3px 0 0 ${TONE[tone]}` }}
+      className="shrink-0 relative grid place-items-center bg-plate border border-rule"
+      style={{ width: size, height: size, borderRadius: 8, boxShadow: `inset 3px 0 0 ${TONE[tone]}` }}
     >
       <Icon id={id} size={Math.round(size * 0.8)} />
     </div>

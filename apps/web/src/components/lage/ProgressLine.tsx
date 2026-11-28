@@ -47,13 +47,20 @@ export function ProgressLine() {
   const streak = s && s.length > 0
     ? `Serie ${s.length} ${s.length === 1 ? "Tag" : "Tage"}${bonusTomorrow ? " · morgen Bonus" : s.todayDone ? "" : " · heute noch offen"}`
     : null;
+  // Seekarte 2.0 (Entwurf S5Lage): Rangzeile – Platz im Messingkreis, „Platz 3 von 8“ halbfett, darunter Abstand,
+  // Saisontag und Serie in Mono; feste Tintenlinie darunter.
+  const [head, ...rest] = progressText(p).split(" · ");
   return (
     <button type="button" data-testid="lage-progress" onClick={() => nav.go({ to: "meldungen", sub: "saison" })}
-      className="tap w-full text-left flex items-center gap-2.5 px-1 py-1.5 mb-2 border-b border-dotted border-rule">
-      <Icon id="hafenmeister" size={22} className="shrink-0" />
+      className="tap w-full text-left flex items-center gap-3 px-0.5 pb-2.5 pt-1 mb-3 border-b-2 border-ink">
+      {p.rank !== null ? (
+        <span aria-hidden className="shrink-0 w-[42px] h-[42px] rounded-full border-2 border-brass grid place-items-center font-serif font-bold text-[20px]">{p.rank}</span>
+      ) : <Icon id="hafenmeister" size={30} className="shrink-0" />}
       <span className="min-w-0 flex-1">
-        <span className="block text-[13.5px] font-semibold leading-snug">{progressText(p)}</span>
-        {streak && <span className="block text-xs text-ink2 truncate" data-testid="lage-streak">{streak}</span>}
+        <span className="block font-semibold leading-snug">{head}</span>
+        <span className="block mono text-[12px] text-ink2 truncate">
+          {rest.join(" · ")}{streak && <>{rest.length > 0 ? " · " : ""}<span data-testid="lage-streak">{streak}</span></>}
+        </span>
       </span>
       <span aria-hidden className="text-ink2">›</span>
     </button>

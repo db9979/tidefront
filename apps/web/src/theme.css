@@ -1,0 +1,141 @@
+/* Design-Tokens „Seekarte 2.0“ (Entwürfe S5Lage/S5Karte/S5Gebaeude/S5Desktop), hell und dunkel.
+   Rohwerte heißen --tf-*; styles.css bildet alle Farbklassen (paper, ink, messing, siegel, see, moos, slate-… usw.)
+   per @theme inline darauf ab. Modus: <html data-theme="light|dark"> (index.html setzt ihn vor dem ersten Bild,
+   lib/theme.ts hält ihn aktuell). Kontraste (Text ≥ 4,5:1 auf paper/card/inset, beide Modi) prüft der Test
+   packages/game-core/test/theme-contrast.test.ts direkt an dieser Datei. Kartenfarben: lib/theme-map.ts. */
+:root {
+  color-scheme: light;
+  --tf-paper: #f4efe4;      /* Seitengrund (Entwurf bg) */
+  --tf-card: #fffaf0;       /* Karten (Entwurf paper) */
+  --tf-inset: #efe8d8;      /* leise Fläche in Karten */
+  --tf-track: #e7dfcb;      /* Balkenbahn */
+  --tf-plate: #f6f1e5;      /* Bildgrund der Gebäude-/Einheitenbilder */
+  --tf-field: #fffdf8;      /* Eingabefelder, Kurszettel */
+  --tf-ink: #14243a;
+  --tf-ink2: #4a5568;       /* Entwurf muted */
+  --tf-rule: #d9cfb8;
+  --tf-rule2: #b9ab8a;      /* kräftigere Linie (alte navy-600) */
+  --tf-accent: #1e3a5f;     /* Hauptknopf, Reiterlinie, Fortschritt */
+  --tf-on-accent: #f4efe4;
+  --tf-accent-ink: #1e3a5f; /* Akzent als Schrift */
+  --tf-see: #24507a;        /* Verweise, Hinweise in Blau */
+  --tf-siegel: #a8321f;     /* Alarm, Fehler */
+  --tf-siegel-bg: #fbe9e4;
+  --tf-siegel-ink: #6b2a1c;
+  --tf-moos: #2f6b4f;       /* gut, Gewinn */
+  --tf-moos-bg: #e7f1e9;
+  --tf-moos-line: #9cc5a9;
+  --tf-messing: #7e5a1e;    /* Messing als Schrift (≥ 4,5:1) */
+  --tf-brass: #a37f2c;      /* Messing für Balken und Linien */
+  --tf-warn: #e07a4a;       /* Füllstand ≥ 85 % (Balken) */
+  --tf-warn-ink: #93441a;   /* Warnorange als Schrift */
+  --tf-on-strong: #ffffff;  /* Schrift auf siegel/moos/messing-Flächen */
+  --tf-nav-sel: #e7dfcb;
+  --tf-scrim: rgba(20, 36, 58, 0.45);
+  --tf-shadow: rgba(20, 36, 58, 0.14);
+  /* Kopfleiste (auch im hellen Modus dunkel) */
+  --tf-head: #14243a;
+  --tf-head-ink: #f4efe4;
+  --tf-head-muted: #c8bfa8;
+  --tf-head-track: #2d4466;
+  --tf-head-good: #9fd3a8;
+  --tf-head-alarm: #ffab96;
+  --tf-head-warn: #f0a070;
+  /* Zeichnungen (icons-art.tsx, building-art): Tinte auf Papier, im Dunkeln umgekehrt */
+  --tf-art-ink: #18273a;
+  --tf-art-paper: #fbf8f0;
+  --tf-art-siegel: #a8331f;
+  --tf-art-see: #2d5b7a;
+  --tf-art-moos: #2f6b47;
+  --tf-art-messing: #8a6424;
+  --tf-art-luft: #4f5b69;
+  --tf-art-anlage: #6b5a3a;
+  --tf-placeholder: #5d6676;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --tf-paper: #0e1726;
+  --tf-card: #15233a;
+  --tf-inset: #1b2a42;
+  --tf-track: #22324b;
+  --tf-plate: #111d31;
+  --tf-field: #0f1a2c;
+  --tf-ink: #ece4d2;
+  --tf-ink2: #a3afc2;
+  --tf-rule: #2a3b55;
+  --tf-rule2: #3d5373;
+  --tf-accent: #8bb8e8;
+  --tf-on-accent: #0a111d;
+  --tf-accent-ink: #a9cdf2;
+  --tf-see: #a9cdf2;
+  --tf-siegel: #ff8f78;
+  --tf-siegel-bg: #3a1712;
+  --tf-siegel-ink: #ffc2b4;
+  --tf-moos: #86c99a;
+  --tf-moos-bg: #14301f;
+  --tf-moos-line: #2f6b4f;
+  --tf-messing: #d9b25c;
+  --tf-brass: #d9b25c;
+  --tf-warn: #f0a070;
+  --tf-warn-ink: #f0a070;
+  --tf-on-strong: #0a111d;
+  --tf-nav-sel: #22324b;
+  --tf-scrim: rgba(2, 5, 10, 0.7);
+  --tf-shadow: rgba(0, 0, 0, 0.45);
+  --tf-head: #0a111d;
+  --tf-head-ink: #ece4d2;
+  --tf-head-muted: #8e9bb0;
+  --tf-head-track: #22324b;
+  --tf-head-good: #86c99a;
+  --tf-head-alarm: #ff8f78;
+  --tf-head-warn: #f0a070;
+  --tf-art-ink: #e4dccb;
+  --tf-art-paper: #1a2a42;
+  --tf-art-siegel: #ff8f78;
+  --tf-art-see: #8bb8e8;
+  --tf-art-moos: #86c99a;
+  --tf-art-messing: #d9b25c;
+  --tf-art-luft: #a3afc2;
+  --tf-art-anlage: #c9b28a;
+  --tf-placeholder: #8e9bb0;
+}
+
+/* Kopfleiste: dunkler Streifen in beiden Modi – Tokens im Teilbaum umgestellt, damit text-ink, text-ink2, text-moos …
+   dort hell erscheinen. Blätter (Sheet) hängen am <body> und erben das nicht. */
+.tf-head {
+  --tf-paper: var(--tf-head);
+  --tf-card: var(--tf-head);
+  --tf-inset: var(--tf-head-track);
+  --tf-track: var(--tf-head-track);
+  --tf-ink: var(--tf-head-ink);
+  --tf-ink2: var(--tf-head-muted);
+  --tf-rule: var(--tf-head-track);
+  --tf-moos: var(--tf-head-good);
+  --tf-siegel: var(--tf-head-alarm);
+  --tf-messing: var(--tf-head-warn);
+  --tf-see: var(--tf-head-ink);
+  --tf-accent: var(--tf-head-ink);
+  --tf-accent-ink: var(--tf-head-ink);
+  --tf-art-ink: var(--tf-head-ink);
+  --tf-art-paper: var(--tf-head);
+  --tf-art-moos: var(--tf-head-good);
+  --tf-art-siegel: var(--tf-head-alarm);
+  --tf-art-messing: var(--tf-head-warn);
+  background: var(--tf-head);
+  color: var(--tf-head-ink);
+}
+
+/* Alte Namen für Inline-Styles und SVG-Attribute (var(--color-ink) …); im Kopf-Teilbaum neu aufgelöst. */
+:root, .tf-head {
+  --color-paper: var(--tf-paper);
+  --color-card: var(--tf-card);
+  --color-inset: var(--tf-inset);
+  --color-ink: var(--tf-ink);
+  --color-ink2: var(--tf-ink2);
+  --color-rule: var(--tf-rule);
+  --color-siegel: var(--tf-siegel);
+  --color-see: var(--tf-see);
+  --color-moos: var(--tf-moos);
+  --color-messing: var(--tf-messing);
+}

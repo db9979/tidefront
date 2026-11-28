@@ -76,7 +76,7 @@ export function RankingScreen({ onCompose, onShowOnMap }: { onCompose: (d: Draft
       <div className="mb-2 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Wertung">
         {SORTS.map((s) => (
           <button key={s.id} type="button" role="radio" aria-checked={sort === s.id} onClick={() => setSort(s.id)}
-            className={`tap rounded-full border px-3 py-1 text-xs font-semibold ${sort === s.id ? "border-ink bg-ink text-paper" : "border-rule text-ink2"}`}>
+            className={`tap rounded-full border px-3 py-1 text-xs font-semibold ${sort === s.id ? "border-accent bg-accent text-on-accent" : "border-rule text-ink2"}`}>
             {s.label}
           </button>
         ))}

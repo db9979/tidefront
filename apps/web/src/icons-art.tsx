@@ -3,12 +3,13 @@
 import type { ReactNode, SVGAttributes } from "react";
 import { mv } from "./icons-motion.tsx";
 
-export const INK = "#18273a";
-export const PAPER = "#fbf8f0";
-export const SIEGEL = "#a8331f";
-export const SEE = "#2d5b7a";
-export const MOOS = "#2f6b47";
-export const MESSING = "#8a6424";
+// Farben als CSS-Variablen (theme.css --tf-art-*): im dunklen Modus Lichtlinien auf Nachtpapier, in der Kopfleiste hell.
+export const INK = "var(--tf-art-ink)";
+export const PAPER = "var(--tf-art-paper)";
+export const SIEGEL = "var(--tf-art-siegel)";
+export const SEE = "var(--tf-art-see)";
+export const MOOS = "var(--tf-art-moos)";
+export const MESSING = "var(--tf-art-messing)";
 
 type P = SVGAttributes<SVGElement>;
 const K = { stroke: INK, strokeWidth: 2.4, strokeLinejoin: "round", strokeLinecap: "round" } as const;

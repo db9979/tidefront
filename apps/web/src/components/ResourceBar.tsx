@@ -18,6 +18,14 @@ function short(n: number): string {
 }
 
 const sum = (o: Record<string, number>) => Object.values(o).reduce((a, b) => a + b, 0);
+/** Kurznamen der Kopfleiste am Handy (Entwurf S5Lage). */
+const SHORT: Record<string, string> = { stahl: "Stahl", treibstoff: "Treibst.", elektronik: "Elektr.", proviant: "Proviant" };
+/** Lagerfüllstand ab dem der Balken orange wird (Entwurf: ~85 %). */
+const WARN_FILL = 0.85;
+/** Füllstandsbalken: Messing, ab 85 % Warnorange, sinkender Proviant rot. */
+function fillTone(fill: number, r: string, rate: number): string {
+  return fill >= WARN_FILL ? "bg-[var(--tf-head-warn)]" : r === "proviant" && rate < 0 ? "bg-siegel" : "bg-brass";
+}
 
 /**
  * Stromfeld: groß die Bilanz Angebot − Bedarf (grün +, rot −), darunter der Speicher-Füllstand (Prozent und Balken
@@ -44,7 +52,7 @@ function PowerField({ base, now, onOpen }: { base: BaseData; now: number; onOpen
       type="button"
       onClick={onOpen}
       data-testid="strom-feld"
-      className="relative shrink-0 min-w-[58px] flex flex-col justify-center text-left pl-1 border-l border-rule"
+      className="relative shrink-0 min-w-[58px] flex flex-col justify-center text-left pl-1.5 border-l border-rule"
       aria-label={`Strom: ${desc}, ${store}${warn ? ", Mangel droht" : ""} – Versorgung öffnen`}
       title={`${desc} · ${store}`}
     >
@@ -52,7 +60,7 @@ function PowerField({ base, now, onOpen }: { base: BaseData; now: number; onOpen
         <Icon id="strom" size={12} className="shrink-0 -ml-0.5" />{covered ? <span aria-hidden="true">✓</span> : `${sign}${short(Math.abs(bal))}`}
       </div>
       <div className="text-[11px] leading-tight mono text-ink2 whitespace-nowrap flex items-center">{second}</div>
-      <div className="h-[2px] mt-0.5 bg-rule/80 overflow-hidden" aria-hidden="true">
+      <div className="h-[3px] mt-[3px] bg-track overflow-hidden" aria-hidden="true">
         <div className="h-full bg-moos" style={{ width: `${fill * 100}%` }} />
       </div>
       {warn && <span className="absolute top-0 right-0 w-[7px] h-[7px] rounded-full bg-siegel border border-paper" data-testid="strom-warnung" title={warn.text} />}
@@ -61,35 +69,31 @@ function PowerField({ base, now, onOpen }: { base: BaseData; now: number; onOpen
 }
 
 /**
- * Kopfleiste: Hafenwahl (ab zwei Häfen), Papierstreifen mit vier Ressourcen (Stich, Bestand, Rate, Füllstand), Stromfeld und Menü.
- * Desktop (UX-0.43 X-2): Rohstoffe links gruppiert, größer und mit Namen, Lagerbalken kräftig (Warnfarbe ab 85 %),
- * rechts extra (Fortschritts-Chip) und Menü.
+ * Kopfleiste (Seekarte 2.0: dunkler Streifen in beiden Modi, .tf-head): Hafenwahl (ab zwei Häfen), vier Ressourcen
+ * (Name, Bestand, Rate, Füllstandsbalken – Messing, ab 85 % orange), Stromfeld und Menü.
+ * Desktop (UX-0.43 X-2, Entwurf S5Desktop): Schriftzug, Rohstoffe größer mit Namen und Rate in einer Zeile,
+ * rechts extra (Rang-Chip) und Menü.
  */
 export function ResourceBar({ base, asOf, onMenu, onSwitchBase, onPlanFounding, onPower, desktop = false, extra }: { base: BaseData; asOf: number; onMenu: (item: MenuItem) => void; onSwitchBase: (id: number) => void; onPlanFounding: () => void; onPower: () => void; desktop?: boolean; extra?: ReactNode }) {
   const [open, setOpen] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
   const now = useNow(); // gemeinsame Uhr: Bestände sekündlich hochgerechnet
   return (
-    <header className="sticky top-0 z-30 bg-paper border-b-[3px] border-double border-ink" style={{ paddingTop: "env(safe-area-inset-top)" }}>
+    <header className="tf-head sticky top-0 z-30" style={{ paddingTop: "env(safe-area-inset-top)" }}>
       <HarborSwitcher base={base} now={now} onSwitch={onSwitchBase} onPlanFounding={onPlanFounding} />
-      <div className={desktop ? "flex items-stretch gap-3 pl-3 pr-2 py-2" : "flex items-stretch gap-1 pl-2 pr-1.5 py-1.5"}>
-        {desktop && <div className="flex items-stretch gap-3 xl:gap-4" role="group" aria-label="Rohstoffe">{RES_ORDER.map((r) => {
+      <div className={desktop ? "flex flex-wrap items-stretch gap-x-4 gap-y-2 pl-5 pr-3 py-2.5" : "flex items-stretch gap-2 pl-3 pr-2 py-2"}>
+        {desktop && <div className="hidden min-[1400px]:block self-center shrink-0 font-serif font-bold text-[20px] tracking-[0.08em]" aria-hidden="true">TIDEFRONT</div>}
+        {desktop && <div className="flex items-stretch gap-4 xl:gap-5" role="group" aria-label="Rohstoffe">{RES_ORDER.map((r) => {
           const v = liveAmount(base, asOf, now, r);
           const rate = base.rates[r] ?? 0;
           const fill = Math.min(1, v / base.capacity);
-          const warn = fill >= 0.85;
+          const warn = fill >= WARN_FILL;
           return (
-            <button type="button" key={r} onClick={() => setOpen(r)} data-testid={`res-${r}`} className="tap w-[120px] xl:w-[148px] flex items-center gap-2 text-left" aria-label={`${label(r)} ${fmtNum(v)}, ${fmtNum(rate)} pro Stunde, Lager zu ${Math.round(fill * 100)} % – Details`}>
-              <Icon id={r} size={28} className="shrink-0" />
-              <div className="min-w-0 flex-1">
-                <div className="text-[11px] leading-tight font-display uppercase tracking-[0.08em] text-ink2 truncate">{label(r)}</div>
-                <div className="flex items-baseline gap-1.5">
-                  <span className={`text-[17px] leading-tight mono font-semibold ${warn ? "text-messing" : ""}`}>{short(v)}</span>
-                  <span className={`text-[12px] mono ${rate < 0 ? "text-siegel" : "text-moos"}`}>{rate >= 0 ? "+" : ""}{short(rate)}/h</span>
-                </div>
-                <div className="h-[4px] mt-0.5 bg-rule/80 overflow-hidden rounded-full" aria-hidden="true">
-                  <div className={`h-full ${warn ? "bg-messing" : r === "proviant" && rate < 0 ? "bg-siegel" : "bg-ink"}`} style={{ width: `${fill * 100}%` }} />
-                </div>
+            <button type="button" key={r} onClick={() => setOpen(r)} data-testid={`res-${r}`} className="tap w-[118px] xl:w-[136px] flex flex-col justify-center text-left mono" aria-label={`${label(r)} ${fmtNum(v)}, ${fmtNum(rate)} pro Stunde, Lager zu ${Math.round(fill * 100)} % – Details`}>
+              <div className="flex justify-between gap-1 text-[11px] leading-tight text-ink2"><span className="truncate">{label(r)}</span><span className={rate < 0 ? "text-siegel" : "text-moos"}>{rate >= 0 ? "+" : ""}{short(rate)}/h</span></div>
+              <div className={`text-[18px] leading-tight ${warn ? "text-messing" : ""}`}>{short(v)}</div>
+              <div className="h-[4px] mt-1 bg-track overflow-hidden" aria-hidden="true">
+                <div className={`h-full ${fillTone(fill, r, rate)}`} style={{ width: `${fill * 100}%` }} />
               </div>
             </button>
           );
@@ -100,16 +104,14 @@ export function ResourceBar({ base, asOf, onMenu, onSwitchBase, onPlanFounding, 
           const fill = Math.min(1, v / base.capacity);
           const full = fill >= 0.999;
           return (
-            <button type="button" key={r} onClick={() => setOpen(r)} className="flex-1 min-w-0 flex items-center gap-0.5 text-left" aria-label={`${label(r)} ${fmtNum(v)}, ${fmtNum(rate)} pro Stunde – Details`}>
-              <Icon id={r} size={18} className="shrink-0" />
-              <div className="min-w-0 flex-1">
-                <div className={`text-[13.5px] leading-tight mono font-semibold truncate ${full ? "text-messing" : ""}`}>{short(v)}</div>
-                <div className={`text-[11px] leading-tight mono ${rate < 0 ? "text-siegel" : "text-moos"}`}>
-                  {rate >= 0 ? "+" : ""}{short(rate)}/h
-                </div>
-                <div className="h-[2px] mt-0.5 bg-rule/80 overflow-hidden" aria-hidden="true">
-                  <div className={`h-full ${full ? "bg-messing" : r === "proviant" && rate < 0 ? "bg-siegel" : "bg-ink"}`} style={{ width: `${fill * 100}%` }} />
-                </div>
+            <button type="button" key={r} onClick={() => setOpen(r)} className="flex-1 min-w-0 flex flex-col justify-center text-left mono" aria-label={`${label(r)} ${fmtNum(v)}, ${fmtNum(rate)} pro Stunde – Details`}>
+              <div className="text-[10.5px] leading-tight text-ink2 truncate font-sans">{SHORT[r] ?? label(r)}</div>
+              <div className={`text-[14px] leading-tight truncate ${full ? "text-messing" : ""}`}>{short(v)}</div>
+              <div className={`text-[10.5px] leading-tight ${rate < 0 ? "text-siegel" : "text-moos"}`}>
+                {rate >= 0 ? "+" : ""}{short(rate)}/h
+              </div>
+              <div className="h-[3px] mt-[3px] bg-track overflow-hidden" aria-hidden="true">
+                <div className={`h-full ${fillTone(fill, r, rate)}`} style={{ width: `${fill * 100}%` }} />
               </div>
             </button>
           );
@@ -118,7 +120,7 @@ export function ResourceBar({ base, asOf, onMenu, onSwitchBase, onPlanFounding, 
         {desktop && <div className="flex-1" />}
         {extra}
         <button type="button" onClick={() => setMenu(true)} aria-haspopup="dialog" aria-expanded={menu}
-          className="tap shrink-0 rounded-lg border border-ink text-ink flex flex-col items-center justify-center gap-[3px] px-1">
+          className="tap shrink-0 self-center h-11 rounded-2xl border border-ink2 text-ink flex flex-col items-center justify-center gap-[3px] px-1">
           <span aria-hidden className="flex flex-col gap-[3px] w-4">{[0, 1, 2].map((i) => <span key={i} className="block h-[2px] bg-ink rounded-full" />)}</span>
           <span className="text-[11px] leading-none font-display tracking-[0.04em]">Menü</span>
         </button>

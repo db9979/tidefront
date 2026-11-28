@@ -33,9 +33,9 @@ export function FilterChips<T extends string>({ items, value, onChange, label: a
         return (
           <button key={t.id} type="button" role="radio" aria-checked={on} tabIndex={i === focusIdx ? 0 : -1}
             onClick={() => onChange(t.id)} onKeyDown={onKey}
-            className={`tap min-h-9 rounded-full border px-3 py-1 text-[13px] font-serif inline-flex items-center gap-1.5 whitespace-nowrap ${on ? "border-ink bg-ink text-paper" : "border-rule bg-card text-ink2"}`}>
+            className={`tap min-h-9 rounded-full border px-3 py-1 text-[13px] font-serif inline-flex items-center gap-1.5 whitespace-nowrap ${on ? "border-accent bg-accent text-on-accent" : "border-rule bg-card text-ink2"}`}>
             <span>{t.label}</span>
-            {!!t.badge && <span className={`min-w-5 h-5 px-1 rounded-full text-[11px] font-sans mono grid place-items-center ${on ? "bg-paper text-ink" : "bg-siegel text-white"}`}>{t.badge}</span>}
+            {!!t.badge && <span className={`min-w-5 h-5 px-1 rounded-full text-[11px] font-sans mono grid place-items-center ${on ? "bg-on-accent text-accent" : "bg-siegel text-on-strong"}`}>{t.badge}</span>}
           </button>
         );
       })}

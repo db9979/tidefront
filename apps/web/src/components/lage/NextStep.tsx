@@ -58,7 +58,7 @@ export function FirstSteps({ base, onGuide }: { base: BaseData; onGuide: (a: Gui
   return (
     <section className="panel rounded-xl p-3.5 mb-3 border-l-4 border-see" aria-label="Erste Schritte" data-testid="lage-first-steps">
       <div className="flex items-center gap-2 mb-1.5">
-        <h2 className="font-display text-[11px] uppercase tracking-[0.16em] text-ink2 flex-1">Erste Schritte</h2>
+        <h2 className="tf-h2 flex-1">Erste Schritte</h2>
         <span className="mono text-xs text-ink2" data-testid="first-steps-count">{done}/{WIN_COUNT} bis zum ersten Sieg</span>
       </div>
       <Bar value={done / WIN_COUNT} tone="brass" />
@@ -69,7 +69,7 @@ export function FirstSteps({ base, onGuide }: { base: BaseData; onGuide: (a: Gui
           <span className="block text-xs text-ink2 mt-0.5 flex flex-wrap items-center gap-x-1.5">Belohnung <ResChips values={byId.get(current.id)?.reward} /></span>
         </span>
         {building ? <span className="text-xs text-see shrink-0">wird gebaut</span> : (
-          <button type="button" className="tap shrink-0 rounded-lg bg-ink text-paper font-display uppercase tracking-[0.12em] text-[13px] px-4 py-2" onClick={() => runGuideAction(a, onGuide)}>Los</button>
+          <button type="button" className="tap shrink-0 rounded-lg btn-primary text-[14px] px-4 py-2" onClick={() => runGuideAction(a, onGuide)}>Los</button>
         )}
       </div>
     </section>
@@ -82,7 +82,7 @@ export function BuildAdvice({ advice }: { advice: LageAdvice[] }) {
   if (idle.length === 0) return null;
   return (
     <section className="panel rounded-xl p-3.5 mb-3" aria-label="Nächster Schritt" data-testid="lage-next">
-      <h2 className="font-display text-[11px] uppercase tracking-[0.16em] text-ink2 mb-1">Nächster Schritt</h2>
+      <h2 className="tf-h2 mb-1">Nächster Schritt</h2>
       <ul>{idle.map((a) => <AdviceRow key={a.baseId} a={a} />)}</ul>
     </section>
   );
@@ -103,7 +103,7 @@ function AdviceRow({ a }: { a: LageAdvice }) {
   };
   const missing = Object.entries(o.missing).filter(([, n]) => n > 0);
   return (
-    <li className="border-b border-dotted border-rule last:border-b-0 py-2" data-lage-row="bauempfehlung" data-lage-key={`bau-empfehlung:${a.baseId}`}>
+    <li className="border-b border-dotted border-rule2 last:border-b-0 py-2" data-lage-row="bauempfehlung" data-lage-key={`bau-empfehlung:${a.baseId}`}>
       <div className="flex items-center gap-2.5">
         <button type="button" className="tap flex items-center gap-2.5 min-w-0 flex-1 text-left" onClick={open}>
           <Icon id={o.buildingId} size={30} />
@@ -119,11 +119,11 @@ function AdviceRow({ a }: { a: LageAdvice }) {
         </button>
         {o.affordable ? (
           <button type="button" data-testid="advice-build" disabled={up.busy} onClick={() => void build()}
-            className="tap shrink-0 rounded-lg bg-ink text-paper font-display uppercase tracking-[0.12em] text-[13px] px-4 py-2 disabled:opacity-50">
+            className="tap shrink-0 h-9 rounded-lg btn-secondary text-[13px] px-3 disabled:opacity-50">
             {o.level === 1 ? "Bauen" : "Ausbauen"}
           </button>
         ) : (
-          <button type="button" onClick={open} className="tap shrink-0 rounded-lg btn-quiet font-display uppercase tracking-[0.1em] text-[12px] px-3 py-2">Ansehen</button>
+          <button type="button" onClick={open} className="tap shrink-0 rounded-lg btn-quiet text-[13px] font-semibold px-3 py-2">Ansehen</button>
         )}
       </div>
       <ErrorLine text={up.error} code={up.code} detail={{ cost: o.cost, building: o.buildingId }} />

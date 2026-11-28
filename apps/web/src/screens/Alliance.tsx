@@ -31,7 +31,7 @@ export function AllianceScreen({ onCompose }: { onCompose: (d: Draft) => void })
       <div className="mb-3"><HScroll className="gap-1" role="tablist" label="Allianz" watch={active}>
         {subs.map((s) => (
           <button key={s.id} type="button" role="tab" aria-selected={active === s.id} onClick={() => setSub(s.id)}
-            className={`tap shrink-0 flex-auto rounded-lg px-2 text-xs font-semibold ${active === s.id ? "bg-ink text-paper" : "bg-navy-950/60 text-slate-400"}`}>
+            className={`tap shrink-0 flex-auto rounded-lg px-2 text-xs font-semibold ${active === s.id ? "bg-accent text-on-accent" : "bg-navy-950/60 text-slate-400"}`}>
             {s.label}
           </button>
         ))}

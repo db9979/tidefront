@@ -7,9 +7,12 @@ import "./fonts.ts";
 import "./styles.css";
 import { IconDefs } from "./icons.tsx";
 import { installBugLog } from "./lib/bug-log.ts";
+import { installTheme } from "./lib/theme.ts";
 
 // Client-Log für „Fehler melden“ so früh wie möglich.
 installBugLog();
+// Hell/Dunkel: index.html hat den Modus schon gesetzt; hier Systemwechsel und neue Wahl nachziehen.
+installTheme();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

@@ -55,7 +55,7 @@ export function KiOffers({ base, data }: { base: BaseData; data: ContractsData }
                     <button key={id} type="button" aria-label={what} aria-expanded={open === id} disabled={off}
                       title={o.quota > 0 ? `Kontingent bis ${fmtNum(o.quota)}` : "Kontingent erschöpft"}
                       onClick={() => setOpen(open === id ? null : id)}
-                      className={`tap inline-flex items-center gap-1 rounded-md px-2 text-sm disabled:opacity-40 ${open === id ? "bg-ink text-paper" : "border border-ink/50"}`}>
+                      className={`tap inline-flex items-center gap-1 rounded-md px-2 text-sm disabled:opacity-40 ${open === id ? "bg-accent text-on-accent" : "border border-ink/50"}`}>
                       <Icon id={o.resource} size={16} /> {label(o.resource)}
                     </button>
                   );
@@ -106,7 +106,7 @@ function DealForm({ base, ki, offer, minQty }: { base: BaseData; ki: Ki; offer: 
           <div className="flex flex-wrap gap-1" role="radiogroup" aria-label="Laufzeit">
             {daysList.map((d) => (
               <button key={d} type="button" role="radio" aria-checked={d === days} onClick={() => setDays(d)}
-                className={`tap rounded-md px-2.5 text-sm ${d === days ? "bg-ink text-paper" : "border border-ink/50"}`}>{d} {d === 1 ? "Tag" : "Tage"}</button>
+                className={`tap rounded-md px-2.5 text-sm ${d === days ? "bg-accent text-on-accent" : "border border-ink/50"}`}>{d} {d === 1 ? "Tag" : "Tage"}</button>
             ))}
           </div>
         </div>

@@ -80,9 +80,9 @@ function SessionVote({ s, now }: { s: Session; now: number }) {
           return (
             <button key={o.key} type="button" aria-pressed={mine} disabled={vote.busy}
               onClick={() => void vote.run({ sitzungId: s.id, option: o.key })}
-              className={`tap rounded-lg border px-2.5 py-2 text-left min-w-0 ${mine ? "bg-ink text-paper border-ink" : "border-ink/50 bg-card"}`}>
+              className={`tap rounded-lg border px-2.5 py-2 text-left min-w-0 ${mine ? "bg-accent text-on-accent border-accent" : "border-ink/50 bg-card"}`}>
               <span className="block text-sm font-semibold break-words">{o.name}{mine ? " ✓" : ""}</span>
-              {o.satz && <span className={`block text-[11px] ${mine ? "text-paper/80" : "text-ink2"}`}>{o.satz}</span>}
+              {o.satz && <span className={`block text-[11px] ${mine ? "text-on-accent/80" : "text-ink2"}`}>{o.satz}</span>}
             </button>
           );
         })}

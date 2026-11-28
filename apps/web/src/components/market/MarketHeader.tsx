@@ -27,7 +27,7 @@ export function MarketHeader({ credits, creditLimit, status, port, travelMs, com
   const open = stored && !compact;
   return (
     <header className="panel rounded-xl mb-3 overflow-hidden">
-      <div className={`px-3.5 pt-3 pb-2 flex items-start justify-between gap-3 ${open ? "border-b-[3px] border-double border-ink" : ""}`}>
+      <div className={`px-3.5 pt-3 pb-2 flex items-start justify-between gap-3 ${open ? "border-b-2 border-ink" : ""}`}>
         <div className="min-w-0">
           <h1 className="font-display text-2xl leading-none">Börse</h1>
           <div className="text-[11px] text-ink2 font-display uppercase mt-1">
