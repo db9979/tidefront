@@ -53,7 +53,7 @@ export function SatelliteCard({ sats, launch, onShowOnMap }: { sats: SatView[]; 
   const ready = !!nav.base && reqs.length > 0 && missing === "";
   const nextPass = sats.map((s) => s.next?.atMs).filter((t): t is number => !!t).sort((a, b) => a - b)[0];
   const summary = sats.length > 0
-    ? `${fmtNum(sats.length)} im Orbit${sats.some((s) => s.live) ? " · Überflug läuft" : nextPass ? ` · nächster Überflug in ${fmtDuration(nextPass - now)}` : ""}`
+    ? `${fmtNum(sats.length)} in der Umlaufbahn${sats.some((s) => s.live) ? " · Überflug läuft" : nextPass ? ` · nächster Überflug in ${fmtDuration(nextPass - now)}` : ""}`
     : launch.pads.length > 0 ? "Startrampe bereit" : ready ? "Startrampe bauen (Voraussetzungen erfüllt)" : `Startrampe braucht noch ${missing || requires || "weitere Gebäude"}`;
   return (
     <Card title={<><Icon id="satellit" size={18} /> Satelliten ({sats.filter((s) => s.own).length}/{launch.limit})</>}

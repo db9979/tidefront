@@ -126,7 +126,7 @@ export function MissionPanel({ mission, now, home, onClose, onShowTarget }: {
           <span className="text-slate-400">Abfahrt</span><span className="text-right">{fmtTime(m.departAtMs)}</span>
           <span className="text-slate-400">Ankunft am Ziel</span><span className="text-right">{fmtTime(m.arriveAtMs)}{!ph.outbound ? " (erreicht)" : ""}</span>
           <span className="text-slate-400">Zurück daheim</span><span className="text-right">{m.recalled && ph.outbound ? "–" : `${fmtTime(m.returnAtMs)}`}</span>
-          {m.reportId && <span className="col-span-2 text-slate-400">Der Bericht liegt unter Meldungen.</span>}
+          {m.reportId && <span className="col-span-2 text-slate-400">Der Bericht liegt unter Meldungen → Berichte.</span>}
         </div>
       )}
       </div>

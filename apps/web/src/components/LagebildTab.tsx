@@ -44,7 +44,7 @@ export function LagebildTab({ onShowOnMap }: { onShowOnMap: (t: Target) => void 
       <Card title="Eigene Sensoren">
         <ul className="text-sm space-y-1">
           {sensors.map(([kind, v]) => (
-            <li key={kind} className="flex justify-between gap-2"><span>{SENSOR_TEXT[kind] ?? kind}{v.n > 1 ? ` × ${v.n}` : ""}</span><span className="mono text-ink2">{kind === "satellit" || kind === "radarsatellit" ? "Streifen live" : `bis ${fmtNum(v.km)} km`}</span></li>
+            <li key={kind} className="flex justify-between gap-2"><span>{SENSOR_TEXT[kind] ?? kind}{v.n > 1 ? ` × ${v.n}` : ""}</span><span className="mono text-ink2">{kind === "satellit" || kind === "radarsatellit" ? "Streifen läuft" : `bis ${fmtNum(v.km)} km`}</span></li>
           ))}
         </ul>
         <p className="text-xs text-ink2 mt-2">Die gestrichelten Kreise auf der Karte zeigen jeden Sensor (Knopf „Sensoren“).</p>
@@ -86,7 +86,7 @@ export function LagebildTab({ onShowOnMap }: { onShowOnMap: (t: Target) => void 
       </Card>
 
       <Card title={<><Icon id="radarposten" size={18} /> Radarposten ({d.posts.length})</>}>
-        {d.posts.length === 0 ? <p className="text-sm text-ink2">Keine Radarposten. Errichten über „Mission planen“ → Radarposten (5 Pioniere und ein Landungsschiff, Radarstation 3).</p> : (
+        {d.posts.length === 0 ? <p className="text-sm text-ink2">Keine Radarposten. Errichten über „Mission planen“ → Radarposten (5 Pioniere und ein Landungsschiff, Radarstation Stufe 3).</p> : (
           <ul className="divide-y divide-rule">
             {d.posts.map((p) => (
               <li key={p.id} className="py-2" data-post={p.id}>

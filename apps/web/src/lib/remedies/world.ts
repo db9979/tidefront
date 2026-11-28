@@ -42,7 +42,7 @@ export const WORLD: RemedyTable = {
     };
   },
   base_limit: ({ balance }) => ({
-    hint: `Mehr als ${balance?.expansion?.maxBases ?? 3} Häfen gehen nicht – laufende Gründungen zählen mit. Um anderswo zu gründen, erst eine Kolonie aufgeben (Hafenverwaltung in der Basis).`,
+    hint: `Mehr als ${balance?.expansion?.maxBases ?? 3} Häfen gehen nicht – laufende Gründungen zählen mit. Um anderswo zu gründen, erst einen Außenposten aufgeben (Hafenverwaltung in der Basis).`,
   }),
   too_close: ({ balance }) => ({ hint: `Zu fremden Häfen braucht ein neuer Hafen mindestens ${balance?.expansion?.minDistanceHex ?? 4} Felder Abstand. Wähle ein anderes Küstenfeld.`, actions: [mapAction] }),
   too_close_own: ({ balance }) => ({ hint: `Zu eigenen Häfen braucht ein neuer Hafen mindestens ${balance?.expansion?.minDistanceOwnHex ?? 3} Felder Abstand. Wähle ein Küstenfeld weiter weg.`, actions: [mapAction] }),

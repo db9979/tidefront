@@ -140,7 +140,7 @@ function FinaleReportNote({ we }: { we: FinaleNote }) {
         {we.destroyedHp !== undefined && ` Dein Schaden: ${fmtNum(we.destroyedHp)} Lebenspunkte (${share.toLocaleString("de-DE")} % der Armada).`}
         {we.destroyed ? " Der Leviathan ist versenkt!" : <> Verbleibend: <CountsLine counts={we.remaining} />.</>}
       </p>
-      {we.treasure && <p className="text-sm text-moos mt-1">Schatz des Leviathan: {resLine(we.treasure)}</p>}
+      {we.treasure && <p className="text-sm text-moos mt-1">Schatz des Leviathans: {resLine(we.treasure)}</p>}
       <p className="text-xs text-ink2 mt-1">Beute ohne Laderaumgrenze, gutgeschrieben bei der Heimkehr. Kampfpunkte aus Armada-Kämpfen zählen zur Hälfte.</p>
     </Card>
   );

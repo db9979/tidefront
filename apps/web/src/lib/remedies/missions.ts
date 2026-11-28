@@ -53,7 +53,7 @@ export const MISSIONS: RemedyTable = {
     const per = balance?.units.landungsschiff?.troopSpace ?? 0;
     const more = per > 0 && troops > space ? Math.ceil((troops - space) / per) : 0;
     return {
-      hint: `Landtruppen brauchen Platz auf Landungsschiffen: ${fmtNum(troops)} Truppen, ${fmtNum(space)} Platz.${more > 0 ? ` Nimm ${fmtNum(more)} ${countLabel("landungsschiff", more)} mehr mit (je ${fmtNum(per)} Platz) oder weniger Truppen.` : " Mehr Landungsschiffe mitnehmen oder weniger Truppen."}`,
+      hint: `Bodentruppen brauchen Platz auf Landungsschiffen: ${fmtNum(troops)} Truppen, ${fmtNum(space)} Platz.${more > 0 ? ` Nimm ${fmtNum(more)} ${countLabel("landungsschiff", more)} mehr mit (je ${fmtNum(per)} Platz) oder weniger Truppen.` : " Mehr Landungsschiffe mitnehmen oder weniger Truppen."}`,
       actions: [go("Landungsschiffe ausbilden", { to: "troops", seg: "ausbilden" })],
     };
   },
@@ -96,7 +96,7 @@ export const MISSIONS: RemedyTable = {
   empty_fleet: () => ({ hint: "Wähle unter „Verband“ mindestens eine Einheit." }),
   no_combat_units: () => ({ hint: "Für einen Überfall brauchst du Kampfschiffe und für die Beute Landungsschiffe mit Truppen daheim. Bilde sie in Werft und Kaserne aus oder warte auf die Heimkehr; aufklären geht schon jetzt.", actions: [training, missions] }), // Lohnende Ziele ohne Kampfeinheiten
   units_unavailable: () => ({ hint: "Ein Teil der gewählten Einheiten ist unterwegs, in Ausbildung oder gefallen. Anzahl verringern oder auf die Heimkehr warten.", actions: [missions, training] }),
-  no_carrier: () => ({ hint: "Landtruppen fahren nicht allein: Nimm Schiffe (für Truppen Landungsschiffe) oder Flugzeuge mit.", actions: [training] }),
+  no_carrier: () => ({ hint: "Bodentruppen fahren nicht allein: Nimm Schiffe (für Truppen Landungsschiffe) oder Flugzeuge mit.", actions: [training] }),
 
   cargo_capacity: (ctx) => {
     const { cargo } = totals(ctx);

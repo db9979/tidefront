@@ -20,7 +20,7 @@ test("Auftragsbuch: Schützen-Auftrag führt zum Ausbilden, rückt live weiter, 
   await expect(page.getByRole("tab", { name: "Ausbilden" })).toHaveAttribute("aria-selected", "true");
   const sch = page.getByRole("listitem").filter({ has: page.getByRole("button", { name: /^Schützen: Info/ }) });
   await sch.getByLabel("Anzahl").fill("30");
-  await sch.getByRole("button", { name: "Bauen" }).click();
+  await sch.getByRole("button", { name: "Ausbilden" }).click();
   await expect(page.getByText(/30 × Schützen/)).toBeVisible();
 
   // Ausbildungsende: ohne Neuladen steht sofort der nächste Auftrag da.

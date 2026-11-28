@@ -77,7 +77,7 @@ function RaidCard({ r, base, now }: { r: Raid; base: BaseData | null; now: numbe
       {open && !r.joined && !joining && <Button className="w-full mt-2" onClick={() => setJoining(true)}>Mit eigenem Verband beitreten</Button>}
       {open && joining && base && <JoinForm r={r} base={base} onDone={() => setJoining(false)} />}
       {r.status === "offen" && r.joined && (
-        <Button kind="secondary" className="w-full mt-2" disabled={withdraw.busy} onClick={() => { if (confirm("Vom Sammelangriff zurückziehen? Verband und Treibstoff kommen sofort zurück.")) void withdraw.run({ raidId: r.id }); }}>Zurückziehen</Button>
+        <Button kind="secondary" className="w-full mt-2" disabled={withdraw.busy} onClick={() => { if (confirm("Verband vom Sammelangriff zurückziehen? Verband und Treibstoff kommen sofort zurück.")) void withdraw.run({ raidId: r.id }); }}>Zurückziehen</Button>
       )}
       {r.canCancel && (
         <Button kind="danger" className="w-full mt-2" disabled={cancel.busy} onClick={() => { if (confirm("Sammelangriff für alle abbrechen?")) void cancel.run({ raidId: r.id }); }}>Abbrechen</Button>

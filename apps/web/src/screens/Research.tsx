@@ -76,7 +76,7 @@ export function ResearchScreen({ base, asOf, onClose }: { base: BaseData; asOf: 
               <div className="text-xs mono text-ink2 mb-1.5">{o.finishesAt <= now ? "wird abgeschlossen …" : `noch ${fmtDuration(o.finishesAt - now)}`} · Durchbruch {Math.round((o.chance ?? 0) * 100)} %</div>
               <Bar value={(now - o.startedAt) / Math.max(1, o.finishesAt - o.startedAt)} tone="brass" />
             </div>
-            <Button kind="secondary" disabled={cancel.busy || o.finishesAt <= now} onClick={() => void cancel.run({})}>Abbruch</Button>
+            <Button kind="secondary" disabled={cancel.busy || o.finishesAt <= now} onClick={() => void cancel.run({})}>Abbrechen</Button>
           </div>
         ) : (
           <p className="text-sm text-ink2 flex items-center gap-2"><Icon id="uhr" size={26} className="shrink-0" /> Keine Forschung läuft. Tippe eine Technik an.</p>
@@ -117,7 +117,7 @@ export function ResearchScreen({ base, asOf, onClose }: { base: BaseData; asOf: 
         );
       })}
 
-      <Card title="Wirksame Effekte" collapsible storageKey="forschung-boni" defaultOpen={false} summary={bonuses.length === 0 ? "Noch keine." : `${bonuses.length} ${bonuses.length === 1 ? "Wirkung" : "Wirkungen"} aktiv`}>
+      <Card title="Wirkungen" collapsible storageKey="forschung-boni" defaultOpen={false} summary={bonuses.length === 0 ? "Noch keine." : `${bonuses.length} ${bonuses.length === 1 ? "Wirkung" : "Wirkungen"} aktiv`}>
         {bonuses.length === 0 ? <p className="text-sm text-ink2">Noch keine. Wirkungen (Boni wie Nachteile) gelten bis zum Saisonende.</p> : <StatTable rows={bonuses} />}
       </Card>
 

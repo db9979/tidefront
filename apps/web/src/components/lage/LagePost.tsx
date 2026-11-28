@@ -29,7 +29,7 @@ export function LagePost({ rows, onOpen }: { rows: ReturnType<typeof useUnreadPo
             </span>
           </button>
           <button type="button" data-testid="lage-post-reply" className="tap shrink-0 rounded-lg btn-quiet font-display uppercase tracking-[0.1em] text-[12px] px-3 py-2"
-            onClick={() => setDraft({ to: m.other!, subject: (m.subject ? (m.subject.startsWith("Re: ") ? m.subject : `Re: ${m.subject}`) : "").slice(0, 80), body: "" })}>
+            onClick={() => setDraft({ to: m.other!, subject: (m.subject ? (/^(AW|Re): /.test(m.subject) ? m.subject : `AW: ${m.subject}`) : "").slice(0, 80), body: "" })}>
             Antworten
           </button>
         </li>

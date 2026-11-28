@@ -114,7 +114,7 @@ function Tradeoff({ a }: { a: Advice }) {
         {c.shipLossValue >= 0.5 ? <>, erwartete Schiffsverluste {taler(c.shipLossValue)}</> : null}; die Schiffe sind etwa {fmtNum(Math.round(c.awayHours * 10) / 10, 1)} h nicht daheim.
       </p>
       <p className={`font-semibold ${o.worth ? "text-moos" : "text-ink2"}`}>
-        {o.worth ? "Lohnt sich." : `Lohnt sich nicht (erwarteter Verlust nur ~${taler(o.lossUnescorted)}).`}
+        {o.worth ? "Lohnt sich." : `Lohnt sich nicht (erwarteter Verlust nur etwa ${taler(o.lossUnescorted)}).`}
       </p>
     </div>
   );

@@ -1,4 +1,4 @@
-// Mehrere Häfen: Hafen verwalten – umbenennen (jeder eigene Hafen) und Kolonie aufgeben (nie der Heimathafen,
+// Mehrere Häfen: Hafen verwalten – umbenennen (jeder eigene Hafen) und Außenposten aufgeben (nie der Heimathafen,
 // mit Bestätigung). Nach dem Aufgeben fällt der Client auf den Heimathafen zurück (resetActiveBase).
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -82,7 +82,7 @@ function Abandon({ base, onDone }: { base: BaseData; onDone: () => void }) {
   }
   return (
     <div className="rounded-[3px] border border-siegel/60 p-2.5">
-      <div className="font-display text-[11px] uppercase tracking-[0.12em] text-siegel mb-1">Kolonie aufgeben</div>
+      <div className="font-display text-[11px] uppercase tracking-[0.12em] text-siegel mb-1">Außenposten aufgeben</div>
       <p className="text-xs text-ink2">
         Der Außenposten wird gelöscht. Es verfallen alle Bestände, Gebäude, Bau- und Ausbildungsschlangen, die Einheiten
         im Hafen und die Verteidigung. Admirale des Hafens wechseln in den Heimathafen. Hole wertvolle Einheiten und
@@ -93,7 +93,7 @@ function Abandon({ base, onDone }: { base: BaseData; onDone: () => void }) {
           {blockers.map((c) => <li key={c} className="flex gap-1"><span aria-hidden>·</span><ReasonLine code={c} className="min-w-0 flex-1" /></li>)}
         </ul>
       ) : !confirm ? (
-        <Button kind="danger" className="mt-2 w-full" onClick={() => setConfirm(true)}>Kolonie aufgeben …</Button>
+        <Button kind="danger" className="mt-2 w-full" onClick={() => setConfirm(true)}>Außenposten aufgeben …</Button>
       ) : (
         <div className="mt-2 text-sm">
           <div className="text-xs">Verfällt:</div>

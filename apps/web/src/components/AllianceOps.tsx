@@ -72,7 +72,7 @@ type MissionData = BaseData["missions"][number];
 export function OpsMissionLine({ m }: { m: MissionData }) {
   const release = useCommand((i: { key: string; missionId: number }) => trpcClient.allianceOps.stationRelease.mutate(i), invalidateOps);
   if (m.status === "staged") {
-    return <div className="text-sea-300">Sammelangriff: bereit, Ankunft voraussichtlich {fmtTime(m.arriveAtMs)} · Rückzug im Allianz-Bildschirm</div>;
+    return <div className="text-sea-300">Sammelangriff: bereit, Ankunft voraussichtlich {fmtTime(m.arriveAtMs)} · Rückzug unter Meldungen → Allianz → Angriffe</div>;
   }
   if (m.status !== "stationed") return null;
   return (
@@ -161,10 +161,10 @@ export function AllianceOpsChapter({ b }: { b: Balance | undefined }) {
   return (
     <>
       <P><strong>Sammelangriff:</strong> Jedes Allianzmitglied kann in der Missionsplanung einen Überfall <strong>als Sammelangriff eröffnen</strong> – gegen einen feindlichen Hafen (dieselben Schutzregeln wie beim Überfall: keine Verbündeten, keine Paktpartner, kein geschützter Hafen), ein Piratennest, die Großflotte oder einen Belagerungsring. Du wählst eine Beitrittsfrist ({l.raid.minJoinMinutes} min bis {l.raid.maxJoinHours} h) und die gewünschte Ankunft.</P>
-      <P>Bis zur Frist treten Mitglieder im Allianz-Bildschirm unter <strong>Sammelangriffe</strong> mit eigenen Verbänden bei (höchstens {l.raid.maxParticipants}). Jeder Verband belegt einen Missionsplatz im eigenen Hafen; Einheiten und Treibstoff sind ab dem Beitritt gebunden. Wer vor dem Auslaufen zurückzieht, bekommt alles sofort zurück. Eröffner, Führung und Offiziere können abbrechen.</P>
+      <P>Bis zur Frist treten Mitglieder unter <strong>Meldungen → Allianz → Angriffe</strong> mit eigenen Verbänden bei (höchstens {l.raid.maxParticipants}). Jeder Verband belegt einen Missionsplatz im eigenen Hafen; Einheiten und Treibstoff sind ab dem Beitritt gebunden. Wer sich vor dem Auslaufen zurückzieht, bekommt alles sofort zurück. Eröffner, Führung und Offiziere können abbrechen.</P>
       <P>Zur Frist laufen alle so aus, dass sie <strong>gleichzeitig ankommen</strong> – der langsamste Verband (mit Sturm auf der Route) bestimmt die Ankunft, notfalls später als gewünscht. Danach ist nur noch der normale Rückruf möglich; ein zurückgerufener Verband kommt nicht mehr an. Das Radar des Ziels warnt einmal für den ganzen Angriff.</P>
       <P>Am Ziel kämpfen alle Verbände als <strong>eine Streitmacht</strong> in einem einzigen Kampf; die Forschung und Veteranen jedes Teilnehmers wirken anteilig. Verluste trägt jeder für seine Einheiten. Die <strong>Beute</strong> wird nach <strong>Kampfbeitrag</strong> geteilt: Anteil = Kampfwert (Lebenspunkte × Angriff) der eingesetzten Einheiten vor dem Kampf. Jeder lädt höchstens seinen Laderaum, der Rest geht nach demselben Schlüssel an die anderen. Alle Teilnehmer und das Ziel erhalten denselben Kampfbericht mit Beitrag, Verlusten und Beute je Teilnehmer.</P>
-      <P><strong>Stationierung:</strong> Über <strong>Mission planen → Stationieren</strong> schickst du Schiffe, Landtruppen und Flugzeuge (keine Spione) in den Hafen eines Verbündeten. Dort verteidigen sie bei jedem Angriff mit; Verluste und Unterhalt trägt der Besitzer, der Missionsplatz bleibt belegt. Sie bleiben, bis du sie zurückrufst oder der Gastgeber sie heimschickt; verlässt einer von euch die Allianz, fahren sie automatisch heim. Je Hafen höchstens {l.station.maxPerBase} verbündete Verbände.</P>
+      <P><strong>Stationierung:</strong> Über <strong>Mission planen → Stationieren</strong> schickst du Schiffe, Bodentruppen und Flugzeuge (keine Spione) in den Hafen eines Verbündeten. Dort verteidigen sie bei jedem Angriff mit; Verluste und Unterhalt trägt der Besitzer, der Missionsplatz bleibt belegt. Sie bleiben, bis du sie zurückrufst oder der Gastgeber sie heimschickt; verlässt einer von euch die Allianz, fahren sie automatisch heim. Je Hafen höchstens {l.station.maxPerBase} verbündete Verbände.</P>
     </>
   );
 }

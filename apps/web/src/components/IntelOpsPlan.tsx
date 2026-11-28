@@ -21,7 +21,7 @@ type Hex = { col: number; row: number };
 
 const HINT: Record<IntelOpKind, string> = {
   patrouille: "Tippe 2–4 Seefelder als Wegpunkte an. Der Verband fährt sie im Kreis ab und erkennt alles im Umkreis (Schiffe 100 km, Drohnen 200 km).",
-  kampagne: "Tippe bis zu 4 Ziele an (fremde Häfen, Nester, Rohstofffelder). Jedes Ziel bekommt ein Lagebild; unterwegs Erkennung um die Route.",
+  kampagne: "Tippe bis zu 4 Ziele an (fremde Häfen, Nester, Rohstofffelder). Jedes Ziel bekommt ein Lagebild; unterwegs erkennt der Verband alles entlang der Route.",
   radarposten: "Tippe ein freies Küstenfeld oder ein eigenes Rohstofffeld an. Der Posten sieht 250 km weit und braucht Treibstoff.",
   postenangriff: "Fremder Radarposten: Truppen mit Landungsschiff schlagen die Besatzung, dann fällt die Anlage.",
 };

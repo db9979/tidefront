@@ -75,7 +75,7 @@ export function NextVisit({ visit, nowMs }: { visit: LageVisit | null; nowMs: nu
           <span className="block text-xs text-ink2 truncate" data-testid="lage-visit-reasons">{visitText(visit)}</span>
         </span>
         {set ? <span className="text-xs text-moos shrink-0" data-testid="lage-visit-set">Erinnerung gestellt</span> : (
-          <button type="button" data-testid="lage-visit-remind" title={push === false ? "Kalendertermin (ICS) – Push ist auf diesem Gerät aus" : "Push zur Zeit"} disabled={busy || push === undefined} onClick={() => void remind()}
+          <button type="button" data-testid="lage-visit-remind" title={push === false ? "Kalendertermin (Datei) – Push ist auf diesem Gerät aus" : "Push zu dieser Zeit"} disabled={busy || push === undefined} onClick={() => void remind()}
             className="tap shrink-0 rounded-lg btn-quiet font-display uppercase tracking-[0.08em] text-[12px] px-2.5 py-2 disabled:opacity-50">
             Erinnern
           </button>

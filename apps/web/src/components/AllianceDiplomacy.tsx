@@ -59,7 +59,7 @@ export function AllianceDiplomacy() {
               </div>
             </div>
           )}
-          <p className="text-[11px] text-ink2 mt-2">Gegenüber sind Allianzen und Spieler ohne Allianz. Ein Pakt gilt, sobald beide Seiten zugestimmt haben.</p>
+          <p className="text-[11px] text-ink2 mt-2">Als Gegenüber kommen Allianzen und Spieler ohne Allianz infrage. Ein Pakt gilt, sobald beide Seiten zugestimmt haben.</p>
         </Card>
       ) : (
         <p className="text-sm text-ink2 px-1 mb-3">Verträge schließen Führung und Offiziere deiner Allianz.</p>

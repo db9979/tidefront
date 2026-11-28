@@ -12,8 +12,8 @@ export function ElectrolysisAdvice({ base, level, balance }: { base: BaseData; l
     <p className={`text-sm mb-3 ${a.worth ? "text-moos" : "text-brass-300"}`} data-testid="electrolysis-advice">
       Nach der Stromvorhersage ({base.grid.curve.length} h) brächte Stufe {level + 1} etwa <strong className="mono">{fmtNum(a.extraFuelPerDay, 1)}</strong> Treibstoff je Tag mehr
       {days === null ? " – es bleibt kein Ökostrom übrig. Erst mehr Wind und Sonne bauen (Überschuss nach Bedarf und Speicher)."
-        : a.worth ? ` – die Baukosten sind in etwa ${fmtNum(Math.ceil(days))} Tagen wieder drin.`
-        : ` – die Baukosten wären erst nach etwa ${fmtNum(Math.ceil(days))} Tagen wieder drin (lohnend bis ${ELECTROLYSIS_GOOD_DAYS} Tage). Erst mehr Wind und Sonne bauen.`}
+        : a.worth ? ` – die Baukosten sind in etwa ${fmtNum(Math.ceil(days))} Tagen wieder eingespielt.`
+        : ` – die Baukosten wären erst nach etwa ${fmtNum(Math.ceil(days))} Tagen wieder eingespielt (lohnend bis ${ELECTROLYSIS_GOOD_DAYS} Tage). Erst mehr Wind und Sonne bauen.`}
     </p>
   );
 }

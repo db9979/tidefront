@@ -39,7 +39,7 @@ export function MenuSheet({ open, onClose, onPick }: { open: boolean; onClose: (
           <Row mark="?" title="Handbuch" hint="Regeln, Kapitel, Was ist neu?" onClick={() => onPick("handbuch")} />
           <Row icon="zahnrad" title="Einstellungen" hint="Benachrichtigungen, Nachtschild, Konto, Hilfe" onClick={() => onPick("settings")} />
           <Row mark="+" title="Freunde einladen" hint="Einladungslink oder E-Mail an Freunde" onClick={() => { onClose(); setInvite(true); }} />
-          <Row mark="!" title="Fehler melden" hint="Mit Screenshot und Protokoll an die Verwaltung" onClick={() => { onClose(); requestBugReport(); }} />
+          <Row mark="!" title="Fehler melden" hint="Mit Bildschirmfoto und Protokoll an die Verwaltung" onClick={() => { onClose(); requestBugReport(); }} />
           {player?.isAdmin && <Row mark="§" title="Verwaltung" hint="Ampel, Spieler, Welt, Statistik" onClick={() => onPick("admin")} />}
           <Row mark="⏻" title="Abmelden" hint={player ? `Angemeldet als ${player.name}` : "Vom Gerät abmelden"} onClick={() => onPick("logout")} danger />
         </ul>

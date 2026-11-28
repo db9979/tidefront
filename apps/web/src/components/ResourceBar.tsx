@@ -46,7 +46,7 @@ function PowerField({ base, now, onOpen }: { base: BaseData; now: number; onOpen
   // UI-09: kurz genug für die Spalte (vorher „KW 41…“ abgeschnitten) – Kraftwerk als Symbol statt „KW“.
   const second = g.now.capacity > 0 ? `${Math.round(fill * 100)} %` : plant ? <><Icon id="kraftwerk" size={11} className="shrink-0 inline -mt-px mr-px" />{load} %</> : demand > 0 ? `Last ${short(demand)}` : "–";
   const desc = covered ? `gedeckt (Bedarf ${fmtNum(demand)})` : `Bilanz ${sign}${fmtNum(Math.abs(bal))}`;
-  const store = g.now.capacity > 0 ? `Speicher ${Math.round(fill * 100)} %` : plant ? `Kraftwerk ausgelastet zu ${load} %` : "kein Speicher";
+  const store = g.now.capacity > 0 ? `Speicher ${Math.round(fill * 100)} %` : plant ? `Kraftwerk zu ${load} % ausgelastet` : "kein Speicher";
   return (
     <button
       type="button"

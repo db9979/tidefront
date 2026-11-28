@@ -160,11 +160,11 @@ test.describe("Handy 390 × 844", () => {
     await setBuildings(seed.sql, player.baseId, { stahlwerk: 6, kommandozentrale: 6 });
     await page.reload();
     await page.getByRole("button", { name: /^Stahlwerk 6/ }).click();
-    await expect(page.getByRole("dialog").getByRole("button", { name: /^(Einreihen: Stufe 7|Ausbauen auf 7)/ })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("dialog").getByRole("button", { name: /^(Einreihen: Stufe 7|Ausbauen auf Stufe 7)/ })).toBeInViewport({ ratio: 1 });
     await page.keyboard.press("Escape");
     // Danach nie wieder gefragt.
     await page.getByRole("button", { name: /^Stahlwerk 6/ }).click();
-    await page.getByRole("dialog").getByRole("button", { name: /^(Einreihen: Stufe 7|Ausbauen auf 7)/ }).click();
+    await page.getByRole("dialog").getByRole("button", { name: /^(Einreihen: Stufe 7|Ausbauen auf Stufe 7)/ }).click();
     await expect(page.getByTestId("push-ask")).toHaveCount(0);
     void openHafen;
   });

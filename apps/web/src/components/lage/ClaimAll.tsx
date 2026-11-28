@@ -16,7 +16,7 @@ export function useClaimAll(onClaimed?: () => void) {
     setNote(null);
     try {
       const r = await claimAll();
-      if (!r.ok) { setNote({ ok: false, seq: Date.now(), text: r.code === "nothing" ? "Nichts mehr abzuholen." : r.code === "storage_full" ? errorText("storage_full") : "Abholen ging nicht." }); return; }
+      if (!r.ok) { setNote({ ok: false, seq: Date.now(), text: r.code === "nothing" ? "Nichts mehr abzuholen." : r.code === "storage_full" ? errorText("storage_full") : "Abholen nicht möglich." }); return; }
       const got = Object.entries(r.rewards).filter(([k]) => k !== "points").map(([k, v]) => `+${fmtNum(Math.round(v))} ${label(k)}`);
       const n = r.claimed.total;
       setNote({ ok: true, seq: Date.now(), text: `${n} ${n === 1 ? "Belohnung" : "Belohnungen"} abgeholt${got.length ? `: ${got.join(" · ")}` : ""}.${lostNote(r.lost)}${(r.skipped?.total ?? 0) > 0 ? ` ${r.skipped!.total} ${r.skipped!.total === 1 ? "bleibt" : "bleiben"} liegen – das Lager ist zu voll.` : ""}` });

@@ -59,11 +59,11 @@ export function AdminKpi({ days }: { days: 7 | 28 }) {
           ]}
         />
 
-        <Sub>Tages-Aktivität (Menschen)</Sub>
+        <Sub>Tagesaktivität (Menschen)</Sub>
         <DayBars label="Aktive Menschen je Tag" days={k.activity.map((x) => x.d)} series={[{ key: "v", label: "aktiv", tone: "ink" }]} values={k.activity.map((x) => ({ v: x.v }))} height={90} />
         {k.activitySince && <p className="text-xs text-ink2">Erfasst seit {dm(k.activitySince)}; frühere Tage fehlen.</p>}
 
-        <Sub>Retention nach Registrierung</Sub>
+        <Sub>Wiederkehr nach Registrierung</Sub>
         <StatTable rows={[
           ["Tag 1", t.d1.of ? `${share(t.d1.back, t.d1.of)} (${t.d1.back}/${t.d1.of})` : "–"],
           ["Tag 7", t.d7.of ? `${share(t.d7.back, t.d7.of)} (${t.d7.back}/${t.d7.of})` : "–"],

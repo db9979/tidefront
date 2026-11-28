@@ -1,4 +1,4 @@
-// Wochenziele: drei größere Ziele je Woche (Montag 0:00 Uhr bis Sonntag) mit Fortschritt, Belohnung und Abholen;
+// Wochenziele: drei größere Ziele je Woche (Montag 00:00 Uhr bis Sonntag) mit Fortschritt, Belohnung und Abholen;
 // Wochenbonus bei allen dreien. Kompakte Karte auf der Basis unter den Tagesbefehlen.
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -47,7 +47,7 @@ export function WeeklyGoals({ onExpandStorage }: { onExpandStorage?: () => void 
     <section className="panel rounded-xl p-3.5 mb-3" aria-label="Wochenziele">
       <div className="flex items-center justify-between gap-2 mb-2">
         <h2 className="font-display text-[11px] uppercase tracking-[0.16em] text-ink2">Wochenziele</h2>
-        <span className="text-xs text-slate-400 mono flex items-center gap-1" title="Neue Ziele am Montag um 0:00 Uhr">
+        <span className="text-xs text-slate-400 mono flex items-center gap-1" title="Neue Ziele jeden Montag um 00:00 Uhr">
           <Icon id="uhr" size={14} /> neu in {fmtDuration(w.nextWeekAtMs - now)}
         </span>
       </div>

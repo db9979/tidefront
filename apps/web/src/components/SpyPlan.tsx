@@ -25,10 +25,10 @@ export const SPY_KINDS: { id: Kind; text: string; icon: string; hint: string }[]
 const SABOTAGE_TARGETS: { id: string; text: string }[] = [
   { id: "kraftwerk", text: "Kraftwerk – Gebäudeproduktion halbiert" },
   { id: "radarstation", text: "Radarstation – keine Vorwarnung" },
-  { id: "werft", text: "Werft – Bau steht still, neue Aufträge dauern doppelt" },
-  { id: "kaserne", text: "Kaserne – Ausbildung steht still, neue dauern doppelt" },
-  { id: "flugfeld", text: "Flugfeld – Ausbildung steht still, neue dauern doppelt" },
-  { id: "forschungsamt", text: "Forschungsamt – Forschung steht still, neue dauert doppelt" },
+  { id: "werft", text: "Werft – Bau steht still, neue Aufträge dauern doppelt so lange" },
+  { id: "kaserne", text: "Kaserne – Ausbildung steht still, neue Aufträge dauern doppelt so lange" },
+  { id: "flugfeld", text: "Flugfeld – Ausbildung steht still, neue Aufträge dauern doppelt so lange" },
+  { id: "forschungsamt", text: "Forschungsamt – Forschung steht still, neue dauert doppelt so lange" },
   { id: "bauschlange", text: "Bauschlange – Ausbau verzögert sich" },
   { id: "seekabel", text: "Seekabel – Kabel unterbrochen (nur Kriegsgegner)" },
 ];

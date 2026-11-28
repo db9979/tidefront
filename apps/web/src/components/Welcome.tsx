@@ -20,7 +20,7 @@ export function welcomeSeen(playerId: number): boolean {
 // UX 0.43 (O-2): zwei Seiten statt vier; die letzte endet mit „Kraftwerk bauen“ und öffnet das Gebäudeblatt.
 // Nachtschild: die Startzeit wurde bei der Hafenwahl schon gewählt – änderbar unter Einstellungen.
 const SLIDES = [
-  { icon: "anker", title: "Dein Heimathafen steht", text: "Willkommen, Kommandant. Alles läuft in Echtzeit weiter, auch wenn die App geschlossen ist. Die erste Woche bist du vor Angriffen geschützt; danach schützt dich jede Nacht acht Stunden der Nachtschild – die Startzeit hast du eben gewählt, ändern kannst du sie unter Menü → Einstellungen." },
+  { icon: "anker", title: "Dein Heimathafen steht", text: "Willkommen, Kommandant. Alles läuft in Echtzeit weiter, auch wenn die App geschlossen ist. Die erste Woche bist du vor Angriffen geschützt; danach schützt dich der Nachtschild jede Nacht acht Stunden lang – die Startzeit hast du eben gewählt, ändern kannst du sie unter Menü → Einstellungen." },
   { icon: "kraftwerk", title: "Erst der Strom", text: "Ohne Strom liefern Stahlwerk, Raffinerie und Chipfabrik nichts. Baue zuerst das Kraftwerk – die Lage zeigt dir danach unter „Erste Schritte“ jeweils den nächsten Auftrag. Fragen? Menü → Handbuch." },
 ];
 

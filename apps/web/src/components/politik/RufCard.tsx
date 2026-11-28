@@ -24,7 +24,7 @@ export function RufCard({ ruf }: { ruf: Ruf }) {
   const effect = ruf.level === "angesehen"
     ? "Alle KI-Spieler behandeln dich wie „Vertraut“: Vertragsbonus +2 Punkte, mehr Kontingent, Pakt möglich."
     : ruf.level === "beruechtigt"
-      ? `Händler und Festung schließen nichts mit dir ab und geben keine Gesuche; wer dich angreift, bekommt +${Math.round(r.notoriousBounty * 100)} % Kopfgeld. Der Seerat kann dich ächten.`
+      ? `Händler und Festung schließen nichts mit dir ab und stellen keine Gesuche; wer dich angreift, bekommt +${Math.round(r.notoriousBounty * 100)} % Kopfgeld. Der Seerat kann dich ächten.`
       : `Ab +${r.angesehenFrom} bist du angesehen, ab ${fmt1(r.beruechtigtTo)} berüchtigt.`;
   return (
     <div className="mt-2 rounded-lg border border-rule p-2.5" data-testid="ruf-card" aria-label="Dein Ruf">
