@@ -36,7 +36,7 @@ export function inviteMail(i: InviteMailInput): MailContent {
       ["Gültig bis", dateDe(i.expiresAt)],
     ],
     button: { label: "Einladung annehmen", url },
-    footerNote: "Du kennst den Absender nicht? Ignoriere diese Mail – ohne Annahme passiert nichts, und die Einladung verfällt von selbst.",
+    footerNote: "Du kennst den Absender nicht? Ignoriere diese E-Mail – ohne Annahme passiert nichts, und die Einladung verfällt von selbst.",
     unsubscribeUrl: i.blockToken ? `${base}/api/mail/invite-block?t=${i.blockToken}` : undefined,
     unsubscribeLabel: "Keine Einladungen mehr an diese Adresse",
   };

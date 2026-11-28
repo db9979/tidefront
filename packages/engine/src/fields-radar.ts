@@ -32,7 +32,8 @@ export async function scheduleFieldWarning(tx: Tx, missionId: number, field: Fie
 
 const minutesText = (ms: number) => {
   const min = Math.max(1, Math.round(ms / 60000));
-  return min >= 120 ? `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")} min` : `${min} min`;
+  if (min < 60) return `${min} min`;
+  return min % 60 === 0 ? `${min / 60} h` : `${Math.floor(min / 60)} h ${min % 60} min`;
 };
 
 /** game_event field_warning: Angriff auf ein Feld erkannt (sonst neu planen, solange der Verband unterwegs ist). */

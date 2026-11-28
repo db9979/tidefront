@@ -53,7 +53,7 @@ const BLOCK_TEXT: Record<string, string> = {
 function renderBlockade(r: ReportView) {
   const b = r.data.blockade as { targetName?: string; attackerName?: string; endsAtMs?: number; refused?: string; factor?: number };
   const text = b.refused
-    ? `Die Blockade vor ${str(b.targetName, "?")} begann nicht (${BLOCK_TEXT[b.refused] ?? "abgelehnt"}).`
+    ? `Die Blockade vor ${str(b.targetName, "?")} hat nicht begonnen (${BLOCK_TEXT[b.refused] ?? "abgelehnt"}).`
     : `${str(b.attackerName, "?")} blockiert ${str(b.targetName, "?")} bis ${dateTime(b.endsAtMs ?? 0)}: Produktion −${Math.round((1 - (b.factor ?? 1)) * 100)} %, Lieferungen zurückgehalten, Börsenverkäufe gesperrt.`;
   return { lead: text, blocks: [{ type: "text", text } as MailBlock] };
 }

@@ -11,7 +11,7 @@ import { mailReady, sendMail } from "./mail.ts";
 import { pushToPlayer } from "./push.ts";
 import { publicUrl } from "./settings.ts";
 import { rankingView } from "./social.ts";
-import { amounts, countName, fmtInt } from "./names.ts";
+import { amounts, countName, fmtInt, nOf } from "./names.ts";
 
 const HOUR_MS = 3600000;
 /** Nach der gewählten Uhrzeit wird höchstens so lange nachgeholt (z. B. nach einem Neustart). */
@@ -165,10 +165,10 @@ export function summaryLine(d: SummaryData): string {
   const parts: string[] = [];
   if (d.battles.length > 0) parts.push(`${d.battles.length} ${d.battles.length === 1 ? "Kampf" : "Kämpfe"} (${won} gewonnen)`);
   const done = d.entries.filter((e) => e.kind !== "delivery").length;
-  if (done > 0) parts.push(`${done} ${done === 1 ? "fertiger Auftrag" : "fertige Aufträge"}`);
+  if (done > 0) parts.push(nOf(done, "Fertigmeldung", "Fertigmeldungen"));
   const del = d.entries.filter((e) => e.kind === "delivery").length;
   if (del > 0) parts.push(`${del} ${del === 1 ? "Lieferung" : "Lieferungen"}`);
-  if (d.messages.received > 0) parts.push(`${d.messages.received} neue ${d.messages.received === 1 ? "Nachricht" : "Nachrichten"}`);
+  if (d.messages.received > 0) parts.push(`neue Post (${d.messages.received})`);
   return parts.length ? `${parts.join(", ")}.` : "Eine ruhige Nacht: keine Kämpfe, keine Meldungen.";
 }
 
@@ -181,9 +181,9 @@ export function summaryMail(d: SummaryData, name: string, timeZone: string, unsu
   if (d.battles.some((b) => b.role === "attacker")) facts.push(["Beute", amounts(d.lootGained)]);
   if (Object.values(d.lootLost).some((v) => v >= 1)) facts.push(["Geplündert", amounts(d.lootLost)]);
   if (d.battles.length) facts.push(["Eigene Verluste", unitsText(d.unitsLost)]);
-  facts.push(["Fertige Aufträge", String(d.entries.filter((e) => e.kind !== "delivery").length)]);
+  facts.push(["Fertigmeldungen", String(d.entries.filter((e) => e.kind !== "delivery").length)]);
   facts.push(["Lieferungen", String(d.entries.filter((e) => e.kind === "delivery").length)]);
-  facts.push(["Neue Nachrichten", d.messages.unread > d.messages.received ? `${d.messages.received} (${d.messages.unread} ungelesen)` : String(d.messages.received)]);
+  facts.push(["Neue Post", d.messages.unread > d.messages.received ? `${d.messages.received} (${d.messages.unread} ungelesen)` : String(d.messages.received)]);
   if (d.rank) facts.push(["Rang in der Saison", `${d.rank.rank} von ${d.rank.of} · ${fmtInt(d.rank.total)} Punkte`]);
 
   // Ausführlich: Kacheln, Lage, Kämpfe als Tabelle, Aufträge/Lieferungen und Zusatzabschnitte als Listen.
@@ -210,21 +210,21 @@ export function summaryMail(d: SummaryData, name: string, timeZone: string, unsu
   }
   const items = d.entries.map((e) => `${clockIn(e.atMs, timeZone)} ${e.title}: ${e.body}`);
   if (d.scouts > 0) items.push(`${d.scouts} ${d.scouts === 1 ? "Aufklärungsbericht liegt" : "Aufklärungsberichte liegen"} vor.`);
-  const shown = items.length > MAX_ITEMS ? [...items.slice(0, MAX_ITEMS), `… und ${items.length - MAX_ITEMS} weitere Meldungen`] : items;
-  if (shown.length) blocks.push({ type: "section", title: "Aufträge und Meldungen" }, { type: "list", items: shown });
+  const shown = items.length > MAX_ITEMS ? [...items.slice(0, MAX_ITEMS), `… und ${nOf(items.length - MAX_ITEMS, "weitere Meldung", "weitere Meldungen")}`] : items;
+  if (shown.length) blocks.push({ type: "section", title: "Meldungen" }, { type: "list", items: shown });
   for (const s of d.extra) blocks.push({ type: "section", title: s.title }, { type: "list", items: s.lines.slice(0, 10) });
 
   return {
     subject: `Morgenbericht ${new Date(d.nowMs).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", timeZone })}`,
     heading: `Guten Morgen, ${name}`,
     paragraphs: [
-      `Lage seit ${new Date(d.sinceMs).toLocaleString("de-DE", { weekday: "short", hour: "2-digit", minute: "2-digit", timeZone })} Uhr: ${summaryLine(d)}`,
+      `Seit ${new Date(d.sinceMs).toLocaleString("de-DE", { weekday: "short", hour: "2-digit", minute: "2-digit", timeZone })} Uhr: ${summaryLine(d)}`,
       `Dein Bericht für ${day}.`,
     ],
     blocks,
     button: { label: "Hafen öffnen", url: `${publicUrl()}/?tab=basis` },
     unsubscribeUrl,
-    footerNote: "Du erhältst den Morgenbericht, weil er in deinen Einstellungen eingeschaltet ist. Abschalten: Einstellungen → Morgenbericht.",
+    footerNote: "Du erhältst den Morgenbericht, weil er in deinen Einstellungen eingeschaltet ist. Abschalten: Einstellungen → Benachrichtigungen → Morgenbericht.",
   };
 }
 

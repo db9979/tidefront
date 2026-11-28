@@ -145,7 +145,7 @@ export async function requestPasswordResetMail(engine: Engine, name: string): Pr
     heading: "Neues Passwort festlegen",
     paragraphs: [`Für dein Konto wurde ein neues Passwort angefordert. Der Link gilt ${MAIL_RESET_HOURS} Stunden und nur einmal.`],
     button: { label: "Passwort neu setzen", url: `${publicUrl()}/?reset=${token}` },
-    footerNote: "Wenn du das nicht warst, ignoriere diese Nachricht; dein Passwort bleibt unverändert.",
+    footerNote: "Wenn du das nicht warst, ignoriere diese E-Mail; dein Passwort bleibt unverändert.",
   });
 }
 

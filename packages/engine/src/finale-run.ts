@@ -10,6 +10,7 @@ import { scheduleEvent } from "./store.ts";
 import { cartelStrength } from "./cartel-strength.ts";
 import { gameTimeZone } from "./challenge-pool.ts";
 import { worldEventNews } from "./market-news-sources.ts";
+import { nOf } from "./names.ts";
 import { closeFinale, emptyFinaleData, finaleCenter, finaleParticipants, finaleVanguards } from "./finale-core.ts";
 import { lockWorldEvent, notice, playersWithBase, runningSeasonRow, systemMessage, type WorldEventRow } from "./world-events.ts";
 
@@ -92,11 +93,11 @@ const finaleAppear: Handler = async (tx, ev, due) => {
   await scheduleEvent(tx, "finale_end", e.endsAt.getTime(), { eventId: e.id }, null);
   await worldEventNews(tx, e.id, due); // Börse: Treibstoff zieht an (wie Kriegslage)
   const all = await playersWithBase(tx);
-  const body = `Die Kartell-Armada liegt am Sammelpunkt (Feld ${e.col}/${e.row}): ${units.schnellboot} Schnellboote mit ${units.piratenmiliz} Milizionären ` +
-    `und das Flaggschiff „Leviathan“ aus ${units.flaggschiff} Sektionen, zusammen ${Math.round(data.initialHp).toLocaleString("de-DE")} Lebenspunkte. ` +
+  const body = `Die Kartell-Armada liegt am Sammelpunkt (Feld ${e.col}/${e.row}): ${nOf(units.schnellboot ?? 0, "Schnellboot", "Schnellboote")} mit ${nOf(units.piratenmiliz ?? 0, "Piratenmilizionär", "Piratenmilizionären")} ` +
+    `und das Flaggschiff „Leviathan“ aus ${nOf(units.flaggschiff ?? 0, "Sektion", "Sektionen")}, zusammen ${Math.round(data.initialHp).toLocaleString("de-DE")} Lebenspunkte. ` +
     `Sie zieht ${when(e.endsAt.getTime())} ab. Plane auf der Karte einen Überfall – die Vorschau zeigt deinen Abschnitt, die Siegchance und die Beute.`;
   await systemMessage(tx, all.map((p) => p.playerId), "Saisonfinale: Die Armada ist da", body, due);
-  const push = [...new Set(all.map((p) => p.playerId))].map((id) => notice(id, "fleet", "Die Kartell-Armada ist erschienen", "Greif sie an – jeder Abschnitt bringt Beute."));
+  const push = [...new Set(all.map((p) => p.playerId))].map((id) => notice(id, "fleet", "Die Kartell-Armada ist erschienen", "Greife sie an – jeder Abschnitt bringt Beute."));
   return { notify: [[null, "map"], [null, "messages"]], push };
 };
 

@@ -154,12 +154,12 @@ export const WEEKLY_KINDS: Record<string, WeeklyKind> = {
   spionage: {
     icon: "spionage",
     spec: (c) => (canSpy(c) ? { param: null, target: 3 } : null),
-    text: (n) => `Führe ${n} Aufträge des Nachrichtendienstes erfolgreich aus`,
+    text: (n) => `Führe ${n} Spionageeinsätze erfolgreich aus`,
   },
   allianz_hilfe: {
     icon: "anker",
     spec: (c) => (c.allied && lvl(c, "werft") >= 1 ? { param: null, target: 3 } : null),
-    text: (n) => `Unterstütze deine Allianz: ${n} Transporte an Mitglieder ans Ziel bringen`,
+    text: (n) => `Bringe ${n} Transporte zu Mitgliedern deiner Allianz ans Ziel`,
   },
   forschung: {
     icon: "forschungsamt",

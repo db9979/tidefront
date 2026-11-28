@@ -116,7 +116,7 @@ ${(c.items ?? []).map((s) => `<tr><td width="18" valign="top" class="tf-seal" st
     ? `<p style="margin:10px 0 0 0;font-size:14px;line-height:20px;"><a href="${esc(c.link.url)}" class="tf-text" style="color:${t.text};text-decoration:underline;font-weight:600;">${esc(c.link.label)} &#8250;</a></p>`
     : "";
   const footer = [
-    c.footerNote ? esc(c.footerNote) : "Du erhältst diese Nachricht, weil du E-Mail-Benachrichtigungen für TIDEFRONT eingeschaltet hast.",
+    c.footerNote ? esc(c.footerNote) : "Du erhältst diese E-Mail, weil du E-Mail-Benachrichtigungen für TIDEFRONT eingeschaltet hast.",
     c.unsubscribeUrl ? `<a href="${esc(c.unsubscribeUrl)}" class="tf-muted" style="color:${t.muted};text-decoration:underline;">${esc(c.unsubscribeLabel ?? "E-Mail-Benachrichtigungen abbestellen")}</a>` : "",
   ].filter(Boolean).join("<br>");
 
@@ -175,7 +175,7 @@ ${link}
     ...(c.button ? [`${c.button.label}: ${c.button.url}`, ""] : []),
     ...(c.link ? [`${c.link.label}: ${c.link.url}`, ""] : []),
     "--",
-    c.footerNote ?? "Du erhältst diese Nachricht, weil du E-Mail-Benachrichtigungen für TIDEFRONT eingeschaltet hast.",
+    c.footerNote ?? "Du erhältst diese E-Mail, weil du E-Mail-Benachrichtigungen für TIDEFRONT eingeschaltet hast.",
     ...(c.unsubscribeUrl ? [`${c.unsubscribeLabel ?? "Abbestellen"}: ${c.unsubscribeUrl}`] : []),
   ].join("\n");
 

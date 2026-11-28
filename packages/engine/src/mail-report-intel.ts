@@ -63,7 +63,7 @@ function renderNest(r: ReportView) {
   const g = n.garrison;
   const loot = counts(g.loot);
   return {
-    subject: `Aufklärung: ${title} – ${int(sum(counts(g.units)))} Mann, Beute ${resText(loot, "keine", 1)}`,
+    subject: `Aufklärung: ${title} – ${nOf(sum(counts(g.units)), "Einheit", "Einheiten")}, Beute ${resText(loot, "keine", 1)}`,
     lead: `Besatzung ${nOf(sum(counts(g.units)), "Einheit", "Einheiten")}, ${nOf(sum(counts(g.defenses)), "Anlage", "Anlagen")}, Beute ${resText(loot)}`.replace(/\.?$/, "."),
     blocks: [
       banner,

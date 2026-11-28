@@ -27,7 +27,7 @@ import { hexCenter, hexDistanceKm, neighbors, terrainAt } from "@tidefront/world
 import { tables, type Tx } from "@tidefront/db";
 import { balance, type NoticeJob } from "./context.ts";
 import { gezeitRunning, politikEventData, politikEventKind } from "./politik-core.ts"; // Weltpolitik: Kartellfehde, Gemeinsame Aktion
-import { nOf } from "./names.ts";
+import { countsText, nOf } from "./names.ts";
 import type { Handler, HandlerResult } from "./events.ts";
 import { randomSeed, scheduleEvent } from "./store.ts";
 import { worldEventNews } from "./market-news-sources.ts";
@@ -152,7 +152,7 @@ async function draftTreasure(tx: Tx, rng: Rng, due: number, cands: Candidate[], 
       subject: "Schatzschiff gesichtet",
       body: `Ein Schatzschiff des Kartells läuft mit ${nOf(comp.units.schnellboot, "Schnellboot", "Schnellbooten")} als Begleitschutz in ${nOf(hours, "Stunde", "Stunden")} ` +
         `in einen Kartellhafen ein. An Bord: ${resText(comp.loot)}. Nur der erste Verband, der den Begleitschutz versenkt, ` +
-        "erhält die Beute. Plane auf der Karte eine Mission – der Abfangpunkt wird beim Planen berechnet.",
+        "erhält die Beute. Plane auf der Karte eine Mission – den Abfangpunkt berechnet das Spiel beim Planen.",
       pushes: onePerPlayer(nearby).map((c) => [c.playerId, "fleet", `Ein Schatzschiff fährt in der Nähe von ${c.name}.`]),
     };
   }
@@ -183,7 +183,7 @@ function draftArmada(rng: Rng, due: number, cands: Candidate[], progress: number
       region: { col: center.col, row: center.row, radiusKm: g.regionRadiusKm }, targets, next: 0, lootPool: comp.lootPool, paid: {},
     },
     subject: "Großflotte des Kartells sammelt sich",
-    body: `Das Kartell sammelt eine Großflotte (${comp.units.schnellboot} Schnellboote, ${comp.units.piratenmiliz} Milizionäre). ` +
+    body: `Das Kartell sammelt eine Großflotte (${countsText(comp.units)}). ` +
       `In ${nOf(g.announceHours, "Stunde", "Stunden")} läuft sie aus und greift nacheinander diese Häfen an: ${names}. ` +
       "Jeder Verband, der sie vorher auf See angreift, schwächt sie dauerhaft und erhält Beute anteilig zum Schaden.",
     pushes: onePerPlayer(targets).map((x) => {
@@ -208,7 +208,7 @@ async function draftSiege(rng: Rng, due: number, focus: Candidate[], progress: n
       baseName: target.name, ownerId: target.playerId, lastTickMs: due, deducted: {},
     },
     subject: `Belagerung von ${target.name}`,
-    body: `Das Kartell legt mit ${comp.units.schnellboot} Schnellbooten einen Belagerungsring um ${target.name}. ` +
+    body: `Das Kartell legt mit ${nOf(comp.units.schnellboot ?? 0, "Schnellboot", "Schnellbooten")} einen Belagerungsring um ${target.name}. ` +
       `${nOf(s.durationHours, "Stunde", "Stunden")} lang: keine Börsenkäufe, Produktion −${Math.round(s.productionPenalty * 100)} %. ` +
       "Andere Spieler können den Ring mit einem Überfall brechen und erhalten Beute anteilig zum Schaden.",
     pushes: [[target.playerId, "attack", `Belagerungsring um ${target.name}: keine Börsenkäufe, Produktion gedrosselt.`]],

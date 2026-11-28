@@ -208,7 +208,7 @@ test("Lage: Beitrittsanfrage für die Führung, Anfängerschutz endet, Belohnung
   const ende = n.soon.find((x) => x.kind === "anfaengerschutz");
   assert.ok(ende, JSON.stringify(n.soon.map((x) => x.kind)));
   assert.equal(ende!.tone, "alarm");
-  assert.match(ende!.text, /Anfängerschutz endet in 1 h 5\d min|Anfängerschutz endet in 2 h 00 min/);
+  assert.match(ende!.text, /Anfängerschutz endet in 1 h 5\d min|Anfängerschutz endet in 2 h/);
   assert.ok(!(await lageView(engine, lead.playerId)).soon.some((x) => x.kind === "anfaengerschutz"), "längst vorbei");
 
   await db.insert(tables.achievementTier).values([

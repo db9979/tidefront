@@ -188,8 +188,8 @@ export const spyArrive: Handler = async (tx, ev, due) => {
     if (target) {
       const what = KIND_TITLE[spy.kind] + (spy.building ? ` (${SABOTAGE_TEXT[spy.building] ?? spy.building})` : "");
       await systemMessage(tx, [target.playerId], `Fremder Spion enttarnt – Absender ${senderName}`,
-        `In ${target.name} wurde ein Spion von ${senderName} enttarnt. Auftrag: ${what}. Der Spion ist ausgeschaltet; der Wurf steht im Bericht.`, due);
-      push.push({ playerId: target.playerId, notice: { kind: "attack", url: "/?tab=meldungen", tag: `spy-def-${m.id}`, reportId, title: "Fremder Spion enttarnt", body: `Absender: ${senderName}. Auftrag: ${what}.` } });
+        `In ${target.name} wurde ein Spion von ${senderName} enttarnt. Einsatz: ${what}. Der Spion ist ausgeschaltet; der Wurf steht im Bericht.`, due);
+      push.push({ playerId: target.playerId, notice: { kind: "attack", url: "/?tab=meldungen", tag: `spy-def-${m.id}`, reportId, title: "Fremder Spion enttarnt", body: `Absender: ${senderName}. Einsatz: ${what}.` } });
       notify.push([[target.playerId], "reports"], [[target.playerId], "messages"]);
     }
     return { notify, push };
@@ -237,7 +237,7 @@ export const spyArrive: Handler = async (tx, ev, due) => {
   await back(reportId, true);
   // Tagesbefehl „erkundung“: erfolgreiche Erkundung (Hafen oder Kartell).
   if (spy.kind === "erkunden" || spy.kind === "kartell") await trackProgress(tx, pid, "erkundung", 1, { atMs: due });
-  push.push({ playerId: pid, notice: { kind: "report", url: "/?tab=meldungen", tag: `spy-${m.id}`, reportId, title: `Spionagebericht: ${KIND_TITLE[spy.kind]}`, body: `Auftrag gegen ${targetName} gelungen (Wurf ${roll.roll}, nötig ≤ ${roll.threshold}).` } });
+  push.push({ playerId: pid, notice: { kind: "report", url: "/?tab=meldungen", tag: `spy-${m.id}`, reportId, title: `Spionagebericht: ${KIND_TITLE[spy.kind]}`, body: `Einsatz gegen ${targetName} gelungen (Wurf ${roll.roll}, nötig ≤ ${roll.threshold}).` } });
   return { notify, push };
 };
 

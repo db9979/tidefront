@@ -429,7 +429,7 @@
     "specs": {
       "angriff": { "name": "Angriff", "text": "Geschütze und Zielführung: mehr Angriff zur See.", "mission": { "attack.see": 0.08 }, "defense": { "attack.see": 0.07, "attack.anlage": 0.07 } },
       "verteidigung": { "name": "Verteidigung", "text": "Schadenskontrolle: mehr Lebenspunkte für den ganzen Verband.", "mission": { "hp.see": 0.06, "hp.land": 0.06, "hp.luft": 0.06 }, "defense": { "hp.see": 0.06, "hp.land": 0.06, "hp.luft": 0.06, "hp.anlage": 0.06 } },
-      "landung": { "name": "Landungstrupp", "text": "Sturmlandung: stärkere und zähere Landtruppen, weniger Minenschaden; daheim zähere Truppen.", "mission": { "attack.land": 0.1, "hp.land": 0.08, "mineDamage": -0.3 }, "defense": { "hp.land": 0.06 } },
+      "landung": { "name": "Landungstrupp", "text": "Sturmlandung: stärkere und zähere Bodentruppen, weniger Minenschaden; daheim zähere Truppen.", "mission": { "attack.land": 0.1, "hp.land": 0.08, "mineDamage": -0.3 }, "defense": { "hp.land": 0.06 } },
       "logistik": { "name": "Logistik", "text": "Marschordnung und Bunkerplan: schneller und sparsamer unterwegs.", "mission": { "speed.see": 0.1, "speed.luft": 0.1, "fuel": -0.15 } },
       "aufklaerung": { "name": "Aufklärung", "text": "Funkdisziplin auf Mission (später erkannt), daheim längere Radar-Vorwarnzeit.", "mission": { "stealth": -0.25 }, "harbor": { "radarWarning": 0.25 } },
       "beutemeister": { "name": "Beutemeister", "text": "Mehr Laderaum und Beute, auch aus Piratennestern; daheim besser versteckte Bestände.", "mission": { "cargo": 0.15, "loot": 0.1, "nestLoot": 0.1 }, "harbor": { "bunker": 0.1 } },
@@ -452,7 +452,7 @@
       "kaufmann": { "title": "Kaufmann", "description": "Taler Börsengebühr gezahlt (Geschäfte ab 500 Talern)", "counter": "handel_gebuehr", "thresholds": [400, 2000, 8000] },
       "baumeister": { "title": "Baumeister", "description": "Gebäude auf Stufe 12 oder höher", "counter": "prachtbau", "thresholds": [1, 3, 6], "fromLevel": 12 },
       "gelehrter": { "title": "Gelehrter", "description": "Techniken vollständig erforscht", "counter": "forschung_voll", "thresholds": [1, 5, 12] },
-      "meisterspion": { "title": "Meisterspion", "description": "Aufträge des Nachrichtendienstes gelungen", "counter": "spionage", "thresholds": [5, 25, 100] },
+      "meisterspion": { "title": "Meisterspion", "description": "Spionageeinsätze gelungen", "counter": "spionage", "thresholds": [5, 25, 100] },
       "flottenbrecher": { "title": "Flottenbrecher", "description": "Weltereignisse mit dem entscheidenden Angriff besiegt", "counter": "weltereignisse", "thresholds": [1, 3, 10] },
       "pflichttreu": { "title": "Pflichttreu", "description": "Längste Serie: Tage in Folge alle drei Tagesbefehle abgeholt", "counter": "serie", "thresholds": [3, 7, 21] },
       "ruhmreich": { "title": "Ruhmreich", "description": "Beste Platzierung am Ende einer Saison", "counter": "saison", "thresholds": [1, 2, 3], "tierTexts": ["Platz 1 bis 10", "Platz 1 bis 3", "Saisonsieg"] },

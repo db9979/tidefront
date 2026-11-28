@@ -21,7 +21,7 @@ export const dailySummarySection: SummarySection = async (db: DbOrTx, playerId, 
     .from(dc)
     .where(and(eq(dc.playerId, playerId), isNotNull(dc.completedAt), isNull(dc.claimedAt)));
   if (open.length > 0) {
-    lines.push(`${open.length} ${open.length === 1 ? "erfüllter Befehl wartet" : "erfüllte Befehle warten"} auf das Abholen der Belohnung.`);
+    lines.push(open.length === 1 ? "1 Tagesbefehl erfüllt – Belohnung abholen." : `${open.length} Tagesbefehle erfüllt – Belohnungen abholen.`);
   }
 
   const today = dayKey(nowMs);
@@ -34,7 +34,7 @@ export const dailySummarySection: SummarySection = async (db: DbOrTx, playerId, 
     if (r.completedAt) continue;
     lines.push(`Heute: ${challengeText(r.kind, r.target, r.param)} (${Math.min(r.progress, r.target)}/${r.target})`);
   }
-  if (todays.length === 0) lines.push("Die neuen Tagesbefehle liegen auf der Basis bereit.");
+  if (todays.length === 0) lines.push("Die neuen Tagesbefehle liegen unter Basis → Lage → Aufträge bereit.");
 
   const [s] = await db.select().from(tables.dailyStreak).where(eq(tables.dailyStreak.playerId, playerId));
   if (s && (s.lastDay === today || s.lastDay === addDays(today, -1)) && s.length > 0) {
