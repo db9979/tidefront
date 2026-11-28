@@ -199,14 +199,14 @@ async function transit(tx: Tx, m: MissionRowLike, a: GeoPoint, b: GeoPoint, unit
   const crossed = await crossedFields(tx, [pid], a, b, due);
   if (crossed.length === 0) return units;
   let left: Counts = { ...units };
-  const hits: { fieldId: number; col: number; row: number; owner: string; strength: number; losses: Counts }[] = [];
+  const hits: { fieldId: number; col: number; row: number; owner: string; ownerId: number; strength: number; losses: Counts }[] = [];
   const owners: number[] = [];
   for (const f of crossed) {
     const t = mineTransit(left, f.strength, balance, leg === "rueckfahrt" ? mineReturnSeed(m.id, f.id) : mineSeed(m.id, f.id));
     left = t.survivors;
     await consume(tx, f, t.consumed);
     await markKnown(tx, [f.id], pid, due);
-    hits.push({ fieldId: f.id, col: f.col, row: f.row, owner: await playerName(tx, f.ownerId), strength: f.strength, losses: t.losses });
+    hits.push({ fieldId: f.id, col: f.col, row: f.row, owner: await playerName(tx, f.ownerId), ownerId: f.ownerId, strength: f.strength, losses: t.losses }); // ownerId: Ruf
     owners.push(f.ownerId);
   }
   const lost = hits.reduce((s, h) => s + Object.values(h.losses).reduce((x, y) => x + y, 0), 0);
@@ -264,7 +264,7 @@ export async function mineReturnFor(
 export async function convoyMineTransit(
   tx: Tx, c: { id: number; senderId: number | null; recipientId: number; fromCol: number; fromRow: number; toCol: number; toRow: number; cargo: unknown },
   escort: Counts, due: number,
-): Promise<{ lost: ResourceMap; escort: Counts; hits: { fieldId: number; owner: string; strength: number; share: number; losses: Counts }[]; owners: number[] }> {
+): Promise<{ lost: ResourceMap; escort: Counts; hits: { fieldId: number; owner: string; ownerId: number; strength: number; share: number; losses: Counts }[]; owners: number[] }> {
   const none = { lost: {}, escort, hits: [], owners: [] };
   if (!minesOf(balance)) return none;
   const parties = [c.recipientId, ...(c.senderId !== null && c.senderId !== c.recipientId ? [c.senderId] : [])];
@@ -283,7 +283,7 @@ export async function convoyMineTransit(
     if (t) left = t.survivors;
     await consume(tx, f, Math.min(f.strength, (Object.keys(split.lost).length > 0 ? loss.consumed : 0) + (t?.consumed ?? 0)));
     for (const p of parties) await markKnown(tx, [f.id], p, due);
-    hits.push({ fieldId: f.id, owner: await playerName(tx, f.ownerId), strength: f.strength, share: Math.round(loss.share * 1000) / 1000, losses: t?.losses ?? {} });
+    hits.push({ fieldId: f.id, owner: await playerName(tx, f.ownerId), ownerId: f.ownerId, strength: f.strength, share: Math.round(loss.share * 1000) / 1000, losses: t?.losses ?? {} }); // ownerId: Ruf
   }
   return { lost, escort: left, hits, owners: crossed.map((f) => f.ownerId) };
 }

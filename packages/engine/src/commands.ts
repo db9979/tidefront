@@ -58,6 +58,7 @@ import { marketBalanceNow } from "./politik-core.ts"; // Weltpolitik: Gebühr un
 
 export { runCommand, isRetryableDbError, RETRY_ATTEMPTS, type Ctx, type Draft, type Rejected } from "./command-run.ts";
 import { runCommand, type Ctx } from "./command-run.ts";
+import { forgetRuf } from "./politik-ruf.ts"; // Ruf: Gebühr gebucht
 
 /** Gesperrter eigener Hafen: baseId mit Besitzprüfung (sonst "no_base"), ohne baseId der Heimathafen. */
 export function ownBaseLocked(ctx: Ctx, baseId?: number) {
@@ -428,6 +429,7 @@ export function trade(
     }
     await trackProgress(ctx.tx, playerId, "handel", result.quote.totalCredits, { atMs: ctx.nowMs });
     await recordTradeFee(ctx.tx, playerId, result.quote.totalCredits, result.quote.feeCredits, ctx.nowMs); // M-07: Kaufmann nach Gebühren
+    forgetRuf([playerId]);
     ctx.notify.push([[playerId], "base"], [null, "market"]);
     return { ok: true as const, quote: result.quote, delivery: result.delivery };
   });

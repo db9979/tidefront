@@ -178,13 +178,15 @@ test("Kampf: Bericht nennt beide Admirale; Hafenkommandant gewinnt Erfahrung, Wu
   assert.ok(dB.admirals.defender.xpGain! >= cfg.xp.minWin);
   assert.equal(vb.xp, dB.admirals.defender.xpGain);
   assert.equal(vb.wins, 1);
-  assert.deepEqual(Object.keys(dB.admirals.attacker).sort(), ["hidden", "name", "rankName"]);
+  // Der Sieger (Verteidiger) sieht vom gegnerischen Admiral zusätzlich das Schicksal (Nutzerentscheid 28.11.2026).
+  assert.deepEqual(Object.keys(dB.admirals.attacker).filter((k) => k !== "until").sort(), ["fate", "hidden", "name", "rankName"]);
+  assert.equal(dB.admirals.attacker.fate, d.admirals.attacker.fate ?? "unversehrt");
   assert.equal(dB.admirals.attacker.name, att.name);
-  // Auch die Bericht-Mail nennt beim Gegner keinen Einfluss.
+  // Auch die Bericht-Mail nennt beim Gegner keinen Einfluss (nur Rang, Name und – für den Sieger – das Schicksal).
   const mail = reportMailParts({ id: repB!.id, kind: repB!.kind, title: repB!.title, atMs: repB!.atMs, role: "defender", winner: repB!.winner, data: repB!.data });
   const items = mail.blocks.flatMap((x) => (x.type === "list" ? x.items : []));
   const foe = items.find((t) => t.includes(att.name));
-  assert.ok(foe && !foe.includes("·"), `gegnerischer Admiral nur mit Rang und Name: ${foe}`);
+  assert.ok(foe && !foe.includes("Erfahrung") && foe.split("·").length === 2, `gegnerischer Admiral nur mit Rang, Name und Schicksal: ${foe}`);
   assert.ok(items.some((t) => t.includes(vb.name) && t.includes("Erfahrung")), "eigener Admiral mit Erfahrung");
 });
 

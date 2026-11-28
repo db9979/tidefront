@@ -18,6 +18,7 @@ import { fail, membershipOf, systemMessage } from "./alliance-core.ts";
 import { getSetting } from "./settings.ts";
 import { medianPartnerKm } from "./trade-routes.ts"; // TST-02
 import { playerTradeFeeFactor } from "./politik-core.ts"; // Weltpolitik: Handelsfrieden
+import { forgetRuf } from "./politik-ruf.ts"; // Ruf: Gebühr gebucht
 import { attachSellerEscort, attachTradeEscort, createConvoy } from "./naval.ts"; // See: Konvoi (Lieferungen reisen als Konvoi, Geleitschutz)
 
 /** Gebühr je empfangener Seite ohne Einstellung (server_setting player_trade_fee, 0 bis 0,2). */
@@ -234,6 +235,7 @@ export function acceptOffer(engine: Engine, playerId: number, key: string, offer
     line(`player:${playerId}`, o.want, -o.wantQty);
     await send(o.sellerId, sellerBase.id, o.want, o.wantQty, "v");
     await ctx.tx.insert(tables.tradeLedger).values(ledger);
+    forgetRuf([playerId, o.sellerId]);
     for (const [id, c] of credit) await setCredits(ctx.tx, id, traders.get(id)!, c);
 
     await ctx.tx

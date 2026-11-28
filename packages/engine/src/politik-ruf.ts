@@ -1,15 +1,18 @@
 // Weltpolitik Stufe 2: globaler Ruf je Mensch (docs/REGELN-WELTPOLITIK.md, Abschnitt 3a). Kein Zähler: gerechnet beim
-// Lesen aus den Zeilen der Saison – KI-Lieferverträge (erfüllt +2), Gesuche (+5), gezahlte Gebühren (Börse und
-// KI-Verträge, +1 je 1 000 Taler), Hilfe gegen das Kartell im fremden Hafen (+2, Paarbremse), Konvoi/Feld gegen eine
-// Kartellgruppe ≥ 6 Boote gehalten (+1), Überfall auf ein Schwachziel ohne Krieg (−8), Vertragsstrafe (−10),
-// Blockade eines Spielerhafens ohne Krieg (−3 je Tag), Paktbruch (−15) – und den Merkern in ruf_merker.
-// Der Ruf zählt nicht im Rang und ändert keine Börsenpreise.
+// Lesen aus den Zeilen der Saison – KI-Lieferverträge (erfüllt +2), Gesuche (+5), gezahlte Gebühren (+1 je 1 000 Taler;
+// unter Menschen nur ohne Absprache-Verbindung), Weltereignisse (+4, Deckel je Woche), Hilfe gegen das Kartell im
+// fremden Hafen (+2, Paarbremse), Konvoi/Feld gegen eine Kartellgruppe ≥ 6 Boote gehalten (+1), Überfall oder
+// Sammelangriff auf ein Schwachziel ohne Krieg (−8), Vertragsstrafe (−10), Blockade eines Spielerhafens ohne Krieg
+// (−3 je Tag), Minen gegen einen Kapitän ohne Krieg (−3 je Tag), Paktbruch (−15) – und den Merkern in ansehen_merker.
+// Weitere Belege in politik-ruf-belege.ts. Der Ruf zählt nicht im Rang und ändert keine Börsenpreise.
+// Abfragen je Spieler sind kurz zwischengespeichert (RUF_CACHE_MS); Buchungen im selben Prozess verwerfen sie (forgetRuf).
 import { and, eq, gte, inArray, isNull, or, sql } from "drizzle-orm";
 import { blockadeDays, politikOf, rufAt, type RufBalance, type RufEntry, type RufResult } from "@tidefront/game-core";
 import { tables, type DbOrTx } from "@tidefront/db";
 import { balance } from "./context.ts";
 import { atWar, partyOf } from "./alliance-core.ts";
 import { politikSeason } from "./politik-core.ts";
+import { feeEntries, jointRaidEntries, mineEntries, worldEventEntries, type RufContract } from "./politik-ruf-belege.ts";
 
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
@@ -43,8 +46,10 @@ async function rufEntries(db: DbOrTx, sinceMs: number, seasonId: number, people:
   // Verträge: KI-Vertrag erfüllt (+), Vertragsstrafe jeder Art (−).
   const c = tables.marketContract;
   const contracts = await db.select({ id: c.id, kind: c.kind, status: c.status, sellerId: c.sellerId, buyerId: c.buyerId, closedAt: c.closedAt, dueAt: c.dueAt,
-    sp: c.sellerPenaltyCents, bp: c.buyerPenaltyCents }).from(c).where(and(gte(c.createdAt, since), or(inArray(c.sellerId, ids), inArray(c.buyerId, ids))));
+    sp: c.sellerPenaltyCents, bp: c.buyerPenaltyCents, counts: c.counts }).from(c).where(and(gte(c.createdAt, since), or(inArray(c.sellerId, ids), inArray(c.buyerId, ids))));
+  const byId = new Map<number, RufContract>(contracts.map((r) => [r.id, r]));
   for (const r of contracts) {
+    if (r.kind !== "ki" && !r.counts) continue; // Lieferverträge unter verbundenen Spielern zählen nicht für den Ruf
     const at = (r.closedAt ?? r.dueAt).getTime();
     for (const [side, pen] of [[r.sellerId, r.sp], [r.buyerId, r.bp]] as const) {
       if (side === null || !people.has(side)) continue;
@@ -57,20 +62,11 @@ async function rufEntries(db: DbOrTx, sinceMs: number, seasonId: number, people:
   for (const r of await db.select({ id: g.id, playerId: g.playerId, closedAt: g.closedAt }).from(g).where(and(eq(g.seasonId, seasonId), eq(g.status, "erfuellt"), inArray(g.playerId, ids)))) {
     if (r.closedAt) add(r.playerId, { atMs: r.closedAt.getTime(), kind: "gesuch", ref: `gesuch:${r.id}` });
   }
-  // Handel: gezahlte Gebühr in Taler je Geschäft mit genau einem Menschen (Börse, KI-Verträge). Geschäfte zwischen
-  // zwei Menschen zählen nicht (Freunde schieben sich sonst Ruf zu).
-  // Einzelne Spieler: nur ihre Geschäfte (Index auf account), sonst alle seit Saisonbeginn (Index auf t_ms).
-  const scope = only
-    ? sql`trade_id in (select trade_id from trade_ledger where account in (${sql.join(ids.map((id) => sql`${`player:${id}`}`), sql`, `)}) and asset = 'credits' and t_ms >= ${sinceMs})`
-    : sql`t_ms >= ${sinceMs}`;
-  const fees = await db.execute<{ pid: number; t: string; fee: number }>(sql`
-    with f as (select trade_id, min(t_ms) t, sum(amount)::float8 fee from trade_ledger
-               where account = 'fees' and asset = 'credits' and ${scope} group by trade_id),
-         p as (select l.trade_id, min(pl.id) pid, count(distinct pl.id) n from trade_ledger l
-               join player pl on l.account = 'player:' || pl.id
-               where pl.bot_profile is null and l.account like 'player:%' and l.trade_id in (select trade_id from f) group by l.trade_id)
-    select p.pid, f.t, f.fee from f join p using (trade_id) where p.n = 1 and f.fee > 0`);
-  for (const r of fees) add(Number(r.pid), { atMs: Number(r.t), kind: "handel", amount: Number(r.fee) });
+  // Handel, Weltereignisse, Minen, Sammelangriffe (politik-ruf-belege.ts).
+  await feeEntries(db, sinceMs, ids, only, byId, add, (id) => isHuman(db, id));
+  await worldEventEntries(db, seasonId, sinceMs, ids, cfg, add);
+  await mineEntries(db, sinceMs, ids, only, add, (id) => isHuman(db, id));
+  await jointRaidEntries(db, sinceMs, ids, only, add, (id) => isHuman(db, id));
 
   // Berichte: Schwachziel-Überfälle, Hilfe im fremden Hafen, Kartell-Abwehr an Konvoi und Feld.
   const br = tables.battleReport;
@@ -160,9 +156,29 @@ export async function rufMap(db: DbOrTx, nowMs: number, ids?: number[]): Promise
   return out;
 }
 
-/** Ruf eines Menschen (KI-Spieler: null). */
+/** Ruf-Abfragen je Spieler: so lange gilt ein gerechneter Stand (Börse, Verträge, Gesuche fragen oft nacheinander). */
+export const RUF_CACHE_MS = 45_000;
+const oneCache = new Map<number, { atMs: number; wallMs: number; value: RufStanding | null }>();
+
+/**
+ * Ruf eines Menschen (KI-Spieler: null). Zwischengespeichert je Spieler für RUF_CACHE_MS (Uhr und abgefragter
+ * Zeitpunkt); forgetRuf verwirft den Stand bei einer Buchung im selben Prozess.
+ */
 export async function rufOf(db: DbOrTx, playerId: number, nowMs: number): Promise<RufStanding | null> {
-  return (await rufMap(db, nowMs, [playerId])).get(playerId) ?? null;
+  const wall = Date.now();
+  const hit = oneCache.get(playerId);
+  if (hit && Math.abs(nowMs - hit.atMs) < RUF_CACHE_MS && wall - hit.wallMs < RUF_CACHE_MS) return hit.value;
+  const value = (await rufMap(db, nowMs, [playerId])).get(playerId) ?? null;
+  if (oneCache.size > 5000) oneCache.clear();
+  oneCache.set(playerId, { atMs: nowMs, wallMs: wall, value });
+  return value;
+}
+
+/** Buchung (Handel, Vertrag, Kündigung …): zwischengespeicherten Ruf der Beteiligten verwerfen (ohne ids: alle). */
+export function forgetRuf(ids?: (number | null | undefined)[]): void {
+  if (!ids) oneCache.clear();
+  else for (const id of ids) if (id != null) oneCache.delete(id);
+  allCache = null;
 }
 
 let allCache: { atMs: number; map: Map<number, RufStanding> } | null = null;
@@ -178,6 +194,7 @@ export async function rufAllCached(db: DbOrTx, nowMs: number, viewer?: number): 
 
 export function clearRufCache(): void {
   allCache = null;
+  oneCache.clear();
   humanCache.clear();
 }
 

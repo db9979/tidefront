@@ -3,6 +3,7 @@
 // player.lage_ack_rank), neue Nachrichten mit Absender, gezählte Produktion. Ereignisgesteuert: `show` nur, wenn
 // etwas davon vorliegt (Produktion erst ab 10 % des Lagers). Quittung (lage.ack) beim Abholen oder Schließen.
 // Grundlage summary.ts (Morgenbericht); Rückblick höchstens 72 h (summary_entry wird nach 3 Tagen gelöscht).
+// Dazu eine Zeile zur laufenden/kommenden Gezeit (politik-tide.ts); eine seit der Quittung begonnene Gezeit ist Anlass.
 import { and, desc, eq, gt, inArray } from "drizzle-orm";
 import { productionRates, settle, storageCapacity, type ResourceMap } from "@tidefront/game-core";
 import { tables } from "@tidefront/db";
@@ -11,6 +12,7 @@ import { basesOfPlayer } from "./store.ts";
 import { modsOf } from "./modifiers.ts";
 import { buildSummary } from "./summary.ts";
 import { rankingView } from "./social.ts";
+import { tideLine, type TideLine } from "./politik-tide.ts"; // Gezeit/Sturmzeit-Zeile
 
 const HOUR_MS = 3_600_000;
 /** Höchster Rückblick (die Mitschrift summary_entry hält 3 Tage). */
@@ -36,6 +38,8 @@ export interface LageSince {
   messages: { count: number; items: { id: number; from: string | null; subject: string | null }[] };
   /** Geschätzte Produktion aller Häfen im Zeitraum (Rate jetzt × Stunden, je Hafen bis zur Lagergrenze). */
   production: { share: number; amounts: ResourceMap } | null;
+  /** Laufende oder (36 h voraus) kommende Gezeit bzw. Seerat-Beschluss. */
+  tide: TideLine | null;
 }
 
 async function ownRank(engine: Engine, playerId: number): Promise<{ rank: number; of: number } | null> {
@@ -85,7 +89,14 @@ export async function lageSince(engine: Engine, playerId: number, nowMs = Date.n
   }
   const production = share >= SINCE_PRODUCTION_SHARE ? { share: Math.min(1, share), amounts } : null;
   const rankMoved = !!rank && rank.before !== null && rank.before !== rank.now;
-  const show = d.battles.length > 0 || builds.length > 0 || count("training") > 0 || rankMoved || msgs.length > 0 || production !== null;
+  let tide: TideLine | null = null;
+  try {
+    tide = await tideLine(db, nowMs);
+  } catch (err) {
+    engine.log("lage since tide", String(err));
+  }
+  const tideBegan = !!tide && tide.running && tide.startMs > fromMs;
+  const show = d.battles.length > 0 || builds.length > 0 || count("training") > 0 || rankMoved || msgs.length > 0 || production !== null || tideBegan;
   return {
     fromMs, toMs: nowMs, capped: ack !== null && ack < nowMs - SINCE_MAX_MS, first: ack === null, show,
     battles: { total: d.battles.length, won, lootGained: d.lootGained, lootLost: d.lootLost,
@@ -94,6 +105,7 @@ export async function lageSince(engine: Engine, playerId: number, nowMs = Date.n
     rank,
     messages: { count: d.messages.received, items: msgs.map((x) => ({ id: x.id, from: x.from === null ? null : names.get(x.from) ?? null, subject: x.subject })) },
     production,
+    tide,
   };
 }
 

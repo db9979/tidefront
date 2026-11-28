@@ -131,7 +131,8 @@ export { contractBandView, contractsView } from "./contracts-view.ts";
 export { voidContracts } from "./contracts-run.ts";
 // Lagezentrum (Basis → Lage): alles Anstehende aller eigenen Häfen gebündelt; brief nur die Zahl fürs Navigationszeichen.
 export { lageView, noLage, type LageAdvice, type LageJump, type LageRow, type LageUrgent, type LageView } from "./lage.ts";
-export { lageAck, lageSince, SINCE_MAX_MS, type LageSince } from "./lage-since.ts"; // UX 0.43: Rückkehrkarte „Seit deinem letzten Besuch“
+export { lageAck, lageSince, SINCE_MAX_MS, type LageSince } from "./lage-since.ts";
+export { pickTide, politikSummarySection, tideLine, TIDE_HORIZON_MS, type TideLine } from "./politik-tide.ts"; // Gezeit-Zeile (Morgenbericht, Rückkehrkarte) // UX 0.43: Rückkehrkarte „Seit deinem letzten Besuch“
 export { fullAtMs, pickVisit, VISIT_GROUP_MS, VISIT_HORIZON_MS, type LageVisit, type VisitReason } from "./lage-visit.ts"; // UX-0.43 B8
 export { lageRemind, lageRemindCancel, lageReminder, REMIND_MAX_MS, REMIND_TYPE } from "./lage-remind.ts"; // UX-0.43 B8
 export { nearFull, overtaker, RANK_CHECK_MS, runOvertakenPushes, runStoragePushes } from "./push-watch.ts"; // UX-0.43 B8
@@ -144,12 +145,13 @@ export { cleanQuiet, getQuietHours, minuteOfDayIn, QUIET_DEFAULT, quietEndMs, qu
 // TST-09: „Alle abholen“ in einer Transaktion; TST-15/TX-08/TST-16: Lage-Ergänzungen.
 export { claimAllIn, claimAllRewards, type ClaimAllResult, type ClaimSource } from "./rewards-claim.ts";
 export { allianceRows, beginnerRow, BEGINNER_WARN_MS, rewardSourcesText, type RewardSources } from "./lage-social.ts";
+export { inviteCandidates, INVITE_MAX, INVITE_MIN_AGE_HOURS, type InviteCandidates } from "./lage-invite.ts"; // Lage: Spieler ohne Allianz einladen
 // Weltpolitik: wirksame Balance, Plan, Seerat, Ansehen, Gesuche (docs/REGELN-WELTPOLITIK.md)
 export { balanceNow, marketBalanceNow, seasonPlan, planAt, politikOff, invalidatePolitikCache, POLITIK_OFF, type PolitikPart } from "./politik-core.ts";
 export { ensurePolitikPlan, POLITIK_HANDLERS } from "./politik-run.ts";
 export { seeratVote, tallySitzung } from "./politik-seerat.ts";
 export { ansehenAll, kiAccess, notoriousOf, notoriousBounty } from "./politik-ansehen.ts";
-export { rufMap, rufOf, rufView, rufAllCached, clearRufCache, aechtungUntil } from "./politik-ruf.ts"; // Stufe 2: Ruf, Ächtung
+export { rufMap, rufOf, rufView, rufAllCached, clearRufCache, forgetRuf, RUF_CACHE_MS, aechtungUntil } from "./politik-ruf.ts"; // Stufe 2: Ruf, Ächtung
 export { syncStorms } from "./politik-core.ts"; // Stufe 2: Sturmzeit im Wetterfeld
 export { runGesuche, offerGesuche, settleGesuche, acceptGesuch, declineGesuch } from "./politik-gesuche.ts";
 export { politikOverview, politikKiView, politikMeta, politikAdminView, setPolitikOff, cancelPolitikWindow, effectLines, type EffectLine } from "./politik-view.ts";

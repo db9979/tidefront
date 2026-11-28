@@ -1,6 +1,7 @@
 // Rückkehrkarte „Seit deinem letzten Besuch“ (UX 0.43, B1 / Entscheidung E-3b): ereignisgesteuert – erscheint nur,
 // wenn seit der letzten Quittung etwas passiert ist (Kampf, Bau/Ausbildung fertig, Rangänderung, Nachricht,
-// Produktion über 10 % des Lagers) oder eine neue App-Version Neues bringt („Neu in Version …“ gebündelt, O-4).
+// Produktion über 10 % des Lagers, seither begonnene Gezeit) oder eine neue App-Version Neues bringt („Neu in Version …“
+// gebündelt, O-4). Eine Zeile nennt die laufende bzw. kommende Gezeit (Sturmzeit) oder den laufenden Seerat-Beschluss.
 // Schließen oder „Alle abholen“ quittiert (lage.ack, Serverzeitstempel player.lage_ack_at – geräteübergreifend).
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -61,6 +62,8 @@ export function ReturnCard({ playerId, onAck }: { playerId: number | null; onAck
     lines.push({ key: "post", icon: "nav-bericht", text: `${d.messages.count} ${d.messages.count === 1 ? "neue Nachricht" : "neue Nachrichten"}${who ? ` · ${who}` : ""}`, go: () => nav.go({ to: "meldungen", sub: "nachrichten" }) });
   }
   if (d.production) lines.push({ key: "produktion", icon: "stahlwerk", text: `Produziert etwa ${amountsText(d.production.amounts)}` });
+  // Gezeit bzw. Sturmzeit (laufend oder in den nächsten 36 h) – Sprung zur Weltpolitik.
+  if (d.tide) lines.push({ key: "gezeit", icon: "wind", text: `${d.tide.text} · ${d.tide.sub}`, go: () => nav.go({ to: "meldungen", sub: "welt" }) });
   if (version.unseen) lines.push({ key: "version", icon: "anker", text: `Neu in Version ${APP_VERSION} – was ist neu?`, go: () => setNews(true) });
   const close = () => { version.markSeen(); onAck(); };
   return (

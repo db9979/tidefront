@@ -64,10 +64,11 @@ function forceTable(title: string, o: Outcome | undefined, vets: Record<string, 
 const weatherText = (w: Battle["weather"]) =>
   !w ? null : `${w.storm ? "Sturm" : `Wind ${beaufort(w.wind)} Bft`}, Wolken ${Math.round(w.clouds * 100)} %${w.air < 0.995 || w.strike < 0.995 ? ` – Flugzeuge ×${dec2(w.air)}, Luftschlag ×${dec2(w.air * w.strike)}` : " – ohne Einfluss"}`;
 
-function admiralLines(who: string, a: AdmiralSide | undefined): string[] {
+export function admiralLines(who: string, a: AdmiralSide | undefined): string[] {
   if (!a) return [];
   const parts = [`${who}: ${str(a.rankName)} ${str(a.name)}`.trim()];
-  if (a.hidden) return [parts[0]]; // gegnerischer Admiral im Spielerkampf: nur Rang und Name
+  // Gegnerischer Admiral im Spielerkampf: nur Rang und Name; das Schicksal nur für den Sieger (steht dann im Bericht).
+  if (a.hidden) return [a.fate ? `${parts[0]} · ${FATE[a.fate] ?? str(a.fate)}${a.until ? ` bis ${dateTime(a.until)}` : ""}` : parts[0]];
   parts.push((a.xpGain ?? 0) > 0 ? `Erfahrung +${int(a.xpGain!)} (jetzt ${int(a.xp ?? 0)})` : "keine Erfahrung");
   if (a.promoted) parts.push(`befördert zum ${a.promoted}`);
   if (a.roll !== null && a.roll !== undefined) parts.push(`Schicksal: ${FATE[a.fate ?? ""] ?? str(a.fate, "?")}${a.until ? ` bis ${dateTime(a.until)}` : ""}`);

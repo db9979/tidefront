@@ -187,3 +187,86 @@ Rohstoffmix: Die Verschiebung zu Proviant ist im Saisonlauf kleiner als das Raus
 - Satellit und Kolonie (erledigt), Weltpolitik und Lagebild (paralleler Entwickler).
 - Keine Schemaänderung, keine Migration. Neue Balance-Felder: `scoring.researchFactor`, `scoring.pvpFactor`,
   `achievements.daily` (Typen in game-core).
+
+## „Alles andere“: Ruf-Lücken zur Vorlage, Ruf-Zwischenspeicher, Lage „einladen“, Planung, Gezeit-Zeile, Nutzerentscheide (rs2)
+
+Nutzerauftrag „alles andere angehen“ nach Stufe 2 (oben, Punkt 7 „Abweichungen“). Code: `engine/politik-ruf-belege.ts`
+(neu), `politik-ruf.ts`, `game-core/politik-ruf.ts`, `lage-invite.ts`, `politik-tide.ts`, `report-sim-view.ts`; Regelwerk
+`docs/REGELN-WELTPOLITIK.md` 3a/6, `docs/REGELN.md` (Admirale, Spielerverträge).
+
+### Ruf: Lücken zur Vorlage 3.3 geschlossen
+
+1. **Weltereignis +4.** Gebucht zum Ende des Ereignisses (`world_event` der Saison, Status ended) für jeden Menschen mit
+   Sieg (`winner_player_id`) oder mindestens `worldEventMinShare` (5 %) der Lebenspunkte (`data.initialHp`; beim Finale,
+   dessen initialHp 0 bleibt, der gesamte vernichtete Schaden). Gilt auch für ein entkommenes Ereignis. **Deckel + 8 je
+   Woche** (`worldEventMaxPerWeek`): Ereignisse kommen alle 48–96 h, zwei je Woche sind der Normalfall – mehr soll
+   der Ruf aus Kartell-Kämpfen nicht tragen (Gleichgewicht allein daraus ≈ 1,1 Punkte je Tag, weit unter „Angesehen“).
+   Das Finale fällt in die Finalwoche und ist damit praktisch nur noch Statistik.
+2. **Minen −3** (`minesPerDay`), höchstens **einmal je Tag** je Minenleger, ohne Krieg (Prüfung zum Treffer), nur wenn der
+   Getroffene ein Mensch ist (Verband: Angreifer des Berichts, Handelskonvoi: Verteidiger). Die Besitzer stehen dafür jetzt
+   je Treffer im Bericht (`mines.hits[].ownerId`, kein Schema); ältere Berichte ohne `ownerId` zählen nicht. Die Durchfahrt
+   trifft ohnehin nur „feindliche“ Felder (kein Pakt, keine Allianz). Anfängerschutz wie bei den anderen Abzügen.
+3. **Sammelangriff gegen Schwächere wie ein Einzelüberfall (−8):** `fightBase` merkt sich jetzt je Teilnehmer, für wen das
+   Ziel ein Schwachziel war (`report.weakBy`, Kriegsprüfung je Teilnehmer wie bisher); nur diese Teilnehmer werden belastet,
+   nur gegen Menschen. Die Schwachziel-Kürzung der Beute bleibt unverändert (gilt, sobald einer schwach ist).
+4. **Handel unter Menschen zählt – außer bei Absprache-Verbindung** (Vorlage statt der strengeren Abweichung 7):
+   - Spielerhandel (`po-<id>:accept`): die Taler-Gebühr zahlt, wer die Taler empfängt – nur er wird gutgeschrieben, und nur,
+     wenn die beiden **vor** diesem Geschäft nicht verbunden waren (`colluded(…, t − 1)`; dafür zählt `colluded` angenommene
+     Angebote jetzt nur bis zum abgefragten Zeitpunkt – für Abfragen „jetzt“ ändert sich nichts). Folge: dasselbe Paar
+     bekommt höchstens alle 7 Tage einmal Ruf aus Handel.
+   - Spielerverträge (`mc-<id>:settle`): nur mit `counts` (beim Annehmen ohne Verbindung), die Gebühr je zur Hälfte an beide;
+     die in `fees` gebuchten Vertragsstrafen werden abgezogen, Kündigungen (`:cancel`, nur Strafe) zählen nicht.
+   - Andere Geschäfte mit zwei Menschen zählen weiter nicht; Gebühren in Waren nicht.
+5. **Verbundene Lieferverträge zählen nicht für den Ruf** (Nutzerentscheid c): weder Gebühr noch Vertragsstrafe. Erlaubt
+   bleiben sie; Erfolge zählten schon vorher nicht (`counts`).
+
+### Ruf-Abfragen zwischengespeichert
+
+6. `rufOf` hält je Spieler **45 s** (`RUF_CACHE_MS`): Treffer, wenn Uhr und abgefragter Zeitpunkt höchstens 45 s vom
+   gespeicherten abweichen (rückwirkende Abfragen anderer Zeitpunkte rechnen neu). `forgetRuf(ids)` verwirft beim Buchen:
+   jede Vertragsbuchung (`journal`, alle beteiligten Spielerkonten), Börsengeschäft, Spielerhandel. Der Speicher lebt je
+   Prozess; was der Worker bucht (Berichte, Abwicklung), sieht die API spätestens nach 45 s. Kampfberichte verwerfen nicht
+   (sie entstehen fast nur im Worker). `rufMap` (Ächtung) bleibt ungespeichert, die Rangliste bei 60 s; `clearRufCache`
+   leert beides.
+
+### Lage: „Spieler ohne Allianz – einladen“
+
+7. Neuer Endpunkt `lage.invitable` (`inviteCandidates`): nur für **Führung und Offiziere** (wer einladen darf) einer
+   Allianz mit **freien Plätzen**. Vorgeschlagen werden höchstens 6 Menschen mit Hafen, ohne Allianz, in 7 Tagen gesehen,
+   **mindestens 24 h angemeldet** („nicht für ganz Neue“) und ohne offene Einladung/Anfrage bei dieser Allianz, zuletzt
+   Gesehene zuerst. Oberfläche: Gruppe unter „Wartet auf dich“ mit „Einladen“ je Name (alliance.invite); Neulinge (unter 5
+   Aufträgen) sehen sie nicht – wie den ruhigen Allianz-Hinweis. Keine Dringlichkeit, keine Zahl am Navigationszeichen.
+
+### Missionsplanung
+
+8. Ist das Ziel beim Öffnen schon gewählt (Karte, Bericht, Lage), startet die Art **eingeklappt** (Zeile mit „Ändern“).
+   Damit der Ablauf vom Nestblatt („Mission planen“ → „Kampagne“) ohne Änderung an Karte und Kartenblättern bleibt, steht
+   unter der eingeklappten Art bei Nest und fremdem Hafen eine **Schnellwahl** der üblichen Alternativen (Überfall,
+   Aufklärung, Kampagne; bei Häfen Spionage; Neulinge nur Grundarten). E2E 14-lagebild2 „Kampagne“ läuft unverändert.
+
+### Gezeit-Zeile in Morgenbericht und Rückkehrkarte
+
+9. `pickTide` (rein, `politik-tide.ts`): laufend vor kommend (36 h voraus), die Gezeit vor einem Seerat-Beschluss, Ruhige
+   See nie. Morgenbericht: Abschnitt „Weltpolitik“ mit der Zeile und dem Satz für den Spieler. Rückkehrkarte: Zeile
+   „gezeit“ (Sprung zu Saison → Welt); eine seit der letzten Quittung **begonnene** Gezeit ist selbst Anlass für die Karte,
+   eine nur angekündigte nicht.
+
+### Nutzerentscheide
+
+10. **(a) Schicksal des gegnerischen Admirals nur für den Sieger.** `hideOpponentSetup` lässt dem Sieger vom gegnerischen
+    Spieler-Admiral neben Rang und Name das Schicksal (`fate`, `until`), dem Verlierer nur Rang und Name (sein eigener
+    Admiral bleibt vollständig). Mail (`admiralLines`) und Simulator-Übernahme lesen dieselbe Ansicht (`report.get`).
+11. **(b) Freie Missions-/Ausbildungsplätze** wie seit 0.46 geprüft: nur in `lage-wait.ts` – Ausbildung nur, wenn sie
+    startbar wäre, Missionsplätze nur mit Kampfeinheiten, eine Zeile je Hafen, **nie dringend**, nicht im Navigationszeichen
+    (`brief`), nicht in Push, Mail, Rückkehrkarte oder „Nächster Besuch“. Keine Änderung; Server-Test sichert es ab.
+12. **(c) Lieferverträge zwischen verbundenen Spielern** bleiben erlaubt, zählen nicht für Erfolge und Ruf; das Angebot
+    trägt für den Betrachter das Zeichen „zählt nicht für Erfolge“ mit Begründung (`contractsView.proposals[].counts`,
+    `colluded` je Anbieter), die Nachricht beim Annehmen nennt jetzt auch den Ruf.
+
+### Bewusst nicht
+
+- Keine Schemaänderung (Belege aus vorhandenen Zeilen, Berichtsfelder in jsonb). Neue Balance-Felder in `politik.ruf`:
+  `worldEvent` 4, `worldEventMinShare` 0,05, `worldEventMaxPerWeek` 8, `minesPerDay` −3 (im Typ optional).
+- Minen vor einem Hafen (Vorlage „Blockade oder Minen vor einem Spielerhafen je Tag“) nicht als Lage-Prüfung: Minenfelder
+  liegen auf offener See; gezählt wird der tatsächliche Treffer an einem Kapitän.
+- Karte, Kartenblätter und `packages/world` nicht angefasst (paralleler Entwickler).

@@ -27,6 +27,10 @@ export interface RufBalance {
   cartelHold: number;
   cartelHoldMinBoats: number;
   cartelHoldMaxPerWeek: number;
+  /** Weltereignis bekämpft (Sieg oder ≥ worldEventMinShare der Lebenspunkte; Finale ebenso); höchstens worldEventMaxPerWeek je Woche. */
+  worldEvent?: number;
+  worldEventMinShare?: number;
+  worldEventMaxPerWeek?: number;
   /** Überfall auf ein Schwachziel (isWeakTarget), ohne Krieg. */
   weakRaid: number;
   /** Vertragsstrafe fällig (nicht oder teilweise erfüllt, gekündigt). */
@@ -36,6 +40,8 @@ export interface RufBalance {
   pactBreakHours: number;
   /** Blockade vor einem Spielerhafen ohne Krieg, je angefangenem Tag. */
   blockadePerDay: number;
+  /** Minentreffer an einem Kapitän ohne Krieg (eigenes Minenfeld), höchstens einmal je Tag. */
+  minesPerDay?: number;
   /** In den ersten Tagen (Anfängerschutz) kein Abzug außer der Vertragsstrafe. */
   protectionDays: number;
   /** Kopfgeld-Zuschlag für Angreifer eines Berüchtigten (nicht bei Absprache). */
@@ -46,7 +52,7 @@ export interface RufBalance {
 }
 
 export type RufLevel = "beruechtigt" | "unbescholten" | "angesehen";
-export type RufKind = "vertrag" | "gesuch" | "handel" | "hilfe" | "kartell" | "schwachziel" | "strafe" | "paktbruch" | "blockade";
+export type RufKind = "vertrag" | "gesuch" | "handel" | "hilfe" | "kartell" | "weltereignis" | "schwachziel" | "strafe" | "paktbruch" | "blockade" | "minen";
 
 export interface RufEntry {
   atMs: number;
@@ -61,7 +67,7 @@ export interface RufEntry {
 
 export interface RufBooking {
   atMs: number;
-  /** Grund: vertrag, gesuch, handel, hilfe, kartell, schwachziel, strafe, paktbruch, blockade, zerfall. */
+  /** Grund: vertrag, gesuch, handel, hilfe, kartell, weltereignis, schwachziel, strafe, paktbruch, blockade, minen, zerfall. */
   reason: string;
   delta: number;
   value: number;
@@ -84,13 +90,14 @@ export const RUF_LEVEL_TEXT: Record<RufLevel, string> = { beruechtigt: "Berücht
 
 export const RUF_REASON_TEXT: Record<string, string> = {
   vertrag: "KI-Liefervertrag erfüllt", gesuch: "Gesuch erfüllt", handel: "Gebühren im Handel", hilfe: "Kartell im fremden Hafen abgewehrt",
-  kartell: "Konvoi oder Feld gegen das Kartell gehalten", schwachziel: "Überfall auf ein Schwachziel", strafe: "Vertragsstrafe",
-  paktbruch: "Paktbruch", blockade: "Blockade eines Spielerhafens", zerfall: "Zerfall (5 % je Tag)",
+  kartell: "Konvoi oder Feld gegen das Kartell gehalten", weltereignis: "Weltereignis bekämpft", schwachziel: "Überfall auf ein Schwachziel",
+  strafe: "Vertragsstrafe", paktbruch: "Paktbruch", blockade: "Blockade eines Spielerhafens", minen: "Minen gegen einen Kapitän",
+  zerfall: "Zerfall (5 % je Tag)",
 };
 
 const clamp = (v: number) => Math.max(-100, Math.min(100, v));
 const round2 = (v: number) => Math.round(v * 100) / 100;
-const ORDER: Record<RufKind, number> = { vertrag: 0, gesuch: 1, handel: 2, hilfe: 3, kartell: 4, strafe: 5, schwachziel: 6, blockade: 7, paktbruch: 8 };
+const ORDER: Record<RufKind, number> = { vertrag: 0, gesuch: 1, handel: 2, hilfe: 3, kartell: 4, weltereignis: 5, strafe: 6, schwachziel: 7, blockade: 8, minen: 9, paktbruch: 10 };
 
 /**
  * Ruf zum Zeitpunkt nowMs aus den Belegen ab Saisonbeginn. Tage zählen ab Saisonbeginn; der Zerfall wirkt an jeder
@@ -107,7 +114,9 @@ export function rufAt(entries: RufEntry[], seasonStartMs: number, nowMs: number,
   let contractPts = 0;
   let feeSum = 0;
   let feePts = 0;
+  let minesToday = false;
   const cartelWeek = new Map<number, number>();
+  const eventWeek = new Map<number, number>();
   const helps = new Map<number, number[]>();
   const decayTo = (d: number) => {
     while (day < d) {
@@ -115,6 +124,7 @@ export function rufAt(entries: RufEntry[], seasonStartMs: number, nowMs: number,
       contractPts = 0;
       feeSum = 0;
       feePts = 0;
+      minesToday = false;
       const delta = -cfg.decayPerDay * dayStart;
       value = clamp(value + delta);
       dayStart = value;
@@ -164,7 +174,22 @@ export function rufAt(entries: RufEntry[], seasonStartMs: number, nowMs: number,
         book(e, pts);
         break;
       }
+      case "weltereignis": {
+        const w = Math.floor((e.atMs - seasonStartMs) / (7 * DAY_MS));
+        const used = eventWeek.get(w) ?? 0;
+        const pts = Math.min(cfg.worldEvent ?? 0, (cfg.worldEventMaxPerWeek ?? Infinity) - used);
+        if (pts <= 0) break;
+        eventWeek.set(w, used + pts);
+        book(e, pts);
+        break;
+      }
       case "strafe": book(e, cfg.penalty); break;
+      case "minen": {
+        if (e.atMs < protectedUntilMs || minesToday) break; // Anfängerschutz; höchstens einmal je Tag
+        minesToday = true;
+        book(e, cfg.minesPerDay ?? 0);
+        break;
+      }
       default: {
         if (e.atMs < protectedUntilMs) break; // Anfängerschutz: kein Abzug außer der Vertragsstrafe
         book(e, e.kind === "schwachziel" ? cfg.weakRaid : e.kind === "paktbruch" ? cfg.pactBreak : cfg.blockadePerDay);

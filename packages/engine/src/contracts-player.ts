@@ -190,7 +190,7 @@ export function acceptPlayerContract(engine: Engine, playerId: number, key: stri
     const [n] = await tx.select({ name: tables.player.name }).from(tables.player).where(eq(tables.player.id, playerId));
     await systemMessage(tx, ctx.notify, [c.proposerId], "Liefervertrag angenommen",
       `${n?.name ?? "?"} hat deinen Liefervertrag über ${fmtInt(c.qty)} ${nameOf(c.resource)} angenommen. Fällig ${c.dueAt.toLocaleString("de-DE", { timeZone: gameTimeZone(), day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}; ` +
-      `die Ware fährt per Konvoi.${counts ? "" : " Ihr seid verbunden (Allianz, Pakt oder Handel in den letzten Tagen): der Vertrag zählt nicht für Erfolge und Tagesbefehle."}`);
+      `die Ware fährt per Konvoi.${counts ? "" : " Ihr seid verbunden (Allianz, Pakt oder Handel in den letzten Tagen): der Vertrag zählt nicht für Erfolge, Tagesbefehle und Ruf."}`);
     ctx.notify.push([[playerId, c.proposerId], "base"], [null, "market"]);
     return { ok: true as const, dueAtMs: c.dueAt.getTime() };
   });
