@@ -174,7 +174,7 @@
       "durationsDays": [1, 2, 3, 5, 7], "aboDays": [3, 4, 5, 6, 7],
       "minQty": 500, "maxOpen": 5, "perHour": 3,
       "depositShare": 0.25, "penaltyShare": 0.25, "graceHours": 12, "remindHours": 6,
-      "limitShare": 0.5, "seasonEndBufferHours": 24, "holdHours": 24,
+      "limitShare": 0.5, "seasonEndBufferHours": 24, "holdHours": 24, "convoyHours": 4,
       "ki": {
         "sellFromFill": 0.4, "buyToFill": 0.6, "quotaShare": 0.25, "perHumanDivisor": 3, "quotaStep": 500, "attackBlockHours": 24,
         "profiles": {

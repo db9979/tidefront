@@ -5,7 +5,7 @@
 import { and, eq, ne } from "drizzle-orm";
 import { hexDistanceKm, seaRoute } from "@tidefront/world";
 import { tables, type DbOrTx } from "@tidefront/db";
-import { travelMs } from "./player-trade.ts";
+import { contractTravelMs } from "./contracts-core.ts"; // Lieferverträge: feste Fahrzeit contracts.convoyHours
 
 type Hex = { col: number; row: number };
 
@@ -19,9 +19,9 @@ export function withEscortKm<P extends Hex>(own: Hex, port: P): P & { escortKm: 
   return { ...port, escortKm: escortTripKm(own, port) };
 }
 
-/** Konvoi Verkäufer → Käufer mit Geleit des Käufers: Strecke fürs Kartellrisiko, Geleitfahrt, Fahrzeit des Konvois. */
+/** Vertragskonvoi Verkäufer → Käufer mit Geleit des Käufers: Strecke fürs Kartellrisiko, Geleitfahrt, Fahrzeit des Konvois (fest). */
 export function buyerEscortRoute(buyer: Hex, seller: Hex): { riskKm: number; escortKm: number; travelMs: number } {
-  return { riskKm: Math.round(hexDistanceKm(seller, buyer)), escortKm: escortTripKm(buyer, seller), travelMs: travelMs(seller, buyer) };
+  return { riskKm: Math.round(hexDistanceKm(seller, buyer)), escortKm: escortTripKm(buyer, seller), travelMs: contractTravelMs(seller, buyer) };
 }
 
 /** Höchstzahl der Häfen für den Median (Rechenzeit der Wegsuche). */

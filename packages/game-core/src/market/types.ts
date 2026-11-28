@@ -98,6 +98,8 @@ export interface ContractsBalance {
   seasonEndBufferHours: number;
   /** Belagerung/Blockade des Hafens hält eine fällige Lieferung höchstens so lange zurück. */
   holdHours: number;
+  /** Feste Fahrzeit eines Vertragskonvois in Stunden (Abfahrt = Fälligkeit − convoyHours); fehlt sie: Seeweg. */
+  convoyHours?: number;
   ki: {
     /** KI verkauft nur ab diesem Lagerfüllstand. */
     sellFromFill: number;

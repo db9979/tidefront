@@ -297,3 +297,28 @@ Nutzerauftrag „alles andere angehen“ nach Stufe 2 (oben, Punkt 7 „Abweichu
   Knöpfe, Bildfelder); Reiterlinie 2 px Akzent; Doppellinien durch feste 2-px- bzw. feine Linien ersetzt.
 - **Karte:** nicht angefasst (paralleler Umbau). Farbsatz hell/dunkel liegt in `apps/web/src/lib/theme-map.ts`
   (`mapColors(useTheme())`, `pixi(hex)`), Verdrahtung durch den Integrator nach dem Karten-Merge.
+
+## Lieferverträge: feste Konvoifahrzeit 4 h
+
+- **Problem:** Vertragskonvois fuhren mit der Seewegzeit (`market.convoySpeedKmh`). Bei einem 1-Tag-Vertrag mit einem fernen
+  KI-Spieler (Fahrzeit 3 Tage 22 h) wurde die Ware schon nach einer Minute abgebucht und kam drei Tage nach der Fälligkeit an.
+- **Regel:** Neuer Wert `market.contracts.convoyHours` = 4 (wie `market.deliveryHours` der Börse seit 0.36). Abwicklung und
+  Abfahrt = Fälligkeit − 4 h, Ankunft = Fälligkeit – für KI- und Spielerverträge, Kauf und Verkauf. Die Ware bleibt bis zur
+  Abfahrt beim Verkäufer (Mensch: im Hafen; KI: wie bisher in der Treuhand).
+- **Umsetzung:** `contractTravelMs` in `engine/contracts-core.ts` (fest, sonst alte Seewegregel) für Abschluss (`contracts-ki.ts`,
+  `contracts-player.ts`), Vorschau (`contracts-view.ts`) und Abwicklung (`contracts-run.ts`). Keine Schemaänderung.
+- **Laufende Verträge:** behalten ihre gespeicherte Abfahrt (`settle_at`); Ankunft = max(Fälligkeit, Abfahrt + 4 h), also
+  pünktlich statt Tage zu spät. Bereits abgewickelte Lieferungen behalten ihre gespeicherte Ankunft.
+- **Kartellrisiko** rechnet weiter mit der echten Entfernung der Häfen (Luftlinie) – nur die Fahrzeit ist fest.
+- **Vorschau:** `kiContractQuote` liefert zusätzlich `departsAtMs` (Abfahrt der ersten Tranche) und `arrivesAtMs` (Ankunft =
+  Fälligkeit); `travelMs` ist 4 h. Spielerangebote (`contractsView.proposals[]`) tragen `departsAtMs`.
+- **Spielerverträge** ebenso: Annahme (`contracts-player.ts`), Abwicklung und die Geleit-Strecke `buyerEscortRoute`
+  (`trade-routes.ts`, Fahrzeit im Geleitkasten) nutzen `contractTravelMs`.
+- **Abrechnung = Abfahrt:** Taler, Ware und Tageslimit werden bei der Abfahrt gebucht (wie bisher `settle_at`). Die Texte sagen
+  das jetzt: Erinnerung („… wird abgerechnet – bei der Abfahrt des Konvois (… Uhr; Ankunft zur Fälligkeit … Uhr)“, 6 h vor
+  der Abfahrt), Nachfrist („Der Konvoi für deinen Liefervertrag … soll jetzt auslaufen“), Annahme-Nachricht (Abfahrt und
+  Ankunft), Abschlussmeldung an den Verkäufer (Ware hat den Hafen verlassen, Ankunft, Verlust trägt der Käufer).
+- **Angebotsdauer:** `offerUntilMs(now, due)` = min(offerHours, Fälligkeit − 1 h). `contracts.band` liefert zusätzlich
+  `offerUntilMs`, `offerHours` (effektiv, bei 1 Tag 23), `dueAtMs`, `convoyHours`; `contractPropose` antwortet mit
+  `offerUntilMs`, `contractAccept` mit `departsAtMs`.
+- **Test:** `packages/engine/test/vertrag-konvoi-4h.test.ts`.

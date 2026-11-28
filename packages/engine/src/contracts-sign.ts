@@ -66,6 +66,8 @@ export async function kiContractQuote(engine: Engine, playerId: number, input: K
     course: deal.inputs.k, expected: deal.tranches.map((t) => t.price.expected), instantPrice: instant, halted: deal.inputs.halted,
     tranches: deal.tranches.map((t) => ({ dueMs: t.dueMs, settleMs: t.settleMs, qty: t.qty, price: input.side === "buy" ? t.price.buyerUnit : t.price.sellerUnit })),
     delivery: deal.delivery, travelMs: deal.travelMs, quota, fits: deal.totalQty <= quota,
+    /** Erste Tranche: Abfahrt beim Verkäufer (Fälligkeit − Fahrzeit) und Ankunft (Fälligkeit). */
+    departsAtMs: deal.tranches[0]!.settleMs, arrivesAtMs: deal.tranches[0]!.dueMs,
     /** Kauf per Konvoi: Strecken wie gebucht (Risiko Luftlinie, Geleit Hafen → KI-Hafen), TST-02. */
     route: input.side === "buy" ? buyerEscortRoute(own, kiHome) : null,
   };
