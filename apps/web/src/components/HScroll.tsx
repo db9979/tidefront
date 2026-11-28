@@ -39,7 +39,7 @@ export function HScroll({ children, className = "", label, role, fade = "from-pa
     if (el) el.scrollBy({ left: dir * Math.max(120, el.clientWidth * 0.6), behavior: "smooth" });
   };
   const arrow = "absolute inset-y-0 w-11 flex items-center";
-  const chip = "w-6 h-6 rounded-full bg-ink text-paper text-[15px] leading-none grid place-items-center shadow-sm pb-px";
+  const chip = "w-6 h-6 rounded-full bg-accent text-on-accent text-[15px] leading-none grid place-items-center shadow-sm pb-px";
   return (
     <div className="relative">
       <div ref={bar} onScroll={measure} role={role} aria-label={label}

@@ -3,7 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#f4eee1" />
+    <meta name="theme-color" content="#14243a" />
+    <!-- Hell/Dunkel vor dem ersten Bild setzen (kein Flackern): Wahl aus localStorage „tf-theme“ (light|dark|system),
+         sonst Systemeinstellung. lib/theme.ts hält es danach aktuell; Farben wie THEME_COLOR dort. -->
+    <script>
+      (function () {
+        var d = false;
+        try {
+          var p = localStorage.getItem("tf-theme");
+          d = p === "dark" || (p !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        } catch (e) {}
+        var r = document.documentElement;
+        r.setAttribute("data-theme", d ? "dark" : "light");
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute("content", d ? "#0a111d" : "#14243a");
+      })();
+    </script>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="manifest" href="/manifest.webmanifest" />

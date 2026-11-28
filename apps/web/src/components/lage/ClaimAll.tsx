@@ -35,7 +35,7 @@ export function ClaimAllHead({ count, busy, onRun }: { count: number; busy: bool
   if (count < 1) return null;
   return (
     <button type="button" data-testid="claim-all" disabled={busy} onClick={onRun}
-      className="tap shrink-0 rounded-lg bg-moos text-white font-display uppercase tracking-[0.08em] text-[12px] px-3 py-1.5 whitespace-nowrap disabled:opacity-60">
+      className="tap shrink-0 h-10 rounded-lg btn-primary text-[13px] px-3.5 whitespace-nowrap disabled:opacity-60">
       {busy ? "Wird abgeholt …" : `Alle abholen (${count})`}
     </button>
   );
@@ -54,7 +54,7 @@ export function ClaimAllButton({ count, className = "" }: { count: number; class
   return (
     <div className={className}>
       {count >= 2 && (
-        <button type="button" disabled={c.busy} onClick={() => void c.run()} className="tap w-full rounded-lg bg-moos text-white font-display uppercase tracking-[0.08em] text-sm py-2.5 disabled:opacity-60">
+        <button type="button" disabled={c.busy} onClick={() => void c.run()} className="tap w-full rounded-lg btn-primary text-sm py-2.5 disabled:opacity-60">
           {c.busy ? "Wird abgeholt …" : `Alle abholen (${count})`}
         </button>
       )}

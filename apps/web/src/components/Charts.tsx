@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 import { INK, MESSING, MOOS, PAPER, SEE, SIEGEL } from "../icons-art.tsx";
 import { fmtNum } from "../lib/names.ts";
 
-const RULE = "#d5cab2";
-const INK2 = "#4f5b69";
+const RULE = "var(--tf-rule)";
+const INK2 = "var(--tf-ink2)";
 export const TONES = { ink: INK, see: SEE, siegel: SIEGEL, moos: MOOS, messing: MESSING } as const;
 export type Tone = keyof typeof TONES;
 

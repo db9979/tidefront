@@ -126,7 +126,7 @@ export function OrderTicket({ r, cfg, nowMs, ctx, base, initial }: { r: MarketRe
           const ring = s === "buy" ? "border-moos text-moos" : "border-siegel text-siegel";
           return (
             <button key={s} type="button" role="radio" aria-checked={on} onClick={() => setSide(s)}
-              className={`tap h-14 rounded-lg border-2 font-display uppercase text-[15px] flex items-center justify-center gap-2 ${on ? `${tone} text-white shadow-[0_2px_0_var(--color-ink)]` : `bg-card ${ring}`}`}>
+              className={`tap h-14 rounded-lg border-2 font-display uppercase text-[15px] flex items-center justify-center gap-2 ${on ? `${tone} text-on-strong shadow-[0_2px_0_var(--color-ink)]` : `bg-card ${ring}`}`}>
               <span aria-hidden="true">{s === "buy" ? "▲" : "▼"}</span>{s === "buy" ? "Kaufen" : "Verkaufen"}
             </button>
           );
@@ -153,9 +153,9 @@ export function OrderTicket({ r, cfg, nowMs, ctx, base, initial }: { r: MarketRe
           const on = String(c.v) === qtyText && c.v > 0;
           return (
             <button key={c.top} type="button" disabled={c.v < 1} onClick={() => setQtyText(String(c.v))} aria-label={c.aria}
-              className={`tap rounded-lg border leading-tight px-1 py-1 flex flex-col items-center justify-center disabled:opacity-45 ${on ? "bg-ink text-paper border-ink" : "border-ink/60 text-ink bg-card"}`}>
+              className={`tap rounded-lg border leading-tight px-1 py-1 flex flex-col items-center justify-center disabled:opacity-45 ${on ? "bg-accent text-on-accent border-accent" : "border-ink/60 text-ink bg-card"}`}>
               <span className="font-display uppercase text-[12px]">{c.top}</span>
-              <span className={`mono text-[11px] ${on ? "text-paper/80" : "text-ink2"}`}>{c.sub}</span>
+              <span className={`mono text-[11px] ${on ? "text-on-accent/80" : "text-ink2"}`}>{c.sub}</span>
             </button>
           );
         })}
@@ -186,7 +186,7 @@ export function OrderTicket({ r, cfg, nowMs, ctx, base, initial }: { r: MarketRe
       <button
         type="button"
         // UX 0.43 (B-1): ohne ausführbare Order kein farbiger Kaufknopf – grauer Umriss mit dem Grund („Erst verkaufen“).
-        className={`tap w-full h-12 rounded-lg font-display uppercase text-[14px] disabled:opacity-45 ${blocked ? "bg-card text-ink2 border border-rule" : `text-white shadow-[0_2px_0_var(--color-ink)] ${buy ? "bg-moos" : "bg-siegel"}`}`}
+        className={`tap w-full h-12 rounded-lg font-display uppercase text-[14px] disabled:opacity-45 ${blocked ? "bg-card text-ink2 border border-rule" : `text-on-strong shadow-[0_2px_0_var(--color-ink)] ${buy ? "bg-moos" : "bg-siegel"}`}`}
         // Gesperrt mit bekanntem Grund: Antippen klappt „Was hilft?“ auf statt nichts zu tun.
         disabled={(!q || blocked || exec.busy) && !(blocked && firstWhy)}
         aria-disabled={blocked && !!firstWhy}

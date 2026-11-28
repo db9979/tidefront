@@ -29,7 +29,7 @@ export function PriceChart({ r, nowMs, cfg }: { r: MarketRes; nowMs: number; cfg
       <div className="grid grid-cols-4 border border-ink rounded-lg overflow-hidden mb-2" role="radiogroup" aria-label="Zeitraum">
         {SPANS.map((s) => (
           <button key={s.id} type="button" role="radio" aria-checked={span === s.id} aria-label={s.aria} onClick={() => setSpan(s.id)}
-            className={`tap h-9 mono text-sm ${span === s.id ? "bg-ink text-paper" : "text-ink"}`}>
+            className={`tap h-9 mono text-sm ${span === s.id ? "bg-accent text-on-accent" : "text-ink"}`}>
             {s.text}
           </button>
         ))}
@@ -61,7 +61,7 @@ function DetailChart({ r, nowMs, cfg, span }: { r: MarketRes; nowMs: number; cfg
   const d = pts.map((p, i) => `${i ? "L" : "M"}${x(p.t).toFixed(1)},${y(p.p).toFixed(1)}`).join(" ");
   const pct = changePct(r, nowMs, spanMs, hl);
   const t = trend(pct);
-  const color = t.tone === "up" ? "#2f6b47" : t.tone === "down" ? "#a8331f" : "#18273a";
+  const color = t.tone === "up" ? "var(--tf-moos)" : t.tone === "down" ? "var(--tf-siegel)" : "var(--tf-ink)";
   const trades = r.history.filter((h) => h.tMs > from && h.tMs <= nowMs);
   const haltEnd = r.haltedUntilMs;
   const haltStart = haltEnd - cfg.haltMinutes * 60_000;
@@ -89,49 +89,49 @@ function DetailChart({ r, nowMs, cfg, span }: { r: MarketRes; nowMs: number; cfg
           <div className={`mono text-sm font-semibold ${TONE_TEXT[t.tone]}`}>{t.arrow} {signed(pct, 2)} <span className="font-sans font-normal text-ink2 text-xs">in {span === "1h" ? "1 h" : "24 h"}</span></div>
         </div>
       </div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto bg-[#fffdf8] border border-rule" role="img" aria-labelledby={`${uid}-t ${uid}-d`}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto bg-field border border-rule" role="img" aria-labelledby={`${uid}-t ${uid}-d`}>
         <title id={`${uid}-t`}>Kursdiagramm {label(r.id)}</title>
         <desc id={`${uid}-d`}>{desc}</desc>
         <defs>
           <pattern id={`${uid}-halt`} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <path d="M0 0 V5" stroke="#a8331f" strokeWidth="1.3" opacity="0.55" />
+            <path d="M0 0 V5" stroke="var(--tf-siegel)" strokeWidth="1.3" opacity="0.55" />
           </pattern>
           <clipPath id={`${uid}-above`}><rect x={L} y={T} width={W - L - R} height={Math.max(0, y(r.ref) - T)} /></clipPath>
           <clipPath id={`${uid}-below`}><rect x={L} y={y(r.ref)} width={W - L - R} height={Math.max(0, H - B - y(r.ref))} /></clipPath>
         </defs>
         {/* Raster */}
-        {yt.map((v) => <line key={v} x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="#d5cab2" strokeWidth="0.6" />)}
-        {xt.map((k) => <line key={k} x1={x(k)} x2={x(k)} y1={T} y2={H - B} stroke="#d5cab2" strokeWidth="0.6" strokeDasharray="2 3" />)}
+        {yt.map((v) => <line key={v} x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="var(--tf-rule)" strokeWidth="0.6" />)}
+        {xt.map((k) => <line key={k} x1={x(k)} x2={x(k)} y1={T} y2={H - B} stroke="var(--tf-rule)" strokeWidth="0.6" strokeDasharray="2 3" />)}
         {/* Erlaubter Bereich für den nächsten Handel */}
-        {bandBot > bandTop && <rect x={L} width={W - L - R} y={bandTop} height={bandBot - bandTop} fill="#2d5b7a" opacity="0.07" />}
+        {bandBot > bandTop && <rect x={L} width={W - L - R} y={bandTop} height={bandBot - bandTop} fill="var(--tf-see)" opacity="0.07" />}
         {range.hi < hi ? <BandEdge y={y(range.hi)} text={range.hi >= range.ceil ? "Obergrenze" : "Band oben"} />
-          : <text x={W - R - 3} y={T + 9} fontSize="8.5" fill="#2d5b7a" textAnchor="end" fontFamily="IBM Plex Sans">▲ {range.hi >= range.ceil ? "Obergrenze" : "Band"} {fmtNum(range.hi, 2)}</text>}
+          : <text x={W - R - 3} y={T + 9} fontSize="8.5" fill="var(--tf-see)" textAnchor="end" fontFamily="IBM Plex Sans">▲ {range.hi >= range.ceil ? "Obergrenze" : "Band"} {fmtNum(range.hi, 2)}</text>}
         {range.lo > lo ? <BandEdge y={y(range.lo)} text={range.lo <= range.floor ? "Untergrenze" : "Band unten"} />
-          : <text x={W - R - 3} y={H - B - 4} fontSize="8.5" fill="#2d5b7a" textAnchor="end" fontFamily="IBM Plex Sans">▼ {range.lo <= range.floor ? "Untergrenze" : "Band"} {fmtNum(range.lo, 2)}</text>}
+          : <text x={W - R - 3} y={H - B - 4} fontSize="8.5" fill="var(--tf-see)" textAnchor="end" fontFamily="IBM Plex Sans">▼ {range.lo <= range.floor ? "Untergrenze" : "Band"} {fmtNum(range.lo, 2)}</text>}
         {/* Handelspause */}
         {showHalt && (
           <g>
             <rect x={x(Math.max(from, haltStart))} width={Math.max(2, x(Math.min(nowMs, haltEnd)) - x(Math.max(from, haltStart)))} y={T} height={H - T - B} fill={`url(#${uid}-halt)`} />
-            <text x={x(Math.max(from, haltStart)) + 3} y={T + 10} fontSize="9" fill="#a8331f" fontFamily="IBM Plex Sans" fontWeight="600">PAUSE</text>
+            <text x={x(Math.max(from, haltStart)) + 3} y={T + 10} fontSize="9" fill="var(--tf-siegel)" fontFamily="IBM Plex Sans" fontWeight="600">PAUSE</text>
           </g>
         )}
         {/* Verlauf: Fläche über dem Richtwert moosgrün, darunter siegelrot */}
-        <path d={`${d} L${x(nowMs)},${y(r.ref)} L${L},${y(r.ref)} Z`} fill="#2f6b47" opacity="0.16" clipPath={`url(#${uid}-above)`} />
-        <path d={`${d} L${x(nowMs)},${y(r.ref)} L${L},${y(r.ref)} Z`} fill="#a8331f" opacity="0.16" clipPath={`url(#${uid}-below)`} />
+        <path d={`${d} L${x(nowMs)},${y(r.ref)} L${L},${y(r.ref)} Z`} fill="var(--tf-moos)" opacity="0.16" clipPath={`url(#${uid}-above)`} />
+        <path d={`${d} L${x(nowMs)},${y(r.ref)} L${L},${y(r.ref)} Z`} fill="var(--tf-siegel)" opacity="0.16" clipPath={`url(#${uid}-below)`} />
         <path d={d} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" />
-        {showBase && <line x1={L} x2={W - R} y1={y(baseRef)} y2={y(baseRef)} stroke="#7e5a1e" strokeDasharray="1.5 2.5" strokeWidth="1.2" />}
+        {showBase && <line x1={L} x2={W - R} y1={y(baseRef)} y2={y(baseRef)} stroke="var(--tf-messing)" strokeDasharray="1.5 2.5" strokeWidth="1.2" />}
         {/* Richtwert über dem Verlauf, damit er sichtbar bleibt */}
-        <line x1={L} x2={W - R} y1={y(r.ref)} y2={y(r.ref)} stroke="#18273a" strokeDasharray="5 4" strokeWidth="1" />
-        <text x={L + 3} y={y(r.ref) + (r.price < r.ref ? -4 : 11)} fontSize="9" fill="#18273a" fontFamily="IBM Plex Sans" fontWeight="600">Richtwert {fmtNum(r.ref, 2)}</text>
-        {trades.map((h) => <line key={h.tMs} x1={x(h.tMs)} x2={x(h.tMs)} y1={H - B} y2={H - B - 5} stroke="#18273a" strokeWidth="1" />)}
-        <circle cx={x(nowMs)} cy={y(r.price)} r="3.5" fill={color} stroke="#fffdf8" strokeWidth="1.5" />
+        <line x1={L} x2={W - R} y1={y(r.ref)} y2={y(r.ref)} stroke="var(--tf-ink)" strokeDasharray="5 4" strokeWidth="1" />
+        <text x={L + 3} y={y(r.ref) + (r.price < r.ref ? -4 : 11)} fontSize="9" fill="var(--tf-ink)" fontFamily="IBM Plex Sans" fontWeight="600">Richtwert {fmtNum(r.ref, 2)}</text>
+        {trades.map((h) => <line key={h.tMs} x1={x(h.tMs)} x2={x(h.tMs)} y1={H - B} y2={H - B - 5} stroke="var(--tf-ink)" strokeWidth="1" />)}
+        <circle cx={x(nowMs)} cy={y(r.price)} r="3.5" fill={color} stroke="var(--tf-field)" strokeWidth="1.5" />
         {/* Kursachse rechts mit aktuellem Kurs */}
-        {yt.filter((v) => Math.abs(y(v) - y(r.price)) > 12).map((v) => <text key={v} x={W - R + 4} y={y(v) + 3} fontSize="9" fill="#4f5b69" fontFamily="IBM Plex Mono">{fmtNum(v, hi - lo < 0.04 ? 3 : 2)}</text>)}
+        {yt.filter((v) => Math.abs(y(v) - y(r.price)) > 12).map((v) => <text key={v} x={W - R + 4} y={y(v) + 3} fontSize="9" fill="var(--tf-ink2)" fontFamily="IBM Plex Mono">{fmtNum(v, hi - lo < 0.04 ? 3 : 2)}</text>)}
         <rect x={W - R + 1} y={y(r.price) - 8} width={R - 2} height="16" fill={color} />
-        <text x={W - R + 4} y={y(r.price) + 3.5} fontSize="10" fill="#fffdf8" fontFamily="IBM Plex Mono" fontWeight="600">{fmtNum(r.price, 2)}</text>
+        <text x={W - R + 4} y={y(r.price) + 3.5} fontSize="10" fill="var(--tf-field)" fontFamily="IBM Plex Mono" fontWeight="600">{fmtNum(r.price, 2)}</text>
         {/* Zeitachse */}
-        <line x1={L} x2={W - R} y1={H - B} y2={H - B} stroke="#18273a" strokeWidth="1" />
-        {xt.map((k) => <text key={k} x={x(k)} y={H - 8} fontSize="9" fill="#4f5b69" textAnchor="middle" fontFamily="IBM Plex Mono">{clock(k)}</text>)}
+        <line x1={L} x2={W - R} y1={H - B} y2={H - B} stroke="var(--tf-ink)" strokeWidth="1" />
+        {xt.map((k) => <text key={k} x={x(k)} y={H - 8} fontSize="9" fill="var(--tf-ink2)" textAnchor="middle" fontFamily="IBM Plex Mono">{clock(k)}</text>)}
       </svg>
       <ul className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-ink2 mt-1.5" aria-hidden="true">
         <li className="flex items-center gap-1"><i className="inline-block w-4 border-t border-dashed border-ink2" /> Richtwert</li>
@@ -151,8 +151,8 @@ function DetailChart({ r, nowMs, cfg, span }: { r: MarketRes; nowMs: number; cfg
 function BandEdge({ y, text }: { y: number; text: string }) {
   return (
     <g>
-      <line x1={L} x2={W - R} y1={y} y2={y} stroke="#2d5b7a" strokeWidth="0.8" strokeDasharray="1 2" />
-      <text x={W - R - 3} y={y - 3} fontSize="8.5" fill="#2d5b7a" textAnchor="end" fontFamily="IBM Plex Sans">{text}</text>
+      <line x1={L} x2={W - R} y1={y} y2={y} stroke="var(--tf-see)" strokeWidth="0.8" strokeDasharray="1 2" />
+      <text x={W - R - 3} y={y - 3} fontSize="8.5" fill="var(--tf-see)" textAnchor="end" fontFamily="IBM Plex Sans">{text}</text>
     </g>
   );
 }

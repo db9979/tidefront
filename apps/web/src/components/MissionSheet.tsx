@@ -95,7 +95,7 @@ export function MissionPanel({ mission, now, home, onClose, onShowTarget }: {
   const at = missionHex(m, home, now);
   return (
     // Missionsleiste auf der Karte: höchstens 45 % der Höhe, Inhalt scrollt, Knöpfe fest unten.
-    <div className="shrink-0 max-h-[45%] min-h-0 flex flex-col bg-card border-t-[3px] border-double border-ink shadow-[0_-8px_24px_rgba(24,39,58,0.12)] text-sm">
+    <div className="shrink-0 max-h-[45%] min-h-0 flex flex-col bg-card border-t-2 border-ink shadow-[0_-8px_24px_rgba(24,39,58,0.12)] text-sm">
       <div className="min-h-0 overflow-y-auto overscroll-contain px-3 pt-2.5 pb-1">
       <div className="flex items-start gap-2">
         <Icon id={m.type} size={36} />

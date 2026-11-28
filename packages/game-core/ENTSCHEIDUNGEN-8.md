@@ -270,3 +270,30 @@ Nutzerauftrag „alles andere angehen“ nach Stufe 2 (oben, Punkt 7 „Abweichu
 - Minen vor einem Hafen (Vorlage „Blockade oder Minen vor einem Spielerhafen je Tag“) nicht als Lage-Prüfung: Minenfelder
   liegen auf offener See; gezählt wird der tatsächliche Treffer an einem Kapitän.
 - Karte, Kartenblätter und `packages/world` nicht angefasst (paralleler Entwickler).
+
+## Design „Seekarte 2.0“ mit hellem und dunklem Modus (dsg)
+
+- **Tokens zentral:** `apps/web/src/theme.css` hält die Rohwerte `--tf-*` für hell (`:root`) und dunkel
+  (`:root[data-theme="dark"]`), Werte aus den Entwürfen S5Lage/S5Karte/S5Gebaeude/S5Desktop. `styles.css` bildet per
+  `@theme inline` ALLE bestehenden Farbklassen darauf ab (paper, card, inset, ink, ink2, rule, siegel, see, moos,
+  messing sowie die alten Schlüssel navy-*, slate-*, sea-*, brass-*, red-*, emerald-*, amber/orange/green). Neue Klassen:
+  accent, on-accent, accent-ink, track, plate, field, rule2, siegel-bg/-ink, moos-bg/-line, brass, warn, on-strong, nav-sel.
+  Kein Bildschirm überschreibt Farben einzeln; feste Hexwerte in Diagrammen/Kurstafel/Zeichnungen zeigen jetzt auf Tokens.
+- **Zeichnungen (Kupferstich-Symbole, Gebäudebilder):** Farben als `var(--tf-art-*)` – im Dunkeln Lichtlinien auf
+  Nachtpapier statt heller „Druckplatten“ im dunklen Bild.
+- **Kopfleiste und Kurszeile** sind in beiden Modi dunkel (Entwurf). Umsetzung über den Teilbaum `.tf-head`, der die
+  Tokens lokal umstellt; Blätter (`Sheet`) werden deshalb per Portal am `<body>` gezeichnet.
+- **Kontrast:** Schrift-Tokens ≥ 4,5:1 auf jeder Fläche, auf der sie stehen, in beiden Modi – Test
+  `packages/game-core/test/theme-contrast.test.ts` (liest theme.css) und im Browser `e2e/contrast.ts` über alle
+  Hauptbildschirme (`e2e/32-design-bilder.spec.ts`). Abweichung vom Entwurf: Messing als Schrift bleibt hell `#7e5a1e`
+  (Entwurfs-Messing `#a37f2c` hat nur ~3,4:1, gilt nur für Linien/Balken).
+- **Modus:** Standard = Systemeinstellung; Einstellungen → Spiel → „Darstellung“ (Wie System/Hell/Dunkel), gespeichert in
+  `localStorage["tf-theme"]`. Ein Inline-Skript in `index.html` setzt `data-theme` und `meta theme-color` (#14243a /
+  #0a111d = Kopfleiste) vor dem ersten Bild; `lib/theme.ts` zieht Systemwechsel und neue Wahl nach.
+- **Schriften:** weiter über @fontsource gebündelt (kein Google-Abruf), zusätzlich Fraunces 700; woff2 liegen gehasht unter
+  `/assets/` und landen beim ersten Abruf im Service-Worker-Cache. Glatte Flächen statt Papierfaser.
+- **Typografie zentral:** Abschnittstitel in Fraunces 18 px (`.tf-h2`, auch `h2.font-display.uppercase`), Knöpfe in
+  normaler Schreibung, Hauptknopf = Akzent, Nebenknopf = Umriss in Akzent; Radius 6 px (Karten/Knöpfe), 8 px (große
+  Knöpfe, Bildfelder); Reiterlinie 2 px Akzent; Doppellinien durch feste 2-px- bzw. feine Linien ersetzt.
+- **Karte:** nicht angefasst (paralleler Umbau). Farbsatz hell/dunkel liegt in `apps/web/src/lib/theme-map.ts`
+  (`mapColors(useTheme())`, `pixi(hex)`), Verdrahtung durch den Integrator nach dem Karten-Merge.

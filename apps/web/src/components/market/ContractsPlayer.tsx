@@ -119,7 +119,7 @@ function ProposeForm({ base, data }: { base: BaseData; data: ContractsData }) {
       <div className="flex rounded-lg bg-navy-950/70 p-0.5 mb-2" role="radiogroup" aria-label="Richtung">
         {(["sell", "buy"] as const).map((v) => (
           <button key={v} type="button" role="radio" aria-checked={side === v} onClick={() => setSide(v)}
-            className={`tap flex-1 rounded-md text-sm font-semibold ${side === v ? "bg-ink text-paper" : "text-slate-400"}`}>{v === "sell" ? "Ich liefere" : "Ich kaufe"}</button>
+            className={`tap flex-1 rounded-md text-sm font-semibold ${side === v ? "bg-accent text-on-accent" : "text-slate-400"}`}>{v === "sell" ? "Ich liefere" : "Ich kaufe"}</button>
         ))}
       </div>
       <div className="grid grid-cols-[auto_1fr] gap-2 items-center text-sm">

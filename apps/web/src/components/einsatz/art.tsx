@@ -52,5 +52,5 @@ export function CalmHarborArt({ width = 132 }: { width?: number }) {
 
 /** Rahmen für ein Kachelsymbol (Papierfeld mit Tintenrand wie die Gebäudebilder). */
 export function TileFrame({ children }: { children: ReactNode }) {
-  return <div className="grid place-items-center w-[64px] h-[56px] border border-rule bg-[#f6f1e5] rounded-[3px]" aria-hidden="true">{children}</div>;
+  return <div className="grid place-items-center w-[64px] h-[56px] border border-rule bg-plate rounded-[3px]" aria-hidden="true">{children}</div>;
 }

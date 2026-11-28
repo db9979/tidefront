@@ -15,7 +15,7 @@ export function Slip({ q, cfg, nowMs, ctx, label }: { q: Quote; cfg: MarketCfg; 
   const move = (q.priceAfter / q.priceBefore - 1) * 100;
   return (
     <section className="slip px-3 pt-2.5 pb-3 my-4 shadow-[0_2px_6px_rgba(24,39,58,0.08)]" aria-label="Kurszettel">
-      <div className="flex items-center justify-between border-b-[3px] border-double border-ink pb-1 mb-1.5">
+      <div className="flex items-center justify-between border-b-2 border-ink pb-1 mb-1.5">
         <span className="font-display uppercase text-[11px]">Kurszettel</span>
         <span className={`font-display uppercase text-[11px] ${buy ? "text-moos" : "text-siegel"}`}>{buy ? "Kauf" : "Verkauf"} · {fmtNum(q.qty)} {label}</span>
       </div>

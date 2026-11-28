@@ -68,7 +68,7 @@ function MissionItem({ m, base, map, now, onShowOnMap, onRecall }: { m: MissionD
   return (
     <li className="rounded-[3px] border border-rule bg-card p-2.5" data-mission={m.id}>
       <div className="flex items-start gap-2.5">
-        <div className="grid place-items-center w-11 h-11 border border-rule bg-[#f6f1e5] rounded-[3px] shrink-0"><Icon id={m.type} size={34} /></div>
+        <div className="grid place-items-center w-11 h-11 border border-rule bg-plate rounded-[3px] shrink-0"><Icon id={m.type} size={34} /></div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between gap-2">
             <strong className="font-serif text-[15px] leading-tight truncate">{title(m)}</strong>
