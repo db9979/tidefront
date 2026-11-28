@@ -2,6 +2,16 @@
 
 Änderungen an TIDEFRONT, neueste zuerst. Die Version steht im Handbuch unten und auf dem Anmeldebildschirm.
 
+## 0.53.0 – 29.11.2026
+
+- Texte: Alle Bildschirme, Nachrichten, E-Mails und das Handbuch sind lektoriert – klarere Sätze, einheitliche Begriffe, richtige Einzahl und Mehrzahl, lange Absätze gegliedert. Wo das Handbuch dem Spiel widersprach (z. B. Nachtschild unter Einstellungen → Spiel), stimmt es jetzt.
+- Zeiten und Beträge einheitlich: „3 Tage 22 h“ statt „3 T 22 h“, „Taler“ statt „T“.
+- Lieferverträge: Konvois aus Verträgen fahren fest 4 Stunden. Ware und Taler werden bei der Abfahrt gebucht (4 h vor Fälligkeit), die Lieferung kommt pünktlich zur Fälligkeit an. Vorher konnten Lieferungen von fernen Partnern Tage zu spät kommen.
+- Vertragsvorschau: Preis im Vergleich zur Börse, Erlös bzw. Preis mit Gebühr, Pfand oder Anzahlung mit Erklärung, Abfahrt und Ankunft. Die Hinweise passen zur Richtung (Kauf oder Verkauf). Spielerangebote gelten bis 1 h vor der Abfahrt.
+- „Wartet auf dich“ zeigt schon vor dem Abholen, was die Belohnungen bringen.
+- iPhone: Die Statusleiste ist dunkel und geht nahtlos in die Kopfleiste über.
+- Gebäudeblatt: Die große Zahl bricht am Handy nicht mehr um.
+
 ## 0.52.0 – 29.11.2026
 
 Neues Design „Seekarte 2.0“ und neue Karte
