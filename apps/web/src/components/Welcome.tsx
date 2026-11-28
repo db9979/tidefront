@@ -37,7 +37,7 @@ export function Welcome({ playerId, onDone }: { playerId: number; onDone: () => 
     onDone();
   };
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center p-4 bg-ink/50" style={{ paddingTop: "calc(1rem + env(safe-area-inset-top))" }} role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-50 grid place-items-center p-4 bg-ink/50" style={{ paddingTop: "calc(1rem + var(--tf-safe-top))" }} role="dialog" aria-modal="true">
       <div className="panel rounded-[6px] border-ink p-5 max-w-sm w-full text-center sheet-in">
         <div className="mx-auto mb-3 w-24 h-24 bg-plate border border-ink grid place-items-center">
           <Icon id={s.icon} size={64} />

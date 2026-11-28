@@ -284,7 +284,7 @@ export function Sheet({ open, onClose, title, icon, children }: { open: boolean;
     // Desktop (ab 1024 px, Navigationsumbau): rechte Schublade über der Seitenleiste statt mittig unten.
     <div className="fixed inset-0 z-50 flex items-end justify-center lg:items-stretch lg:justify-end text-ink font-sans" role="dialog" aria-modal="true">
       <button type="button" aria-label="Schließen" className="absolute inset-0 bg-[var(--tf-scrim)]" onClick={onClose} />
-      <div ref={panel} className="sheet-in relative w-full max-w-xl max-h-[88vh] overflow-y-auto rounded-t-[16px] bg-card border-t-2 border-ink shadow-[0_-10px_30px_var(--tf-shadow)] px-4 pb-4 lg:max-w-[540px] lg:max-h-none lg:h-full lg:rounded-none lg:border-t-0 lg:border-l-2 lg:pt-[env(safe-area-inset-top)]" style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom))" }}>
+      <div ref={panel} className="sheet-in relative w-full max-w-xl max-h-[88vh] overflow-y-auto rounded-t-[16px] bg-card border-t-2 border-ink shadow-[0_-10px_30px_var(--tf-shadow)] px-4 pb-4 lg:max-w-[540px] lg:max-h-none lg:h-full lg:rounded-none lg:border-t-0 lg:border-l-2 lg:pt-[var(--tf-safe-top)]" style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom))" }}>
         <div className="sticky top-0 z-10 bg-card -mx-4 px-4 touch-none select-none" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
           {/* Zeigertippen erledigt onUp (Zeiger ist eingefangen); onClick nur für Tastatur (detail 0). */}
           <button type="button" data-grip aria-label="Blatt schließen (oder nach unten ziehen)" onClick={(e) => e.detail === 0 && onClose()} className="flex items-center justify-center mx-auto h-11 w-28 cursor-grab">
