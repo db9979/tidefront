@@ -55,7 +55,7 @@ test.describe("Handy 390 × 844", () => {
     const visit = page.getByTestId("lage-visit");
     await expect(visit).toBeVisible();
     await expect(page.getByTestId("lage-visit-reasons")).toContainText("Bauhof frei");
-    await expect(page.getByTestId("lage-visit-time")).toHaveText(/^\d\d:\d\d$/);
+    await expect(page.getByTestId("lage-visit-time")).toHaveText(/^(\d\d\.\d\d\., )?\d\d:\d\d$/); // nach Mitternacht mit Datum
 
     // Post von Mitspielern einzeln mit „Antworten“.
     const post = page.locator('[data-lage-row="post"]');
