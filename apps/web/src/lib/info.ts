@@ -11,27 +11,27 @@ export const BUILDING_TEXT: Record<string, { kurz: string; lang: string }> = {
   stahlwerk: { kurz: "Produziert Stahl", lang: "Stahl braucht fast alles: Gebäude, Schiffe, Panzer. Verbraucht Strom." },
   raffinerie: { kurz: "Produziert Treibstoff", lang: "Treibstoff kosten vor allem Missionen (Hin- und Rückweg werden beim Auslaufen bezahlt). Verbraucht Strom." },
   chipfabrik: { kurz: "Produziert Elektronik", lang: "Elektronik brauchen Flugzeuge, Radar und Anlagen. Verbraucht viel Strom." },
-  versorgungshof: { kurz: "Produziert Proviant", lang: "Jede Einheit isst Proviant. Fällt der Bestand auf 0, herrscht Versorgungsmangel: keine Ausbildung, Angriff −20 %." },
+  versorgungshof: { kurz: "Produziert Proviant", lang: "Jede Einheit isst Proviant. Fällt der Proviant auf 0 und verbrauchst du mehr, als du erzeugst, herrscht Versorgungsmangel: keine Ausbildung, Angriff −20 %." },
   kraftwerk: { kurz: "Liefert Strom, verbrennt Treibstoff", lang: "Verlässlicher Strom bei jedem Wetter, verbraucht aber {kwFuel} Treibstoff je Stunde und Stufe. Ist kein Treibstoff mehr da, verbrennt es nur, was nachkommt – dann tragen Wind, Sonne und Speicher die Last. Reicht der Strom nicht, wird nach fester Rangfolge versorgt: Radar, Produktion, Ausbildung, Forschung." },
   windpark: { kurz: "Strom aus Wind", lang: "Liefert bis zu {windMax} Strom je Stufe, im Verhältnis zum Wind am Hafen – ohne Treibstoff. Bei Orkan (Wind über {windCut} %) schalten die Anlagen ab. Lohnt sich vor allem im Norden: Nordsee, Nordatlantik, Skandinavien." },
   solarfeld: { kurz: "Strom aus Sonne", lang: "Liefert bis zu {solarMax} Strom je Stufe, im Verhältnis zum Sonnenstand; Wolken kosten bis zu {cloudLoss} %. Nachts liefert es nichts. Lohnt sich vor allem im Süden: Mittelmeer und Nordafrika." },
   speicherwerk: { kurz: "Puffert Strom", lang: "Speichert je Stufe {storeCap} Strom-Stunden und lädt oder liefert bis zu {storeRate} Strom je Stunde. Überschuss am Tag oder bei Wind wird geladen, bei Flaute oder nachts entladen." },
   elektrolyse: { kurz: "Überschuss wird Treibstoff", lang: "Wandelt Überschuss aus Wind und Sonne in Treibstoff: {elecRatio} Strom-Stunden ergeben 1 Treibstoff, je Stufe nimmt sie bis zu {elecRate} Strom je Stunde auf. Erst wird der Bedarf gedeckt, dann der Speicher geladen – nur der Rest geht in die Elektrolyse. Kraftwerksstrom nimmt sie nie (sonst würde Treibstoff zu mehr Treibstoff). Braucht selbst keinen Strom. Das Blatt rechnet nach der Stromvorhersage vor, ob sich die nächste Stufe lohnt." },
   seekabel: { kurz: "Strom zu anderen Häfen", lang: "Verbindet diesen Hafen mit einem eigenen Hafen oder dem eines Allianzmitglieds (höchstens {cableKm} km, ein Kabel je Hafen). Der abgebende Hafen schickt seinen Ökostrom-Überschuss (nach der Elektrolyse) mit bis zu {cableRate} Strom je Stunde und Stufe; unterwegs gehen {cableLoss} % je 100 km verloren. Der Empfänger zieht ihn bei Mangel vor dem Speicher. Kriegsgegner können das Kabel durch Sabotage unterbrechen. Verwalten unter Versorgung → Seekabel." },
-  lagerkomplex: { kurz: "Mehr Lagerplatz", lang: "Produktion füllt das Lager nur bis zur Kapazität. Beute, Lieferungen und Transporte dürfen darüber hinausgehen." },
+  lagerkomplex: { kurz: "Mehr Lagerplatz", lang: "Produktion füllt das Lager nur bis zur Lagergrenze. Beute, Lieferungen und Transporte dürfen darüber hinausgehen." },
   tiefbunker: { kurz: "Schützt vor Plünderung", lang: "Diese Menge je Ressource kann bei einem verlorenen Kampf nicht geplündert werden." },
   werft: { kurz: "Baut Schiffe", lang: "Korvetten, Zerstörer und Landungsschiffe, ab Stufe {ubootLevel} auch U-Boote. Jede Stufe beschleunigt den Bau um {werftSpeed}. {trainPower}" },
-  kaserne: { kurz: "Bildet Bodentruppen aus", lang: "Schützen, Pioniere und Kampfpanzer. Nur Bodentruppen können erobern und Beute holen. {trainPower}" },
+  kaserne: { kurz: "Bildet Bodentruppen aus", lang: "Schützen, Pioniere und Kampfpanzer. Nur Bodentruppen können landen, siegen und Beute holen. {trainPower}" },
   flugfeld: { kurz: "Flugzeuge und Stellplätze", lang: "Jede Stufe gibt {slots} Stellplätze. Flugzeuge kämpfen nur innerhalb ihrer Reichweite. Bei Sturm am Hafen starten reine Luftmissionen nicht. {trainPower}" },
   radarstation: { kurz: "Vorwarnung bei Angriffen", lang: "Meldet anrückende Angriffe vor der Ankunft: {radarFirst} Minuten auf Stufe 1, je weitere Stufe {radarStep} mehr. Ohne Radar siehst du einen Angriff erst bei Ankunft. Das Radar wird bei Strommangel zuerst versorgt; fehlt Strom, schrumpft die Vorwarnzeit anteilig, ganz ohne Strom gibt es keine. Nebel am Hafen kürzt sie um bis zu {fogRadar} %." },
   // Lagebild Stufe 3 (v1.23)
   startrampe: {
     kurz: "Startet Satelliten",
-    lang: "Von hier starten Satelliten (Karte → Sichtungen). Braucht Kommandozentrale {padKz}, Forschungsamt {padFa} und Radarstation {padRadar}; die Technik kommt aus dem Zweig Raumfahrt. Ein optischer Satellit fliegt {satDaysOpt} Tage, ein Radarsatellit {satDays}; jeder überfliegt alle {satPeriod} h einen {satStrip} km breiten Nord-Süd-Streifen, der jedes Mal {satShift} km nach Westen wandert; {satLive} min lang ist der Streifen live, danach bleibt das Gesehene bekannt. Optisch: Erkennung, aber nicht unter Wolken; Radar: durch Wolken, nur Sichtung. Jede Stufe über 1 senkt die Startkosten um {padDiscount} % (höchstens {padDiscountMax} %).",
+    lang: "Von hier starten Satelliten (Karte → Sichtungen). Braucht Kommandozentrale Stufe {padKz}, Forschungsamt Stufe {padFa} und Radarstation Stufe {padRadar}; die Technik kommt aus dem Zweig Raumfahrt. Ein optischer Satellit fliegt {satDaysOpt} Tage, ein Radarsatellit {satDays} Tage; jeder überfliegt alle {satPeriod} h einen {satStrip} km breiten Nord-Süd-Streifen, der jedes Mal {satShift} km nach Westen wandert; {satLive} min lang zeigt der Streifen alles, was gerade dort ist; danach bleibt das Gesehene bekannt. Der optische Satellit erkennt, sieht aber nicht durch Wolken; der Radarsatellit sieht durch Wolken, liefert aber nur Sichtungen. Jede Stufe über 1 senkt die Startkosten um {padDiscount} % (höchstens {padDiscountMax} %).",
   },
   stoersender: {
     kurz: "Stört fremdes Radar",
-    lang: "Fremde Radarstationen, Radarposten und Radarsatelliten sehen im Umkreis von {jamKm} km um diesen Hafen {jamStep} % weniger weit je Stufe, höchstens {jamMax} % (ab Stufe 2 voll). Braucht {jamPower} Strom je Stufe; bei Strommangel ist er aus. Nachteil: Fremdes Radar in {jamReveal} km Umkreis erkennt den Störsender selbst. Voraussetzung Radarstation {jamRadar}.",
+    lang: "Fremde Radarstationen, Radarposten und Radarsatelliten sehen im Umkreis von {jamKm} km um diesen Hafen {jamStep} % weniger weit je Stufe, höchstens {jamMax} % (ab Stufe 2 voll). Braucht {jamPower} Strom je Stufe; bei Strommangel ist er aus. Nachteil: Fremdes Radar in {jamReveal} km Umkreis erkennt den Störsender selbst. Voraussetzung: Radarstation Stufe {jamRadar}.",
   },
   forschungsamt: {
     kurz: "Forschung dieser Saison",
@@ -39,26 +39,26 @@ export const BUILDING_TEXT: Record<string, { kurz: string; lang: string }> = {
   },
   nachrichtendienst: {
     kurz: "Spione und Gegenspionage",
-    lang: "Bildet Spione aus (je Stufe {spyCap} mehr) und schickt sie auf Spionageaufträge: Erkunden, Desinformation (ab Stufe 2), Kartell-Aufklärung (ab Stufe 2), Sabotage (ab Stufe 3). Jede Stufe gibt +1 auf den Erfolgswert deiner Spione und +1 Abwehr gegen fremde.",
+    lang: "Bildet Spione aus (je Stufe {spyCap} mehr) und schickt sie auf Spionageeinsätze: Erkunden, Desinformation (ab Stufe 2), Kartell-Aufklärung (ab Stufe 2), Sabotage (ab Stufe 3). Jede Stufe gibt +1 auf den Erfolgswert deiner Spione und +1 Abwehr gegen fremde.",
   },
-  hafenkommandantur: { kurz: "Missionsplätze und Börse", lang: "Jede zweite Stufe gibt einen weiteren Missionsplatz. Ab Stufe {market} öffnet die Börse, die Kasse (höchstens so viele Taler) wächst mit jeder Stufe." },
+  hafenkommandantur: { kurz: "Missionsplätze und Börse", lang: "Jede zweite Stufe gibt einen weiteren Missionsplatz. Ab Stufe {market} öffnet die Börse; die Kasse – wie viele Taler du höchstens besitzen kannst – wächst mit jeder Stufe." },
 };
 
 export const UNIT_TEXT: Record<string, string> = {
   korvette: "Schnelles, günstiges Kriegsschiff. Stark gegen Schnellboote der Piraten, jagt mit Wasserbomben U-Boote.",
   zerstoerer: "Schweres Kriegsschiff mit starker Flugabwehr und U-Jagd. Bonus gegen Korvetten.",
-  landungsschiff: "Trägt {lsTroops} Plätze Truppen und {lsCargo} Beute. Ohne Landungsschiff keine Landung, kein Sieg.",
-  uboot: "Getaucht und schwer zu fassen: feuert in einer eigenen Phase („U-Boot-Angriff“) vor dem Seegefecht Torpedos aus dem Verborgenen, stark gegen Landungsschiffe. Nur Einheiten mit U-Jagd (Korvette, Zerstörer) können es treffen. Trifft keine Küstenbatterien, wenig gegen Schnellboote.",
-  schuetzen: "Günstige Infanterie. Erobert, verteidigt und hält den Hafen gegen Kartell-Überfälle.",
+  landungsschiff: "Trägt Truppen für {lsTroops} Plätze und bis zu {lsCargo} Einheiten Beute. Ohne Landungsschiff keine Landung, kein Sieg.",
+  uboot: "Getaucht und schwer zu fassen: feuert in einer eigenen Phase („U-Boot-Angriff“) vor dem Seegefecht Torpedos aus dem Verborgenen, stark gegen Landungsschiffe. Nur Einheiten mit U-Jagd (Korvette, Zerstörer) können es treffen. Gegen Küstenbatterien wirkungslos, gegen Schnellboote schwach.",
+  schuetzen: "Günstige Infanterie. Landet beim Überfall und hält den eigenen Hafen gegen Kartell-Überfälle.",
   pioniere: "Halbieren den Schaden von Minensperren und knacken Bunkerlinien (Bonus ×4).",
-  kampfpanzer: "Teuer, aber stark im Bodenkampf. Bonus gegen Schützen und Piratenmiliz. Braucht {panzerSize} Plätze.",
-  abfangjaeger: "Kämpft um die Luftüberlegenheit. Wer sie hat, dessen Bomber treffen härter.",
+  kampfpanzer: "Teuer, aber stark im Bodenkampf. Bonus gegen Schützen und Piratenmiliz. Braucht {panzerSize} Plätze auf dem Landungsschiff.",
+  abfangjaeger: "Kämpft um die Luftüberlegenheit. Wer sie hat, trifft mit seinen Bombern härter.",
   jagdbomber: "Greift im Luftschlag Schiffe und Anlagen an, bevor das Seegefecht beginnt. Am Bodenkampf nimmt er nicht teil.",
   aufklaerungsdrohne: "Kämpft nicht. Schnell und mit großer Reichweite – ideal für Aufklärung.",
   minenleger: "Legt auf offener See nahe dem eigenen Hafen ein Minenfeld (Stärke {mineLayer} je Schiff). Fremde Verbände, die hindurchfahren, verlieren Schiffe.",
   minenraeumer: "Räumt fremde Minenfelder (Stärke {mineSweeper} je Schiff) und schützt im Verband vor Minen. Hat U-Jagd.",
-  kolonieschiff: "Gründet einen weiteren Hafen auf einer freien Küste bis {colonyRange} km vom Heimathafen (Mission „Gründung“) und wird dabei verbraucht. Bringt {colonyStart} als Startvorrat mit. Kämpft nicht – mit Geleitschutz losschicken. Weitere Häfen ab Kommandozentrale {colonyLevels}. {colonyCosts}",
-  spion: "Kämpft nicht und fährt in keinem Verband mit. Reist unauffällig und schnell zu Spionageaufträgen; wird er enttarnt, ist er verloren und das Ziel erfährt den Absender.",
+  kolonieschiff: "Gründet einen weiteren Hafen auf einer freien Küste bis {colonyRange} km vom Heimathafen (Mission „Gründung“) und wird dabei verbraucht. Bringt {colonyStart} als Startvorrat mit. Kämpft nicht – mit Geleitschutz losschicken. Weitere Häfen ab Kommandozentrale Stufe {colonyLevels}. {colonyCosts}",
+  spion: "Kämpft nicht und fährt in keinem Verband mit. Reist unauffällig und schnell zu Spionageeinsätzen; wird er enttarnt, ist er verloren und das Ziel erfährt den Absender.",
   kuestenbatterie: "Feuert im Seegefecht schwer auf Schiffe und im Bodenkampf auf gelandete Truppen.",
   flakstellung: "Schießt im Luftschlag auf angreifende Bomber.",
   bunkerlinie: "Muss im Bodenkampf fallen, bevor ein Angreifer siegen kann.",
@@ -77,11 +77,11 @@ function numbers(b: Balance | undefined): Record<string, string> {
     colonyRange: fmtNum(b?.expansion?.maxRangeKm ?? 900),
     colonyStart: Object.entries(b?.expansion?.startResources ?? { stahl: 1000, treibstoff: 500, elektronik: 250, proviant: 500 }).map(([r, n]) => `${fmtNum(n)} ${label(r)}`).join(", "),
     colonyLevels: (b?.expansion?.unlockCommandLevels ?? [5, 8]).join(" und "),
-    // v1.35 (Nutzerentscheid 12): Gründungsgebühr ab dem 3. Hafen und täglicher Unterhalt je Kolonie.
+    // v1.35 (Nutzerentscheid 12): Gründungsgebühr ab dem 3. Hafen und täglicher Unterhalt je Außenposten.
     colonyCosts: [
       (b?.expansion as { colonyCostGrowth?: number } | undefined)?.colonyCostGrowth ? "Der 3. Hafen kostet beim Auslaufen zusätzlich eine Gründungsgebühr in Höhe eines Kolonieschiffs." : "",
       Object.keys((b?.expansion as { colonyUpkeepPerDay?: Record<string, number> } | undefined)?.colonyUpkeepPerDay ?? {}).length
-        ? `Jede Kolonie kostet täglich ${Object.entries((b?.expansion as { colonyUpkeepPerDay?: Record<string, number> }).colonyUpkeepPerDay ?? {}).map(([r, n]) => `${fmtNum(n)} ${label(r)}`).join(" und ")} Unterhalt (höchstens ihre eigene Gebäudeproduktion).`
+        ? `Jeder Außenposten kostet täglich ${Object.entries((b?.expansion as { colonyUpkeepPerDay?: Record<string, number> }).colonyUpkeepPerDay ?? {}).map(([r, n]) => `${fmtNum(n)} ${label(r)}`).join(" und ")} Unterhalt (höchstens ihre eigene Gebäudeproduktion).`
         : "",
     ].filter(Boolean).join(" "),
     mineLayer: String((b?.units.minenleger as { mineLayer?: number } | undefined)?.mineLayer ?? 25), // See: Minen

@@ -104,7 +104,7 @@ export function ResourceBar({ base, asOf, onMenu, onSwitchBase, onPlanFounding, 
           const fill = Math.min(1, v / base.capacity);
           const full = fill >= 0.999;
           return (
-            <button type="button" key={r} onClick={() => setOpen(r)} className="flex-1 min-w-0 flex flex-col justify-center text-left mono" aria-label={`${label(r)} ${fmtNum(v)}, ${fmtNum(rate)} pro Stunde – Details`}>
+            <button type="button" key={r} onClick={() => setOpen(r)} className="flex-1 min-w-0 flex flex-col justify-center text-left mono" aria-label={`${label(r)} ${fmtNum(v)}, ${fmtNum(rate)} je Stunde – Details`}>
               <div className="text-[10.5px] leading-tight text-ink2 truncate font-sans">{SHORT[r] ?? label(r)}</div>
               <div className={`text-[14px] leading-tight truncate ${full ? "text-messing" : ""}`}>{short(v)}</div>
               <div className={`text-[10.5px] leading-tight ${rate < 0 ? "text-siegel" : "text-moos"}`}>
