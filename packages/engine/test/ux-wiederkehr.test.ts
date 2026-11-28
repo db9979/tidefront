@@ -20,6 +20,8 @@ const engine: Engine = { db, notify: () => {}, log: () => {}, push: () => {} };
 const bal = balance as unknown as Balance;
 let keyN = 0;
 const key = () => `uxw-${++keyN}-${Date.now()}`;
+/** Feste Tageszeit für „einmal am Tag“-Tests: morgen 12:00 UTC (nicht über Mitternacht, nicht in der Ruhezeit 23–7 Uhr). */
+const noonTomorrow = () => { const d = new Date(); d.setUTCDate(d.getUTCDate() + 1); d.setUTCHours(12, 0, 0, 0); return d.getTime(); };
 const used = new Set<string>();
 const sent: { endpoint: string; payload: { title: string; body: string; kind: string } }[] = [];
 
@@ -74,7 +76,7 @@ after(async () => {
 test("Lager fast voll: gebündelt, je Rohstoff einmal am Tag, eigener Schalter, Ruhezeit", async () => {
   const a = await player("Speicher");
   const ep = await subscribe(a.playerId);
-  const now = Date.now();
+  const now = noonTomorrow();
   let cap = 0;
   await patchBase(a.baseId, (s) => { cap = storageCapacity(s, bal); s.resources.stahl = Math.ceil(cap * 0.95); s.resUpdatedAt = now; });
   assert.ok(await runStoragePushes(engine, now) >= 1);
@@ -115,7 +117,7 @@ test("Du wurdest überholt: wer vorbeizog, höchstens einmal am Tag, gebündelt"
   const epX = await subscribe(x.playerId);
   const epY = await subscribe(y.playerId);
   const s = (await runningSeason(db))!;
-  const now = Date.now();
+  const now = noonTomorrow();
   const st = await computeStandings(db, s.startsAt.getTime(), now);
   const rx = st.find((r) => r.playerId === x.playerId)!.rank, ry = st.find((r) => r.playerId === y.playerId)!.rank;
   assert.ok(rx < ry, `${rx} < ${ry}`);
