@@ -6,13 +6,13 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { recommendEscort, type Balance as CoreBalance, type EscortAdvice as Advice, type Modifiers } from "@tidefront/game-core";
 import { trpc, type BaseData } from "../lib/trpc.ts";
-import { countLabel, fmtNum } from "../lib/names.ts";
+import { countLabel, fmtNum, talerText } from "../lib/names.ts";
 import { CountsLine, SmallButton } from "../ui.tsx";
 
 type Counts = Record<string, number>;
 
 const pct = (x: number) => `${fmtNum(Math.round(x * 1000) / 10, 1)} %`;
-const taler = (x: number) => `${fmtNum(Math.round(x))} T`;
+const taler = (x: number) => talerText(Math.round(x));
 const same = (a: Counts, b: Counts) => {
   const ka = Object.entries(a).filter(([, n]) => n > 0).sort().join();
   const kb = Object.entries(b).filter(([, n]) => n > 0).sort().join();

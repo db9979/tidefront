@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { trpc, trpcClient, type BaseData, type Outputs } from "../../lib/trpc.ts";
 import { useCommand } from "../../lib/command.ts";
-import { fmtNum, label } from "../../lib/names.ts";
+import { fmtNum, label, talerText } from "../../lib/names.ts";
 import { fmtDuration, useNow } from "../../lib/time.ts";
 import { Badge, Button, Card, ErrorLine, Loading } from "../../ui.tsx";
 import { Icon } from "../../icons.tsx";
@@ -31,7 +31,7 @@ const STATUS: Record<string, { text: string; tone: "slate" | "brass" | "green" |
   rueckabgewickelt: { text: "rückabgewickelt", tone: "slate" },
 };
 
-export const kr = (n: number) => `${fmtNum(n, 2)} T`;
+export const kr = (n: number) => talerText(n, 2);
 
 export function Contracts({ base }: { base: BaseData }) {
   const q = useQuery({ ...trpc.contracts.list.queryOptions(), refetchInterval: 60000 });

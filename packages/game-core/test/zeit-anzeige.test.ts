@@ -10,19 +10,19 @@ const S = 1000;
 const MIN = 60 * S;
 const H = 60 * MIN;
 
-test("Restzeit: s unter 1 min, sonst min, h + min, T + h – nie „55:59 min“", () => {
+test("Restzeit: s unter 1 min, sonst min, h + min, Tage + h – nie „55:59 min“", () => {
   assert.equal(fmtDuration(45 * S), "45 s");
   assert.equal(fmtDuration(59 * S), "59 s");
   assert.equal(fmtDuration(60 * S), "1 min");
   assert.equal(fmtDuration(61 * S), "2 min"); // aufgerundet: höchstens 2 min
   assert.equal(fmtDuration(55 * MIN + 59 * S), "56 min");
   assert.equal(fmtDuration(H), "1 h");
-  assert.equal(fmtDuration(H + 5 * MIN), "1 h 05 min");
-  assert.equal(fmtDuration(H + 4 * MIN + 1 * S), "1 h 05 min");
+  assert.equal(fmtDuration(H + 5 * MIN), "1 h 5 min");
+  assert.equal(fmtDuration(H + 4 * MIN + 1 * S), "1 h 5 min");
   assert.equal(fmtDuration(59 * MIN + 30 * S), "1 h");
-  assert.equal(fmtDuration(2 * 24 * H + 3 * H), "2 T 3 h");
-  assert.equal(fmtDuration(24 * H), "1 T");
-  assert.equal(fmtDuration(24 * H + 1 * S), "1 T 1 h");
+  assert.equal(fmtDuration(2 * 24 * H + 3 * H), "2 Tage 3 h");
+  assert.equal(fmtDuration(24 * H), "1 Tag");
+  assert.equal(fmtDuration(24 * H + 1 * S), "1 Tag 1 h");
   assert.equal(fmtDuration(0), "gleich");
   assert.equal(fmtDuration(-5 * S), "gleich");
   assert.equal(fmtDuration(Number.NaN), "gleich");
@@ -32,12 +32,12 @@ test("Restzeit: s unter 1 min, sonst min, h + min, T + h – nie „55:59 min“
   }
 });
 
-test("Alter: „gerade eben“, „vor 12 min“, „vor 2 h“, „vor 3 T“ (abgerundet)", () => {
+test("Alter: „gerade eben“, „vor 12 min“, „vor 2 h“, „vor 3 Tagen“ (abgerundet)", () => {
   const now = 1_800_000_000_000;
   assert.equal(fmtAgo(now - 30 * S, now), "gerade eben");
   assert.equal(fmtAgo(now - 12 * MIN - 50 * S, now), "vor 12 min");
   assert.equal(fmtAgo(now - 2 * H - 59 * MIN, now), "vor 2 h");
-  assert.equal(fmtAgo(now - 3 * 24 * H - H, now), "vor 3 T");
+  assert.equal(fmtAgo(now - 3 * 24 * H - H, now), "vor 3 Tagen");
   assert.equal(fmtAgo(now + 5 * MIN, now), "gerade eben"); // Uhr leicht vor: nie negativ
 });
 

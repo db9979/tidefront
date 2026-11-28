@@ -1,5 +1,6 @@
 // Kurstafel: je Ressource eine Karte mit Symbol, Kurs, Veränderung (Pfeil und Farbe), Richtwert und Sparkline.
 import { fmtNum, label } from "../../lib/names.ts";
+import { TalerMark } from "../../ui.tsx";
 import { fmtDuration } from "../../lib/time.ts";
 import { Icon } from "../../icons.tsx";
 import { changePct, refPct, series, signed, trend, DAY, TONE_TEXT, type MarketRes } from "./calc.ts";
@@ -43,7 +44,7 @@ export function PriceBoard({ resources, selected, onSelect, nowMs, halfLife }: {
                 {halted && <span className="font-display text-[11px] uppercase border border-siegel text-siegel px-1" title={`Pause noch ${fmtDuration(r.haltedUntilMs - nowMs)}`}>Pause</span>}
               </div>
               <div className="flex items-end justify-between gap-1 mt-1">
-                <span className="mono text-[22px] leading-none text-ink whitespace-nowrap">{fmtNum(r.price, 2)}<span className="text-[12px] text-ink2"> T</span></span>
+                <span className="mono text-[22px] leading-none text-ink whitespace-nowrap">{fmtNum(r.price, 2)}<TalerMark size={15} /></span>
                 <span className={`mono text-[12.5px] font-semibold ${TONE_TEXT[t.tone]}`} aria-hidden="true">{t.arrow}&#8239;{signed(pct)}</span>
               </div>
               <Spark r={r} nowMs={nowMs} halfLife={halfLife} tone={t.tone} />

@@ -424,3 +424,8 @@ export function isRejected(err: unknown): boolean {
 export function fmtNum(n: number, digits = 0): string {
   return n.toLocaleString("de-DE", { maximumFractionDigits: digits, minimumFractionDigits: digits });
 }
+
+/** Talerbetrag ausgeschrieben („289,27 Taler“) – nie als „T“ abgekürzt (Glossar). */
+export function talerText(n: number, digits = 0): string {
+  return `${fmtNum(n, digits)} Taler`;
+}

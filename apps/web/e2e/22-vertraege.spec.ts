@@ -43,13 +43,13 @@ test("Verträge: Angebot der Reederei annehmen, Liste mit Status, Kündigung", a
     const row = list.getByTestId("contract-row").filter({ hasText: `Kauf 1.000 Stahl · von ${name}` });
     await expect(row).toBeVisible();
     await expect(row.getByText("offen", { exact: true })).toBeVisible();
-    await expect(row).toContainText(/fällig .* Uhr \(in [12] T/);
+    await expect(row).toContainText(/fällig .* Uhr \(in [12] Tag/);
     await expectNoHorizontalOverflow(page, "Börse · Verträge · Liste");
 
     // Kündigen nennt die genaue Strafe (25 % des Werts), danach steht der Vertrag als gekündigt in der Liste.
     await row.getByRole("button", { name: "Kündigen" }).click();
     const confirm = row.getByRole("group", { name: "Kündigung bestätigen" });
-    await expect(confirm).toContainText(/Kündigen kostet dich \d[\d.]*,\d\d T/);
+    await expect(confirm).toContainText(/Kündigen kostet dich \d[\d.]*,\d\d Taler/);
     await confirm.getByRole("button", { name: "Kündigung bestätigen" }).click();
     await expect(row.getByText("gekündigt", { exact: true })).toBeVisible();
   } finally {

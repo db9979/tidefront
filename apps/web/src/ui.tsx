@@ -440,3 +440,8 @@ export function ActionBar({ children }: { children: ReactNode }) {
   const bar = <div className="px-3 py-2 bg-card border-t border-rule">{children}</div>;
   return host ? createPortal(bar, host) : <div className="mt-3">{bar}</div>;
 }
+
+/** Einheitliches Taler-Zeichen für enge Tabellen (Münze aus icons-art, „credits“); Screenreader lesen „Taler“. */
+export function TalerMark({ size = 14 }: { size?: number }) {
+  return <span role="img" aria-label="Taler" className="inline-flex align-[-0.15em] ml-0.5"><Icon id="credits" size={size} /></span>;
+}

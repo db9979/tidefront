@@ -19,7 +19,7 @@ export function opsLimits(b: Balance | undefined): Limits {
 }
 
 function minutesText(m: number): string {
-  return fmtDuration(m * 60_000); // einheitlich: „30 min“, „2 h“, „1 T“
+  return fmtDuration(m * 60_000); // einheitlich: „30 min“, „2 h“, „1 Tag“
 }
 
 /** Missionsplanung (Überfall): denselben Verband als Sammelangriff der Allianz eröffnen. */

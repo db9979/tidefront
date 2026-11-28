@@ -1,5 +1,5 @@
 // Kurszettel: Vorschau einer Order (Ausführungskurs, Kurswirkung, Gebühr, Gesamt, Lieferung).
-import { fmtNum } from "../../lib/names.ts";
+import { fmtNum, talerText } from "../../lib/names.ts";
 import { fmtDuration } from "../../lib/time.ts";
 import type { Outputs } from "../../lib/trpc.ts";
 import { signed, when, type MarketCfg } from "./calc.ts";
@@ -32,8 +32,8 @@ export function Slip({ q, cfg, nowMs, ctx, label }: { q: Quote; cfg: MarketCfg; 
             <div className={`h-full ${tooMuch ? "bg-siegel" : share > 0.75 ? "bg-messing" : "bg-see"}`} style={{ width: `${share * 100}%` }} />
           </div>
         </div>
-        <Row k="Warenwert" v={`${fmtNum(q.baseCredits, 2)} T`} />
-        <Row k={`Gebühr ${fmtNum(cfg.fee * 100)} %`} v={`${buy ? "+" : "−"} ${fmtNum(q.feeCredits, 2)} T`} />
+        <Row k="Warenwert" v={talerText(q.baseCredits, 2)} />
+        <Row k={`Gebühr ${fmtNum(cfg.fee * 100)} %`} v={`${buy ? "+" : "−"} ${talerText(q.feeCredits, 2)}`} />
       </dl>
       <div className="flex items-baseline justify-between border-t-2 border-ink mt-1 pt-1.5">
         <span className="font-display uppercase text-[12px]">{buy ? "Kosten" : "Erlös"}</span>
@@ -41,7 +41,7 @@ export function Slip({ q, cfg, nowMs, ctx, label }: { q: Quote; cfg: MarketCfg; 
       </div>
       <div className="flex justify-between text-xs text-ink2 mt-0.5">
         <span>Konto danach</span>
-        <span className={`mono ${after < 0 || after > ctx.creditLimit ? "text-siegel font-semibold" : ""}`}>{fmtNum(after, 2)} T</span>
+        <span className={`mono ${after < 0 || after > ctx.creditLimit ? "text-siegel font-semibold" : ""}`}>{talerText(after, 2)}</span>
       </div>
       <div className="mt-2 pt-2 border-t border-dashed border-rule text-xs flex items-start gap-2">
         {buy ? (
