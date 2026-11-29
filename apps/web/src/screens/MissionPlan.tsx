@@ -6,6 +6,7 @@ import { errorText, fmtNum, label } from "../lib/names.ts";
 import { Icon, IconTile } from "../icons.tsx";
 import { unitTone } from "../lib/info.ts";
 import { fmtSeconds, fmtTime } from "../lib/time.ts";
+import { TransportEscort } from "../components/TransportEscort.tsx"; // Geleit-Empfehlung für den Transport-Konvoi
 import { previewLines, transportConvoyText } from "../lib/plan-texts.ts"; // Vorschau-Zeilen je Missionsart
 import { useLiveBase } from "../lib/live-base.ts";
 import type { Target } from "../App.tsx";
@@ -284,6 +285,8 @@ export function MissionPlan({ base, initialTarget, onClose, preset }: { base: Ba
               <Stepper value={cargo[r] ?? 0} max={Math.floor(stock[r] ?? 0)} onChange={(v) => setCargo({ ...cargo, [r]: v })} />
             </div>
           ))}
+          {type === "transport" && target && cargoSent && <TransportEscort base={base} cargo={cargoSent} target={target} units={chosen} trip={p?.ok ? { km: p.route?.km ?? p.distanceKm, returnAtMs: p.returnAtMs } : null}
+            onApply={(u) => { const f = fitUnits(u, Object.fromEntries(base.units.map((x) => [x.id, x.home]))); setUnits(f.units); setNote(shortText(f.short)); }} />}
         </Card>
       )}
 

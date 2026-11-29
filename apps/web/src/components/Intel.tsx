@@ -6,6 +6,8 @@ import { fmtDuration, fmtTime } from "../lib/time.ts";
 import { Icon } from "../icons.tsx";
 import { Card, CountsLine, StatTable } from "../ui.tsx";
 import { partsText, spyKindText } from "./SpyPlan.tsx";
+import { ScoutGuestsLine } from "./ScoutGuests.tsx"; // stationierte Verbündete im Dossier
+import type { ScoutGuest } from "@tidefront/game-core";
 
 type Counts = Record<string, number>;
 
@@ -122,7 +124,7 @@ export function SabotageReport({ d }: { d: Record<string, unknown> }) {
 }
 
 interface DossierData {
-  scout: { resources: Counts; units: Counts; defenses: Counts; buildings: Counts; protectedPerResource: number };
+  scout: { resources: Counts; units: Counts; defenses: Counts; buildings: Counts; protectedPerResource: number; guests?: ScoutGuest[] };
   research: { levels: Counts; order: { name: string; targetLevel: number; finishesAt: number } | null } | null;
   buildQueue: { buildingId: string; targetLevel: number; finishesAt: number }[];
   trainingQueue: { id: string; count: number; finishesAt: number }[];
@@ -138,6 +140,7 @@ function Dossier({ x }: { x: DossierData }) {
         <div><span className="text-slate-400">Bestände:</span> <CountsLine counts={s.resources} /></div>
         <div><span className="text-slate-400">Einheiten:</span> <CountsLine counts={s.units} /></div>
         <div><span className="text-slate-400">Anlagen:</span> <CountsLine counts={s.defenses} /></div>
+        <ScoutGuestsLine guests={s.guests} />
         <div><span className="text-slate-400">Gebäude:</span> {Object.entries(s.buildings).filter(([, l]) => l > 0).map(([id, l]) => `${label(id)} ${l}`).join(", ") || "–"}</div>
         <div><span className="text-slate-400">Forschung:</span> {x.research?.order ? `${x.research.order.name} Stufe ${x.research.order.targetLevel} bis ${fmtTime(x.research.order.finishesAt)}` : "keine laufende"}</div>
         <div><span className="text-slate-400">Bauschlange:</span> {x.buildQueue.map((o) => `${label(o.buildingId)} ${o.targetLevel} (${fmtTime(o.finishesAt)})`).join(", ") || "leer"}</div>

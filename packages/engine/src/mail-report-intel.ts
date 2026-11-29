@@ -7,7 +7,16 @@ import {
 } from "./mail-report-kit.ts";
 import { nameOf } from "./names.ts";
 
-interface Scout { resources?: Counts; units?: Counts; defenses?: Counts; buildings?: Counts; protectedPerResource?: number; uncertain?: { fog: number; heavy: boolean } }
+interface Scout { resources?: Counts; units?: Counts; defenses?: Counts; buildings?: Counts; protectedPerResource?: number; uncertain?: { fog: number; heavy: boolean }; guests?: { owner: string; units?: Counts; size?: string }[] }
+
+const SIZE: Record<string, string> = { klein: "klein", mittel: "mittel", gross: "groß" };
+
+/** Stationierte Verbündete (seit 29.11.2026): Besitzer und Einheiten bzw. Größenklasse. */
+function guestBlocks(g: Scout["guests"]): MailBlock[] {
+  if (!g) return [];
+  if (g.length === 0) return [{ type: "text", tone: "muted", text: "Stationierte Verbündete: keine." }];
+  return [{ type: "section", title: "Stationierte Verbündete" }, { type: "table", head: ["Besitzer", "Einheiten"], rows: g.map((x) => [x.owner, x.units ? resText(counts(x.units), "–", 20) : `Verband ${SIZE[x.size ?? ""] ?? "?"} (Nebel)`]) }];
+}
 
 /** Lagebild eines Hafens: Kennzahlen, Bestände, Einheiten, Anlagen, Gebäude. */
 export function scoutBlocks(s: Scout, opts: { atMs?: number } = {}): MailBlock[] {
@@ -29,7 +38,7 @@ export function scoutBlocks(s: Scout, opts: { atMs?: number } = {}): MailBlock[]
   blocks.push(rows.length ? { type: "table", head: ["Ressource", "Menge"], rows } : { type: "text", text: "Keine Vorräte.", tone: "muted" });
   const prot = num(s.protectedPerResource);
   if (prot !== null) blocks.push({ type: "text", tone: "muted", text: `Bunkerschutz: ${int(prot)} je Ressource – davon ist nichts zu erbeuten.` });
-  blocks.push(...unitTable("Einheiten", units), ...unitTable("Anlagen", defs, ["Anlage", "Anzahl"]));
+  blocks.push(...unitTable("Einheiten", units), ...unitTable("Anlagen", defs, ["Anlage", "Anzahl"]), ...guestBlocks(s.guests));
   const b = Object.entries(counts(s.buildings)).filter(([, l]) => l > 0).sort((a, c) => c[1] - a[1]);
   if (b.length) blocks.push({ type: "section", title: "Gebäude" }, { type: "table", head: ["Gebäude", "Stufe"], rows: b.map(([id, l]) => [nameOf(id), String(l)]) });
   if (opts.atMs) blocks.push({ type: "text", tone: "muted", text: `Stand der Sichtung: ${dateTime(opts.atMs)}.` });

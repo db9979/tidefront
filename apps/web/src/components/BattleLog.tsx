@@ -48,6 +48,12 @@ const NOTE: Record<string, string> = {
 };
 const hasSubs = (c: Counts) => (c.uboot ?? 0) > 0;
 
+/** Endgültige Verluste einer Seite (Verluste minus Rückkehrer) – nur sie zählen als Kampfpunkte für den Gegner. */
+function netText(o: Outcome): string {
+  const net = Object.entries(o.losses ?? {}).map(([id, n]) => [id, n - (o.returned?.[id] ?? 0)] as const).filter(([, n]) => n > 0);
+  return net.length ? `verliert endgültig ${net.map(([id, n]) => `${fmtNum(n)} ${label(id)}`).join(", ")}` : "verliert nichts endgültig";
+}
+
 function Side({ name, before, after }: { name: string; before: Counts; after: Counts }) {
   const ids = Object.keys(before).filter((id) => (before[id] ?? 0) > 0);
   return (
@@ -188,6 +194,9 @@ export function BattleLog({ b, names, role, protectedPerResource = null, salvage
           <div><dt className="text-ink2 inline">Verluste {names[1]}: </dt><dd className="inline"><UnitChips counts={b.defender.losses} /></dd></div>
           <div><dt className="text-ink2 inline">Lazarett/Reparatur {names[1]}: </dt><dd className="inline"><UnitChips counts={b.defender.returned} /></dd></div>
         </dl>
+        <p className="text-xs text-ink2 mt-2" data-testid="battle-points">
+          Kampfpunkte gibt es nur für endgültige Verluste: {names[1]} {netText(b.defender)}, {names[0]} {netText(b.attacker)}. Rückkehrer aus Lazarett und Reparatur zählen nicht.
+        </p>
       </section>
     </>
   );

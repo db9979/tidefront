@@ -136,6 +136,8 @@ export interface ScoutReport {
   protectedPerResource: number;
   /** Nebel am Ziel (v1.6): Sichtung unsicher, Zahlen gerundet; fehlt bei klarer Sicht. */
   uncertain?: { fog: number; heavy: boolean };
+  /** Stationierte Verbündete am Ziel (scout-guests.ts); fehlt in älteren Berichten. */
+  guests?: import("./scout-guests.ts").ScoutGuest[];
 }
 
 /** Rundet eine Zahl auf `digits` gültige Stellen (Nebel im Lagebild). */
@@ -146,7 +148,7 @@ function roughly(n: number, digits: number): number {
 }
 
 /** Zählung im Nebel: kleine Zahlen auf 5 (dichter Nebel: 10) gerundet, mindestens 1, wenn etwas da ist. */
-function roughCount(n: number, heavy: boolean): number {
+export function roughCount(n: number, heavy: boolean): number {
   if (n <= 0) return 0;
   const step = heavy ? 10 : 5;
   return n < step ? (heavy ? step : n) : Math.round(n / step) * step;
