@@ -1,4 +1,4 @@
-// Hell/Dunkel („Seekarte 2.0“): Wahl Hell, Dunkel oder System (Standard), geräteweit in localStorage „tf-theme“.
+// Hell/Dunkel („Hafenpapier“: Hafenpapier und Nachtpapier): Wahl Hell, Dunkel oder System (Standard), geräteweit in localStorage „tf-theme“.
 // index.html setzt <html data-theme> schon vor dem ersten Bild (kein Flackern); hier wird es bei einer neuen Wahl
 // und bei einem Wechsel der Systemeinstellung nachgezogen, samt <meta name="theme-color"> (Statusleiste).
 import { useSyncExternalStore } from "react";
@@ -7,8 +7,8 @@ export type ThemePref = "light" | "dark" | "system";
 export type Theme = "light" | "dark";
 
 const KEY = "tf-theme";
-/** Farbe der Statusleiste je Modus = Kopfleiste (theme.css --tf-head). */
-export const THEME_COLOR: Record<Theme, string> = { light: "#14243a", dark: "#0a111d" };
+/** Farbe der Statusleiste je Modus = Statusstreifen (theme.css --tf-statusbar). */
+export const THEME_COLOR: Record<Theme, string> = { light: "#1a2230", dark: "#121417" };
 
 const listeners = new Set<() => void>();
 

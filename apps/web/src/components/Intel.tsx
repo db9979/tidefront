@@ -27,7 +27,7 @@ export function SabotageBanner({ base, now }: { base: BaseData; now: number }) {
   const s = base.intel?.sabotage;
   if (!s || s.untilMs <= now) return null;
   return (
-    <div className="rounded-xl bg-red-950 border border-siegel border-l-4 p-3 mb-3 flex gap-3 items-center" role="status">
+    <div className="rounded-xl bg-red-950 border border-siegel border-l-[7px] p-3 mb-3 flex gap-3 items-center" role="status">
       <Icon id="sabotage" size={40} />
       <div className="text-sm">
         <strong className="text-siegel uppercase font-display text-xs">Sabotage: {label(s.target)}</strong>

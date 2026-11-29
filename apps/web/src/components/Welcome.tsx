@@ -38,14 +38,14 @@ export function Welcome({ playerId, onDone }: { playerId: number; onDone: () => 
   };
   return (
     <div className="fixed inset-0 z-50 grid place-items-center p-4 bg-ink/50" style={{ paddingTop: "calc(1rem + var(--tf-safe-top))" }} role="dialog" aria-modal="true">
-      <div className="panel rounded-[6px] border-ink p-5 max-w-sm w-full text-center sheet-in">
+      <div className="panel rounded-[2px] bg-card border border-ink p-5 max-w-sm w-full text-center sheet-in">
         <div className="mx-auto mb-3 w-24 h-24 bg-plate border border-ink grid place-items-center">
           <Icon id={s.icon} size={64} />
         </div>
         <h2 className="font-serif text-2xl mb-2">{s.title}</h2>
         <p className="text-ink2 leading-relaxed">{s.text}</p>
         <div className="flex justify-center gap-1.5 my-4">
-          {SLIDES.map((_, i) => <span key={i} className={`diamond ${i === step ? "bg-siegel" : "bg-rule"}`} />)}
+          {SLIDES.map((_, i) => <span key={i} className={`diamond ${i === step ? "bg-ink" : "bg-rule"}`} />)}
         </div>
         <div className="flex gap-2">
           <Button kind="secondary" className="flex-1 !px-2 !tracking-[0.06em]" onClick={close}>Überspringen</Button>

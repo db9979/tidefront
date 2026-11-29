@@ -1,4 +1,4 @@
-// E-Mail-Vorlagen: tabellenbasiert mit Inline-CSS, hell und dunkel, mit Textversion.
+// E-Mail-Vorlagen (Stil „Hafenpapier“ wie die App): tabellenbasiert mit Inline-CSS, hell und dunkel, mit Textversion.
 // Das Erscheinungsbild hängt nur an MAIL_THEME; ein neues Design ändert hier Farben und Schrift.
 import { blockDarkCss, blockHtml, blockText, type MailBlock } from "./mail-blocks.ts";
 export type { Cell, MailBlock, Tone } from "./mail-blocks.ts";
@@ -6,53 +6,56 @@ export type { Cell, MailBlock, Tone } from "./mail-blocks.ts";
 export const MAIL_THEME = {
   brand: "TIDEFRONT",
   tagline: "Nordatlantik · Mittelmeer",
-  /** Stil „Seekarte“: Papier, marineblaue Tinte, Siegelrot. Schriften nur als Wunsch, Rückfall auf Systemschriften. */
-  font: "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
-  headingFont: "Fraunces, Georgia, 'Times New Roman', serif",
-  radius: "4px",
-  /** Hell */
-  page: "#f4eee1",
-  panel: "#fffdf8",
-  text: "#18273a",
-  muted: "#4f5b69",
-  line: "#d5cab2",
-  header: "#18273a",
-  headerText: "#f4eee1",
-  headerMuted: "#c9cfd6",
+  /** Stil „Hafenpapier“ (wie die App): Papier, Tinte, Haarlinien; Akzentblau für Zeichen, Rot nur für Verlust/Alarm.
+   *  Schriften der App als Wunsch, dahinter web-sichere Rückfälle (Arial, Georgia, Menlo). */
+  font: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+  headingFont: "Newsreader, Georgia, 'Times New Roman', serif",
+  mono: "'JetBrains Mono', Menlo, Consolas, 'Courier New', monospace",
+  radius: "2px",
+  /** Hell (Hafenpapier) */
+  page: "#f5f1e8",
+  panel: "#fffdf7",
+  text: "#1a2230",
+  muted: "#545d6b",
+  line: "#ddd5c4",
+  /** Kopf: Papier mit Tintenlinie (wie die Kopfleiste der App). */
+  header: "#f5f1e8",
+  headerText: "#1a2230",
+  headerMuted: "#545d6b",
   /** Knopf: Tinte mit Papierschrift */
-  accent: "#18273a",
-  accentText: "#f4eee1",
-  /** Siegelrot für Aufzählungszeichen und Kennlinie */
-  seal: "#a8331f",
-  factBg: "#f7f2e7",
-  /** Dunkel (prefers-color-scheme: dark) */
-  darkPage: "#11161d",
-  darkPanel: "#18202a",
-  darkText: "#ede6d6",
-  darkMuted: "#a9b2bd",
-  darkLine: "#2e3946",
-  darkFactBg: "#141b24",
-  darkAccent: "#ede6d6",
-  darkAccentText: "#11161d",
-  darkSeal: "#e58a73",
+  accent: "#1a2230",
+  accentText: "#f5f1e8",
+  /** Akzentblau für Aufzählungszeichen (früher Siegelrot – Rot bleibt dem Alarm vorbehalten). */
+  seal: "#1f4e79",
+  factBg: "#f8f4ec",
+  /** Dunkel (prefers-color-scheme: dark) – „Nachtpapier“ */
+  darkPage: "#121417",
+  darkPanel: "#1a1d21",
+  darkText: "#ece6da",
+  darkMuted: "#a9a397",
+  darkLine: "#30343a",
+  darkFactBg: "#16181b",
+  darkAccent: "#ece6da",
+  darkAccentText: "#121417",
+  darkSeal: "#8db6e0",
   /** Ergebnisfarben (Banner, Kacheln, Zellen): Schrift kräftig, Grund hell getönt; dunkel umgekehrt. */
-  win: "#2d6a3a",
-  winBg: "#e5efe1",
-  loss: "#a8331f",
-  lossBg: "#f7e3dd",
-  warn: "#8a5800",
-  warnBg: "#f8ecd0",
-  infoBg: "#ebeee9",
+  win: "#2c6a4a",
+  winBg: "#e4eee6",
+  loss: "#b3361f",
+  lossBg: "#f8e6e1",
+  warn: "#93441a",
+  warnBg: "#f6e9de",
+  infoBg: "#ede7da",
   /** Abgesetzte Tabellenzeilen. */
-  stripe: "#faf6ed",
-  darkWin: "#9fd3a8",
-  darkWinBg: "#142619",
-  darkLoss: "#f0a08c",
-  darkLossBg: "#2d1612",
-  darkWarn: "#e8c27a",
-  darkWarnBg: "#2a2110",
-  darkInfoBg: "#1a2430",
-  darkStripe: "#1d2733",
+  stripe: "#faf7f0",
+  darkWin: "#8fc9a3",
+  darkWinBg: "#15291d",
+  darkLoss: "#ff8f78",
+  darkLossBg: "#3a1a14",
+  darkWarn: "#f0a070",
+  darkWarnBg: "#2e2016",
+  darkInfoBg: "#1f2226",
+  darkStripe: "#1d2024",
 };
 
 export type MailTheme = typeof MAIL_THEME;
@@ -97,8 +100,8 @@ export function renderMail(c: MailContent, theme: MailTheme = MAIL_THEME): Rende
   const p = (s: string) =>
     `<p class="tf-text" style="margin:0 0 14px 0;font-size:16px;line-height:24px;color:${t.text};">${esc(s)}</p>`;
   const facts = (c.facts ?? []).length
-    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="tf-facts" style="margin:6px 0 18px 0;background:${t.factBg};border:1px solid ${t.line};border-radius:${t.radius};border-collapse:separate;">
-${(c.facts ?? []).map(([k, v], i) => `<tr><td class="tf-muted" style="padding:10px 14px;font-size:13px;color:${t.muted};${i ? `border-top:1px solid ${t.line};` : ""}">${esc(k)}</td><td class="tf-text" align="right" style="padding:10px 14px;font-family:'IBM Plex Mono',Menlo,Consolas,monospace;font-size:15px;font-weight:600;color:${t.text};${i ? `border-top:1px solid ${t.line};` : ""}">${esc(v)}</td></tr>`).join("\n")}
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="tf-facts" style="margin:6px 0 18px 0;border-collapse:collapse;">
+${(c.facts ?? []).map(([k, v]) => `<tr><td class="tf-muted" style="padding:9px 0;font-size:13px;color:${t.muted};border-top:1px solid ${t.line};">${esc(k)}</td><td class="tf-text" align="right" style="padding:9px 0;font-family:${t.mono};font-size:15px;font-weight:600;color:${t.text};border-top:1px solid ${t.line};">${esc(v)}</td></tr>`).join("\n")}
 </table>`
     : "";
   const items = (c.items ?? []).length
@@ -109,7 +112,7 @@ ${(c.items ?? []).map((s) => `<tr><td width="18" valign="top" class="tf-seal" st
   const blocks = (c.blocks ?? []).map((b) => blockHtml(b, t)).filter(Boolean).join("\n");
   const button = c.button
     ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 6px 0;"><tr><td class="tf-btn" style="border-radius:${t.radius};background:${t.accent};">
-<a href="${esc(c.button.url)}" class="tf-btn-a" style="display:inline-block;padding:14px 26px;font-size:14px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:${t.accentText};text-decoration:none;border-radius:${t.radius};font-family:${t.font};">${esc(c.button.label)}</a>
+<a href="${esc(c.button.url)}" class="tf-btn-a" style="display:inline-block;padding:15px 26px;font-size:16px;line-height:20px;font-weight:600;color:${t.accentText};text-decoration:none;border-radius:${t.radius};font-family:${t.font};">${esc(c.button.label)}</a>
 </td></tr></table>`
     : "";
   const link = c.link
@@ -129,12 +132,13 @@ ${(c.items ?? []).map((s) => `<tr><td width="18" valign="top" class="tf-seal" st
 @media (prefers-color-scheme: dark){
  .tf-page{background:${t.darkPage}!important;} .tf-panel{background:${t.darkPanel}!important;}
  .tf-text{color:${t.darkText}!important;} .tf-muted{color:${t.darkMuted}!important;}
- .tf-facts{background:${t.darkFactBg}!important;border-color:${t.darkLine}!important;} .tf-facts td{border-color:${t.darkLine}!important;}
+ .tf-head{background:${t.darkPage}!important;} .tf-head-ink{color:${t.darkText}!important;} .tf-head-muted{color:${t.darkMuted}!important;}
+ .tf-ink-rule{border-color:${t.darkText}!important;} .tf-facts td{border-color:${t.darkLine}!important;}
  .tf-btn{background:${t.darkAccent}!important;} .tf-btn-a{color:${t.darkAccentText}!important;} .tf-seal{color:${t.darkSeal}!important;}
- .tf-panel{border-color:${t.darkLine}!important;}
+ .tf-panel{border-color:${t.darkLine}!important;border-top-color:${t.darkText}!important;}
  ${blockDarkCss(t)}
 }
-@media only screen and (max-width:620px){ .tf-wrap{width:100%!important;} .tf-pad{padding:20px 16px!important;} .tf-h1{font-size:22px!important;line-height:28px!important;} }
+@media only screen and (max-width:620px){ .tf-wrap{width:100%!important;} .tf-pad{padding:20px 16px!important;} .tf-h1{font-size:24px!important;line-height:29px!important;} }
 @media only screen and (max-width:480px){ .tf-tag{display:none!important;} }
 </style></head>
 <body class="tf-page" style="margin:0;padding:0;background:${t.page};font-family:${t.font};">
@@ -142,13 +146,12 @@ ${(c.items ?? []).map((s) => `<tr><td width="18" valign="top" class="tf-seal" st
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="tf-page" style="background:${t.page};">
 <tr><td align="center" style="padding:24px 12px;">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" class="tf-wrap" style="width:600px;max-width:600px;">
-<tr><td style="background:${t.header};border-radius:${t.radius} ${t.radius} 0 0;padding:18px 28px;font-family:${t.font};">
-<span style="font-family:${t.headingFont};font-size:19px;font-weight:600;letter-spacing:5px;color:${t.headerText};">${esc(t.brand)}</span>
-<span class="tf-tag" style="font-size:12px;color:${t.headerMuted};padding-left:10px;">${esc(t.tagline)}</span>
+<tr><td class="tf-head" style="background:${t.header};padding:6px 4px 12px 4px;font-family:${t.font};">
+<span class="tf-head-ink" style="font-family:${t.headingFont};font-size:22px;font-weight:600;letter-spacing:5px;color:${t.headerText};">${esc(t.brand)}</span>
+<span class="tf-tag tf-head-muted" style="font-size:12px;color:${t.headerMuted};padding-left:10px;">${esc(t.tagline)}</span>
 </td></tr>
-<tr><td style="background:${t.header};padding:0 28px 12px 28px;font-size:0;line-height:0;"><div style="border-top:3px double ${t.headerText};opacity:0.55;">&nbsp;</div></td></tr>
-<tr><td class="tf-panel tf-pad" style="background:${t.panel};padding:28px;border:1px solid ${t.line};border-top:0;border-left:4px solid ${t.seal};border-radius:0 0 ${t.radius} ${t.radius};font-family:${t.font};">
-<h1 class="tf-text tf-h1" style="margin:0 0 14px 0;font-family:${t.headingFont};font-size:25px;line-height:31px;font-weight:600;color:${t.text};">${esc(c.heading)}</h1>
+<tr><td class="tf-panel tf-pad" style="background:${t.panel};padding:26px 28px 28px 28px;border:1px solid ${t.line};border-top:2px solid ${t.text};border-radius:0;font-family:${t.font};">
+<h1 class="tf-text tf-h1" style="margin:0 0 14px 0;font-family:${t.headingFont};font-size:28px;line-height:33px;font-weight:600;letter-spacing:-0.2px;color:${t.text};">${esc(c.heading)}</h1>
 ${c.paragraphs.map(p).join("\n")}
 ${blocks}
 ${facts}

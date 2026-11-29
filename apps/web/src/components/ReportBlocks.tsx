@@ -106,7 +106,7 @@ function Block({ b }: { b: ReportBlock }) {
     case "list":
       return (
         <ul className="my-1.5 space-y-1 text-[13px]">
-          {b.items.map((t, i) => <li key={i} className="flex gap-2"><span className="diamond bg-siegel mt-1.5 shrink-0" /><span className="min-w-0 break-words">{t}</span></li>)}
+          {b.items.map((t, i) => <li key={i} className="flex gap-2"><span className="diamond bg-ink mt-1.5 shrink-0" /><span className="min-w-0 break-words">{t}</span></li>)}
         </ul>
       );
     case "text": return <p className={`text-[14px] my-1.5 break-words ${b.tone ? TONE_TEXT[b.tone] : ""} ${b.tone === "muted" ? "text-[13px]" : "font-serif"}`}>{b.text}</p>;

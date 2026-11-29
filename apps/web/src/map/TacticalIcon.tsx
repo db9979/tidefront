@@ -60,13 +60,13 @@ export function TacticalIcon({ kind, level = 1, size = 28 }: { kind: TacticalKin
           {level >= 6 && <polygon points="0,-16 16,0 0,16 -16,0" fill="none" stroke={SIEGEL} strokeWidth="1.2" />}
           <polygon points="0,-13 13,0 0,13 -13,0" fill={SIEGEL} />
           <polygon points="0,-9 9,0 0,9 -9,0" fill="none" stroke={PAPER} strokeWidth="0.8" />
-          <text x="0" y="3.5" textAnchor="middle" fontSize={roman.length > 2 ? 7.5 : 9.5} fontFamily="Fraunces, Georgia, serif" fontWeight="600" fill={PAPER}>{roman}</text>
+          <text x="0" y="3.5" textAnchor="middle" fontSize={roman.length > 2 ? 7.5 : 9.5} fontFamily="Newsreader, Georgia, serif" fontWeight="600" fill={PAPER}>{roman}</text>
         </>
       )}
       {kind === "nestEmpty" && (
         <>
           <polygon points="0,-13 13,0 0,13 -13,0" fill="none" stroke="var(--tf-art-luft)" strokeWidth="1.4" strokeDasharray="3 3" />
-          <text x="0" y="3.5" textAnchor="middle" fontSize="9" fontFamily="Fraunces, Georgia, serif" fontWeight="600" fill="var(--tf-art-luft)">{roman}</text>
+          <text x="0" y="3.5" textAnchor="middle" fontSize="9" fontFamily="Newsreader, Georgia, serif" fontWeight="600" fill="var(--tf-art-luft)">{roman}</text>
         </>
       )}
       {kind === "wreck" && (

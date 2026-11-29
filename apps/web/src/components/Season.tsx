@@ -54,7 +54,7 @@ export function SeasonEndBanner({ onOpen }: { onOpen: () => void }) {
   const s = q.data?.season;
   if (!s || s.endsAtMs - now >= 3 * DAY) return null;
   return (
-    <button type="button" onClick={onOpen} className="tap w-full text-left rounded-xl p-3 mb-3 border border-siegel border-l-4 bg-red-950 text-sm">
+    <button type="button" onClick={onOpen} className="tap w-full text-left p-3 mb-3 border-y border-rule border-l-[7px] border-l-warn bg-inset text-sm">
       <strong>Saison {s.number} endet {remaining(s.endsAtMs, now).replace("noch ", "in ")}.</strong>{" "}
       <span className="text-slate-300">Danach wird die Welt zurückgesetzt. Zur Saison →</span>
     </button>

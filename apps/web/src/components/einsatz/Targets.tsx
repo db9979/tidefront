@@ -83,7 +83,7 @@ function NestMark({ level }: { level: number | null }) {
   return (
     <svg viewBox="-17 -17 34 34" width={38} height={38} aria-hidden="true" className="shrink-0">
       <polygon points="0,-13 13,0 0,13 -13,0" fill="none" stroke="var(--tf-siegel)" strokeWidth="1.6" strokeDasharray="3 2.5" />
-      <text x="0" y="3.5" textAnchor="middle" fontSize="10" fontFamily="Fraunces, Georgia, serif" fontWeight="600" fill="var(--tf-siegel)">?</text>
+      <text x="0" y="3.5" textAnchor="middle" fontSize="10" fontFamily="Newsreader, Georgia, serif" fontWeight="600" fill="var(--tf-siegel)">?</text>
     </svg>
   );
 }

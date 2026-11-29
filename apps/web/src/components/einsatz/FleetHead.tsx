@@ -20,7 +20,7 @@ export function FleetHead({ base, balance, onPlan, onTrain }: { base: BaseData; 
         <h2 className="font-display text-[11px] uppercase text-ink2 tracking-[0.16em]">Einheiten daheim</h2>
         <span className="flex items-center gap-1.5 text-xs text-ink2" aria-label={`Missionsplätze ${used} von ${slots} belegt`} title="Missionsplätze">
           <span aria-hidden="true" className="tracking-[0.15em] text-[13px] leading-none">
-            {Array.from({ length: slots }, (_, i) => <span key={i} className={i < used ? "text-siegel" : "text-ink2"}>{i < used ? "●" : "○"}</span>)}
+            {Array.from({ length: slots }, (_, i) => <span key={i} className={i < used ? "text-accent-ink" : "text-ink2"}>{i < used ? "●" : "○"}</span>)}
           </span>
           <span className="mono">{used}/{slots}</span>
         </span>

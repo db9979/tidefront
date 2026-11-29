@@ -62,12 +62,12 @@ export function Card({ title, children, right, collapsible, summary, storageKey,
 }) {
   const [stored, setOpen] = useStoredOpen(collapsible ? storageKey : undefined, defaultOpen);
   const open = !collapsible || stored;
-  // Seekarte 2.0: Kartentitel in Fraunces (18 px), Karte mit 6 px Radius und feiner Linie.
+  // Hafenpapier: Rubrik statt Kasten – Newsreader-Titel (21 px) über einer 2-px-Tintenlinie, Inhalt offen auf dem Papier.
   const h2 = "tf-h2 flex items-center gap-2 min-w-0";
   return (
-    <section id={id} className="panel rounded-xl p-3 mb-3">
+    <section id={id} className={`tf-card ${title === undefined ? "tf-card-plain" : ""}`}>
       {title !== undefined && (collapsible ? (
-        <div className={`flex items-start justify-between gap-2 ${open ? "mb-2" : ""}`}>
+        <div className={`tf-rubric flex items-start justify-between gap-2 ${open ? "" : "!mb-0"}`}>
           <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="tap -my-2 py-2 flex-1 min-w-0 text-left">
             <h2 className={h2}>{title}<span aria-hidden className="ml-auto text-ink2 text-[13px] leading-none font-sans">{open ? "▴" : "▾"}</span></h2>
             {!open && summary !== undefined && <div className="mt-1 text-sm text-ink normal-case tracking-normal font-sans">{summary}</div>}
@@ -75,7 +75,7 @@ export function Card({ title, children, right, collapsible, summary, storageKey,
           {right}
         </div>
       ) : (
-        <div className="flex items-center justify-between mb-2 gap-2">
+        <div className="tf-rubric flex items-end justify-between gap-2">
           <h2 className={h2}>{title}</h2>
           {right}
         </div>
@@ -96,8 +96,8 @@ const KIND: Record<BtnKind, string> = {
 /** Zurück-Knopf der Kopfzeilen: bricht nie um, mit Pfeil. */
 export function BackButton({ onClick, label = "Zurück" }: { onClick: () => void; label?: string }) {
   return (
-    <button type="button" onClick={onClick} className="tap shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-lg px-3 btn-secondary text-[13px]">
-      <span aria-hidden="true" className="text-base leading-none -mt-px">‹</span>{label}
+    <button type="button" onClick={onClick} className="tap shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded-lg pl-1 pr-3 text-ink font-medium text-[15px]">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>{label}
     </button>
   );
 }
@@ -284,16 +284,16 @@ export function Sheet({ open, onClose, title, icon, children }: { open: boolean;
     // Desktop (ab 1024 px, Navigationsumbau): rechte Schublade über der Seitenleiste statt mittig unten.
     <div className="fixed inset-0 z-50 flex items-end justify-center lg:items-stretch lg:justify-end text-ink font-sans" role="dialog" aria-modal="true">
       <button type="button" aria-label="Schließen" className="absolute inset-0 bg-[var(--tf-scrim)]" onClick={onClose} />
-      <div ref={panel} className="sheet-in relative w-full max-w-xl max-h-[88vh] overflow-y-auto rounded-t-[16px] bg-card border-t-2 border-ink shadow-[0_-10px_30px_var(--tf-shadow)] px-4 pb-4 lg:max-w-[540px] lg:max-h-none lg:h-full lg:rounded-none lg:border-t-0 lg:border-l-2 lg:pt-[var(--tf-safe-top)]" style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom))" }}>
+      <div ref={panel} className="sheet-in relative w-full max-w-xl max-h-[88vh] overflow-y-auto rounded-t-[12px] bg-card border-t-2 border-ink shadow-[0_-10px_30px_var(--tf-shadow)] px-4 pb-4 lg:max-w-[540px] lg:max-h-none lg:h-full lg:rounded-none lg:border-t-0 lg:border-l-2 lg:pt-[var(--tf-safe-top)]" style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom))" }}>
         <div className="sticky top-0 z-10 bg-card -mx-4 px-4 touch-none select-none" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
           {/* Zeigertippen erledigt onUp (Zeiger ist eingefangen); onClick nur für Tastatur (detail 0). */}
           <button type="button" data-grip aria-label="Blatt schließen (oder nach unten ziehen)" onClick={(e) => e.detail === 0 && onClose()} className="flex items-center justify-center mx-auto h-11 w-28 cursor-grab">
             <span className="block h-1 w-10 rounded-full bg-rule" />
           </button>
-          <div className="flex items-center gap-3 mb-3 pb-2">
+          <div className="flex items-center gap-3 mb-3 pb-2 border-b border-rule">
             {icon}
-            <h2 className="font-serif font-bold text-[22px] leading-tight flex-1 min-w-0">{title}</h2>
-            <button type="button" data-close className="tap rounded-2xl border border-rule text-ink text-base" onClick={onClose} aria-label="Schließen">✕</button>
+            <h2 className="font-serif font-semibold text-[24px] leading-[1.15] tracking-[-0.01em] flex-1 min-w-0">{title}</h2>
+            <button type="button" data-close className="tap rounded-[2px] text-ink text-base" onClick={onClose} aria-label="Schließen">✕</button>
           </div>
         </div>
         {children}
@@ -316,13 +316,13 @@ export function StatTable({ rows }: { rows: [string, string][] }) {
   );
 }
 
-/** Fortschrittsbalken mit Streifen, solange er läuft. */
+/** Fortschrittsbalken (Hafenpapier: 3 px, Tinte auf Bahn; Farbe nur, wo sie etwas bedeutet). */
 export function Bar({ value, tone = "sea" }: { value: number; tone?: "sea" | "brass" | "red" | "green" }) {
-  const color = { sea: "bg-accent", brass: "bg-brass", red: "bg-siegel", green: "bg-moos" }[tone];
+  const color = { sea: "bg-ink", brass: "bg-accent", red: "bg-siegel", green: "bg-moos" }[tone];
   const v = Math.max(0, Math.min(1, value));
   return (
-    <div className="h-[5px] w-full tf-track">
-      <div className={`h-full ${color} ${v > 0 && v < 1 ? "stripes" : ""}`} style={{ width: `${v * 100}%` }} />
+    <div className="h-[3px] w-full tf-track">
+      <div className={`h-full ${color}`} style={{ width: `${v * 100}%` }} />
     </div>
   );
 }
@@ -335,7 +335,8 @@ export function Badge({ children, tone = "slate" }: { children: ReactNode; tone?
     red: "border-siegel text-siegel",
     sea: "border-see text-see",
   }[tone];
-  return <span className={`inline-flex items-center border bg-card px-1.5 py-0.5 rounded text-[11px] font-display uppercase tracking-[0.08em] ${c}`}>{children}</span>;
+  // Hafenpapier: Rubrikmarke ohne Kasten-Grund – Versalien, feine Linie in der Zustandsfarbe.
+  return <span className={`inline-flex items-center border px-1.5 py-0.5 rounded-[2px] text-[11px] font-display font-bold uppercase tracking-[0.08em] ${c}`}>{children}</span>;
 }
 
 /** Ressourcen als Symbol und Zahl. */
@@ -370,7 +371,7 @@ function segId(aria: string): string {
 }
 
 /**
- * Ebene 1 der zwei Umschalter-Bauformen (Ebene 2: FilterChips). Segment-Schalter (Unterreiter) im Muster von Meldungen: klebt oben, rote Linie unter dem gewählten.
+ * Ebene 1 der zwei Umschalter-Bauformen (Ebene 2: FilterChips). Segment-Schalter (Unterreiter) im Muster von Meldungen: klebt oben, Newsreader, Tintenlinie unter dem gewählten.
  * Wahl wird mit storageKey geräteweit gemerkt (useSegment). Barrierefrei als Tabs: Pfeiltasten (←/→, Pos1/Ende)
  * wechseln, nur der gewählte Reiter liegt in der Tab-Reihenfolge; den Inhalt in <SegmentPanel label=…> legen.
  */
@@ -392,10 +393,10 @@ export function Segments<T extends string>({ items, value, onChange, label: aria
         {items.map((t) => (
           <button key={t.id} id={`${id}-${t.id}`} type="button" role="tab" aria-selected={value === t.id} aria-controls={controls ? `${id}-panel` : undefined}
             tabIndex={value === t.id ? 0 : -1} onClick={() => onChange(t.id)} onKeyDown={onKey}
-            className={`tap flex-auto shrink-0 px-3 whitespace-nowrap text-[15px] font-serif flex items-center justify-center gap-1.5 border-b-2 -mb-px ${value === t.id ? "border-accent text-ink font-bold" : "border-transparent text-ink2"}`}>
+            className={`tap flex-auto shrink-0 px-3 whitespace-nowrap text-[17px] font-serif flex items-center justify-center gap-1.5 border-b-2 -mb-px ${value === t.id ? "border-ink text-ink" : "border-transparent text-ink2 !font-medium"}`}>
             <span>{t.label}</span>
-            {!!t.badge && t.dot && <><span aria-hidden="true" data-testid="seg-dot" className="shrink-0 w-2 h-2 rounded-full bg-siegel" /><span className="sr-only">, {t.badge} neu</span></>}
-            {!!t.badge && !t.dot && <span className="shrink-0 min-w-5 h-5 px-1 rounded-full bg-siegel text-on-strong text-[11px] font-sans mono grid place-items-center">{t.badge}</span>}
+            {!!t.badge && t.dot && <><span aria-hidden="true" data-testid="seg-dot" className="shrink-0 w-2 h-2 rounded-full bg-accent" /><span className="sr-only">, {t.badge} neu</span></>}
+            {!!t.badge && !t.dot && <span className="shrink-0 min-w-5 h-5 px-1.5 rounded-full bg-accent text-on-accent text-[11px] mono grid place-items-center">{t.badge}</span>}
           </button>
         ))}
       </HScroll>

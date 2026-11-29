@@ -22,7 +22,7 @@ export interface MapNaval {
   rules?: { mines: { fieldRadiusKm: number } | null };
 }
 
-const SERIF = "Fraunces, Georgia, 'Times New Roman', serif";
+const SERIF = "Newsreader, Georgia, 'Times New Roman', serif";
 
 
 function tag(text: string, color: number, y: number): Container {

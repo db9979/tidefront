@@ -32,7 +32,7 @@ export function BlockadeBanner() {
   const now = useCountdownNow(b?.endsAtMs);
   if (!b || b.endsAtMs <= now) return null; // abgelaufen: ausblenden, bis die nächste Abfrage kommt
   return (
-    <div className="rounded-[3px] bg-card border border-siegel border-l-4 p-3 mb-3 flex gap-3 items-start" role="status">
+    <div className="rounded-[3px] bg-card border border-siegel border-l-[7px] p-3 mb-3 flex gap-3 items-start" role="status">
       <Icon id="blockade" size={40} />
       <div className="text-sm">
         <div className="font-display uppercase text-siegel text-[12px] tracking-wider">Hafen blockiert bis {fmtTime(b.endsAtMs)} · noch {fmtDuration(b.endsAtMs - now)}</div>
@@ -48,7 +48,7 @@ export function MineWarning({ col, row, units }: { col: number; row: number; uni
   const ships = Object.entries(units).some(([id, n]) => n > 0 && !["abfangjaeger", "jagdbomber", "aufklaerungsdrohne"].includes(id));
   if (!q.data || q.data.length === 0 || !ships) return null;
   return (
-    <div className="rounded-[3px] border border-siegel border-l-4 bg-card p-2 mb-3 text-sm flex gap-2 items-start" role="alert">
+    <div className="rounded-[3px] border border-siegel border-l-[7px] bg-card p-2 mb-3 text-sm flex gap-2 items-start" role="alert">
       <Icon id="mine" size={28} />
       <div>
         <strong className="text-siegel">Minen auf der Route:</strong> {q.data.length} bekanntes Feld{q.data.length === 1 ? "" : "er"} ({q.data.map((f) => `Stärke ${f.strength}, ${f.owner}`).join("; ")}).

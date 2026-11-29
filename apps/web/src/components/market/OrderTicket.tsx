@@ -125,8 +125,8 @@ export function OrderTicket({ r, cfg, nowMs, ctx, base, initial }: { r: MarketRe
       <div className="grid grid-cols-2 gap-2 mb-3" role="radiogroup" aria-label="Richtung">
         {(["buy", "sell"] as const).map((s) => {
           const on = side === s;
-          const tone = s === "buy" ? "bg-moos border-moos" : "bg-siegel border-siegel";
-          const ring = s === "buy" ? "border-moos text-moos" : "border-siegel text-siegel";
+          const tone = s === "buy" ? "bg-moos border-moos" : "bg-ink border-ink"; // Hafenpapier: Rot nur für Alarm
+          const ring = s === "buy" ? "border-moos text-moos" : "border-ink text-ink";
           return (
             <button key={s} type="button" role="radio" aria-checked={on} onClick={() => setSide(s)}
               className={`tap h-14 rounded-lg border-2 font-display uppercase text-[15px] flex items-center justify-center gap-2 ${on ? `${tone} text-on-strong shadow-[0_2px_0_var(--color-ink)]` : `bg-card ${ring}`}`}>
@@ -189,7 +189,7 @@ export function OrderTicket({ r, cfg, nowMs, ctx, base, initial }: { r: MarketRe
       <button
         type="button"
         // UX 0.43 (B-1): ohne ausführbare Order kein farbiger Kaufknopf – grauer Umriss mit dem Grund („Erst verkaufen“).
-        className={`tap w-full h-12 rounded-lg font-display uppercase text-[14px] disabled:opacity-45 ${blocked ? "bg-card text-ink2 border border-rule" : `text-on-strong shadow-[0_2px_0_var(--color-ink)] ${buy ? "bg-moos" : "bg-siegel"}`}`}
+        className={`tap w-full h-12 rounded-lg font-display uppercase text-[14px] disabled:opacity-45 ${blocked ? "bg-card text-ink2 border border-rule" : `text-on-strong shadow-[0_2px_0_var(--color-ink)] ${buy ? "bg-moos" : "bg-ink"}`}`}
         // Gesperrt mit bekanntem Grund: Antippen klappt „Was hilft?“ auf statt nichts zu tun.
         disabled={(!q || blocked || exec.busy) && !(blocked && firstWhy)}
         aria-disabled={blocked && !!firstWhy}

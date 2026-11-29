@@ -20,7 +20,7 @@ const STEP = 3;
 const REDRAW_MS = 15 * 60000;
 const CLOUD = 0x8c96a3;
 const FOG = 0xdfe8ee;
-const SERIF = "Fraunces, Georgia, serif";
+const SERIF = "Newsreader, Georgia, serif";
 /** Ab diesem Zoom werden betroffene Felder einzeln gezeichnet (Sturm, Nebel, Wolken, Windfahnen). */
 const HEX_FROM = 0.42;
 /** Schilder T/H nur für Systeme ab dieser Stärke (sonst zu viele schwache Systeme). */

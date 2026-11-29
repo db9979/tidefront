@@ -68,7 +68,7 @@ export function WeatherChip({ at, wb, now, radar }: { at: Hex; wb: WeatherBalanc
       aria-expanded={open}
       aria-label={`Wetter am Hafen: ${skyOf(w, wb)}, Wind ${beaufort(w.wind)} Beaufort`}
       title={open ? undefined : "Wetter am Hafen – antippen für Wirkung"}
-      className={`${MAP_CHIP} text-left flex items-center gap-1.5 ${open ? "px-2 py-1 max-w-[240px]" : "px-2"} ${w.storm ? "border-siegel border-l-4" : "border-ink"}`}
+      className={`${MAP_CHIP} text-left flex items-center gap-1.5 ${open ? "px-2 py-1 max-w-[240px]" : "px-2"} ${w.storm ? "border-siegel border-l-[7px]" : "border-ink"}`}
     >
       <span className={`inline-block tf-mv tf-wx-${iconOf(w, wb)}`}><Icon id={iconOf(w, wb)} size={open ? 24 : 20} /></span>
       {open ? (

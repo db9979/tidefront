@@ -60,7 +60,7 @@ interface Group { lead: string; keys: string[]; entries: StackEntry[]; badge: Co
 function chip(text: string): { badge: Container; inner: Container; hw: number } {
   const badge = new Container();
   const inner = new Container();
-  const t = new Text({ text, style: { fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, fontWeight: "700", fill: PAPER } });
+  const t = new Text({ text, style: { fontFamily: "'JetBrains Mono', monospace", fontSize: 10, fontWeight: "700", fill: PAPER } });
   t.resolution = TEXT_RESOLUTION;
   t.anchor.set(0.5);
   const w = Math.max(16, t.width + 8);

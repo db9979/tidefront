@@ -45,7 +45,7 @@ export function ProgressChip({ onOpen }: { onOpen: () => void }) {
     <button type="button" onClick={onOpen} data-testid="progress-chip" title="Saison öffnen"
       aria-label={`${text} – Saison öffnen`}
       className="tap shrink-0 self-center rounded-2xl border border-ink2 px-3 h-10 text-[13px] whitespace-nowrap flex items-center gap-1.5">
-      {/* Seekarte 2.0: Rang-Chip – Platz in Fraunces, Rest leise. */}
+      {/* Seekarte 2.0: Rang-Chip – Platz in Newsreader, Rest leise. */}
       <span className="font-serif font-bold text-[14px]">Platz {p.rank} von {p.of}</span>
       <span className="text-ink2 hidden xl:inline">{text.split(" · ").slice(1).map((t) => `· ${t}`).join(" ")}</span>
       <span className="text-ink2 xl:hidden">{p.day !== null ? `· Tag ${p.day}/${p.days}` : ""}</span>

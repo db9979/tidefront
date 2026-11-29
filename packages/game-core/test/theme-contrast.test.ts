@@ -1,4 +1,4 @@
-// Seekarte 2.0: Kontrast der Design-Tokens (apps/web/src/theme.css) in hell und dunkel – Schrift ≥ 4,5:1 auf allen
+// Hafenpapier (V1): Kontrast der Design-Tokens (apps/web/src/theme.css) in hell und dunkel – Schrift ≥ 4,5:1 auf allen
 // Flächen, auf denen sie steht (WCAG 2.1 AA). Liest die Datei direkt, damit Werte und Prüfung nicht auseinanderlaufen.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -30,17 +30,18 @@ const dark = { ...light, ...block(':root[data-theme="dark"]') };
 /** Schrift-Token → Flächen, auf denen es als Text vorkommt. */
 const TEXT_ON: [string, string[]][] = [
   ["ink", ["paper", "card", "inset", "track", "field", "plate", "nav-sel", "moos-bg", "siegel-bg"]],
-  ["ink2", ["paper", "card", "inset", "field", "plate", "moos-bg"]],
-  ["accent-ink", ["paper", "card", "inset", "nav-sel"]],
+  ["ink2", ["paper", "card", "inset", "track", "field", "plate", "nav-sel", "moos-bg"]],
+  ["accent-ink", ["paper", "card", "inset", "track", "nav-sel"]],
   ["see", ["paper", "card", "inset"]],
   ["siegel", ["paper", "card", "inset", "siegel-bg"]],
   ["siegel-ink", ["siegel-bg"]],
   ["moos", ["paper", "card", "inset", "moos-bg"]],
   ["messing", ["paper", "card", "inset"]],
-  ["warn-ink", ["paper", "card"]],
+  ["warn-ink", ["paper", "card", "inset"]],
   ["on-accent", ["accent"]],
   ["on-strong", ["siegel", "moos"]],
   ["head-ink", ["head", "head-track"]],
+  ["head-muted", ["head-track"]],
   ["head-muted", ["head"]],
   ["head-good", ["head"]],
   ["head-alarm", ["head"]],
@@ -49,7 +50,7 @@ const TEXT_ON: [string, string[]][] = [
 ];
 
 for (const [mode, t] of [["hell", light], ["dunkel", dark]] as const) {
-  test(`Seekarte 2.0 ${mode}: Schrift-Tokens ≥ 4,5:1`, () => {
+  test(`Hafenpapier ${mode}: Schrift-Tokens ≥ 4,5:1`, () => {
     const low: string[] = [];
     for (const [fg, bgs] of TEXT_ON) for (const bg of bgs) {
       assert.ok(t[fg] && t[bg], `${fg}/${bg} fehlt`);

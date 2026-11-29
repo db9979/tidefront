@@ -2,7 +2,8 @@
 
 @import "./theme.css";
 
-/* Stil „Seekarte 2.0“: helles Papier bzw. Nachtkarte, Marinetinte, Akzentblau für Handlung, Siegelrot für Alarm.
+/* Stil „Hafenpapier“ (Entwurf V1): ruhige Logbuch-/Zeitungsseite – Papier bzw. Nachtpapier, Tinte, Haarlinien statt
+   Kästen, Akzentblau für Handlung, Rot nur für Alarm. Newsreader (Überschriften), Inter (Text), JetBrains Mono (Zahlen).
    Alle Farbklassen zeigen auf die Tokens aus theme.css (hell/dunkel) – die alten Namen (navy, slate, sea, brass,
    red, emerald …) bleiben als Schlüssel bestehen, damit alle Bildschirme mitziehen. navy = Papiertöne, slate = Tinte. */
 @theme inline {
@@ -85,15 +86,15 @@
 }
 
 @theme {
-  /* Kartenformen 2.0: 6 px für Karten und Knöpfe, 8 px für große Knöpfe und Bildfelder. */
-  --radius-lg: 6px;
-  --radius-xl: 6px;
-  --radius-2xl: 8px;
-  --radius-3xl: 16px;
-  --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
-  --font-display: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* Hafenpapier: fast eckig – 2 px für Knöpfe und Felder, 3 px für Bildfelder, 12 px nur für die Blattkante. */
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --radius-2xl: 3px;
+  --radius-3xl: 12px;
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-display: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
 html, body, #root { height: 100%; }
@@ -101,7 +102,7 @@ html, body, #root { height: 100%; }
    Bildschirme (mit und ohne Kopfleiste), der feste Streifen färbt den Bereich wie die Kopfleiste. */
 :root { --tf-safe-top: env(safe-area-inset-top, 0px); } /* E2E simuliert die Notch über diese Variable */
 #root { box-sizing: border-box; padding-top: var(--tf-safe-top); }
-.tf-statusbar { position: fixed; top: 0; left: 0; right: 0; height: var(--tf-safe-top); background: var(--tf-head); z-index: 70; pointer-events: none; }
+.tf-statusbar { position: fixed; top: 0; left: 0; right: 0; height: var(--tf-safe-top); background: var(--tf-statusbar); z-index: 70; pointer-events: none; }
 /* Safari (iPhone) vergrößert Schrift sonst eigenmächtig, etwa im Querformat – dann laufen Texte über den Rand. */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
@@ -115,7 +116,7 @@ body {
   overflow-wrap: break-word;
   -webkit-hyphens: auto;
   hyphens: auto;
-  /* Seekarte 2.0: glatte Flächen statt Papierfaser. */
+  /* Hafenpapier: glatte Papierfläche. */
   background-color: var(--tf-paper);
   line-height: 1.45;
 }
@@ -134,67 +135,82 @@ input, select, textarea { color: var(--color-ink); }
 :focus-visible { outline: 2px solid var(--tf-accent); outline-offset: 2px; }
 .tap { min-height: 44px; min-width: 44px; }
 
-/* Beschriftungen in Versalien: Plex Sans halbfett, gesperrt (wie die Legende einer Seekarte). */
-.font-display { font-family: var(--font-display); font-weight: 600; letter-spacing: 0.1em; }
-/* Titel in Fraunces, normale Schreibung. */
+/* Versal-Beschriftung (Entwurf: Inter 11 px, gesperrt 0,08 em) – Rubrikzeilen wie „BESETZEN“, „LAGE“. */
+.font-display { font-family: var(--font-display); font-weight: 600; letter-spacing: 0.08em; }
+/* Titel in Newsreader, normale Schreibung. */
 .font-serif, h1.font-display, h2.font-display.text-lg, h2.font-display.text-xl {
-  font-family: var(--font-serif); font-weight: 600; letter-spacing: -0.005em; text-transform: none;
+  font-family: var(--font-serif); font-weight: 600; letter-spacing: -0.01em; text-transform: none;
 }
-/* Abschnittstitel 2.0 (Karten, Lage-Gruppen): Fraunces 18 px, Tinte. */
-.tf-h2 { font-family: var(--font-serif); font-weight: 600; font-size: 18px; line-height: 1.25; letter-spacing: -0.005em; color: var(--tf-ink); text-transform: none; }
+/* Abschnittstitel (Karten, Lage-Gruppen): Newsreader 21 px, Tinte – darunter die Tintenlinie der Rubrik (.tf-rubric). */
+.tf-h2 { font-family: var(--font-serif); font-weight: 600; font-size: 21px; line-height: 1.2; letter-spacing: -0.01em; color: var(--tf-ink); text-transform: none; }
 /* Zentral für alle Bildschirme: Abschnittstitel, die noch als kleine Versal-Beschriftung (h2.font-display.uppercase)
-   gesetzt sind, erscheinen als Fraunces-Titel; Knöpfe in normaler Schreibung statt Versalien. */
-h2.font-display.uppercase { font-family: var(--font-serif); font-size: 18px; font-weight: 600; line-height: 1.25; letter-spacing: -0.005em; text-transform: none; color: var(--tf-ink); }
-button.font-display.uppercase { font-family: var(--font-sans); text-transform: none; letter-spacing: 0.02em; font-weight: 600; }
+   gesetzt sind, erscheinen als Newsreader-Titel; Knöpfe in normaler Schreibung statt Versalien. */
+h2.font-display.uppercase { font-family: var(--font-serif); font-size: 19px; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; text-transform: none; color: var(--tf-ink); }
+button.font-display.uppercase { font-family: var(--font-sans); text-transform: none; letter-spacing: 0.01em; font-weight: 600; }
 /* Kleine Versal-Beschriftung (JETZT, STUFE 2, KOSTEN AUSBAU). */
-.tf-label { font-family: var(--font-sans); font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--tf-ink2); }
-/* Große Kennzahl (Gebäudeblatt). */
-.tf-figure { font-family: var(--font-mono); font-weight: 500; font-size: 22px; line-height: 1.2; }
-.mono { font-family: var(--font-mono); font-weight: 500; }
+.tf-label { font-family: var(--font-sans); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tf-ink2); }
+/* Große Kennzahl (Gebäudeblatt, Restzeit). */
+.tf-figure { font-family: var(--font-mono); font-weight: 600; font-size: 24px; line-height: 1.15; letter-spacing: -0.02em; }
+.mono { font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums; }
 
-/* Fläche: Karte (6 px, feine Linie). */
-.panel { background: var(--tf-card); border: 1px solid var(--tf-rule); }
-/* Kopf eines Panels: feste Tintenlinie oben (2.0: 2 px statt doppelt). */
+/* Haarlinien statt Kästen: .panel ist eine offene Fläche zwischen zwei Haarlinien (kein Rahmen, kein Grund).
+   In @layer components, damit Zustandsstreifen (border-l-4 + Farbe) und andere Hilfsklassen sie überschreiben. */
+@layer components {
+  .panel { background: transparent; border-style: solid; border-color: var(--tf-rule); border-width: 1px 0; }
+}
+/* Karte (ui.tsx Card): Rubrik – Newsreader-Titel über einer 2-px-Tintenlinie, darunter offener Inhalt. */
+.tf-card { margin-bottom: 20px; }
+.tf-card-plain { border-top: 1px solid var(--tf-rule); padding-top: 12px; }
+.tf-rubric { border-bottom: 2px solid var(--tf-ink); padding-bottom: 6px; margin-bottom: 10px; }
+/* Kopf eines Abschnitts: Tintenlinie. */
 .brass-edge { border-top: 2px solid var(--tf-ink); }
 .rule-double { border-bottom: 2px solid var(--tf-ink); }
-/* Knöpfe 2.0: Akzent gefüllt, Umriss in Akzent, leise mit feiner Linie; halbfett, normale Schreibung. */
-.btn-primary { background: var(--tf-accent); color: var(--tf-on-accent); border: 1px solid var(--tf-accent); font-weight: 600; }
-.btn-primary:active { filter: brightness(0.9); }
+/* Knöpfe: Hauptknopf Tinte gefüllt (Entwurf „Auf der Karte zeigen“), Umriss in Tinte, leise mit Haarlinie; 2 px Ecken. */
+.btn-primary { background: var(--tf-ink); color: var(--tf-paper); border: 1px solid var(--tf-ink); font-weight: 600; }
+.btn-primary:active { filter: brightness(0.85); }
 .btn-danger { background: var(--tf-siegel); color: var(--tf-on-strong); border: 1px solid var(--tf-siegel); font-weight: 600; }
 .btn-danger:active { filter: brightness(0.9); }
-.btn-secondary { background: transparent; color: var(--tf-accent-ink); border: 1px solid var(--tf-accent); font-weight: 600; }
+.btn-secondary { background: transparent; color: var(--tf-ink); border: 1px solid var(--tf-ink); font-weight: 600; }
 .btn-secondary:active { background: var(--tf-inset); }
-/* Leiser Knopf (Nebenaktionen wie „alle zeigen“, „ändern“): Rahmen statt unterstrichenem Link. */
-.btn-quiet { background: var(--tf-card); color: var(--tf-ink); border: 1px solid var(--tf-rule); }
+/* Leiser Knopf (Nebenaktionen wie „alle zeigen“, „ändern“): Akzentschrift auf Haarlinie. */
+.btn-quiet { background: transparent; color: var(--tf-accent-ink); border: 1px solid var(--tf-rule); font-weight: 600; }
 .btn-quiet:active { background: var(--tf-inset); }
 .field { background: var(--tf-field); border: 1px solid var(--tf-rule2); color: var(--tf-ink); }
-.field:focus { border-color: var(--tf-accent); }
+.field:focus { border-color: var(--tf-ink); }
 select.field, select { background-color: var(--tf-field); color: var(--tf-ink); }
 /* Gepunkteter Trenner zwischen Zeilen einer Karte. */
 .tf-dots { border-top: 1px dotted var(--tf-rule2); }
-/* Fortschrittsbalken 2.0: 5 px, gerundet, Bahn in track. */
-.tf-track { background: var(--tf-track); border-radius: 3px; overflow: hidden; }
-/* Hinweiszeile mit Messinglinie links (Gezeit, Ausbaubild). */
+/* Fortschrittsbalken: 3 px, eckig, Bahn in track (Entwurf). */
+.tf-track { background: var(--tf-track); overflow: hidden; }
+/* Hinweiszeile mit Linie links (Gezeit, Ausbaubild). */
 .tf-note { border-left: 3px solid var(--tf-brass); padding-left: 10px; }
+/* Zustandsstreifen (Entwurf: 7 px links) – voll, schraffiert (Rückfahrt) oder als Rahmen (Hinfahrt). */
+.tf-stripe { width: 7px; align-self: stretch; flex: none; }
+.tf-stripe-hatch { background-image: repeating-linear-gradient(135deg, var(--tf-accent) 0 3px, transparent 3px 6px); }
+.tf-stripe-frame { box-shadow: inset 0 0 0 2px var(--tf-accent); }
+/* Ladung als Raster (Spaltensatz): Zahl oben, Name klein darunter, Haarlinie darüber. */
+.tf-cargo { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 0 10px; }
+.tf-cargo > * { border-top: 1px solid var(--tf-rule); padding-top: 6px; }
 
 @keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--tf-siegel) 45%, transparent); } 100% { box-shadow: 0 0 0 8px transparent; } }
 .pulse { animation: pulse-ring 2s ease-out infinite; }
 @keyframes slide-up { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 .sheet-in { animation: slide-up 220ms cubic-bezier(0.2, 0.7, 0.2, 1); }
-/* Laufender Fortschritt: schräge Schraffur. */
-.stripes { background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--tf-card) 35%, transparent) 0 2px, transparent 2px 6px); }
+/* Laufender Fortschritt: leise schräge Schraffur. */
+.stripes { background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--tf-card) 22%, transparent) 0 2px, transparent 2px 6px); }
 .hatch { background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--tf-ink) 16%, transparent) 0 1px, transparent 1px 4px); }
-/* Hervorgehobene Kachel: innerer Seeblau-Rahmen. */
-.reticle { position: relative; box-shadow: inset 0 0 0 1px var(--tf-accent); border-color: var(--tf-accent) !important; }
+/* Hervorgehobene Kachel: innerer Tintenrahmen. */
+.reticle { position: relative; box-shadow: inset 0 0 0 1px var(--tf-ink); border-color: var(--tf-ink) !important; }
 .reticle::before, .reticle::after { content: none; }
 /* Raute als Aufzählungszeichen (Logbuch). */
 .diamond { width: 9px; height: 9px; transform: rotate(45deg); display: inline-block; flex: none; }
 
 
-/* Börse: Tickerband (Tinte mit Papierschrift), Kurstafel und Kurszettel. */
-.ticker { background: var(--tf-head); color: var(--tf-head-ink); }
-.ticker-up { color: var(--tf-head-good); }
-.ticker-down { color: var(--tf-head-alarm); }
+/* Börse: Kurszeile auf Papier zwischen Haarlinien (Entwurf: „BÖRSE Treibstoff 1,74 ▼ −0,5 % 24 h“), Kursrichtung per Pfeil;
+   steigend Grün, fallend Warnorange (Rot bleibt dem Alarm vorbehalten). Kurstafel und Kurszettel. */
+.ticker { background: var(--tf-paper); color: var(--tf-ink); }
+.ticker-up { color: var(--tf-moos); }
+.ticker-down { color: var(--tf-warn-ink); }
 .ticker-track { display: flex; width: max-content; animation: ticker-run 38s linear infinite; }
 .ticker:hover .ticker-track, .ticker:focus-within .ticker-track { animation-play-state: paused; }
 @keyframes ticker-run { from { transform: translateX(0); } to { transform: translateX(-50%); } }

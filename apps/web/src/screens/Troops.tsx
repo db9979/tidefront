@@ -83,7 +83,7 @@ function ResearchButton({ base, now, onOpen }: { base: BaseData; now: number; on
       <Icon id="forschungsamt" size={22} />
       <span className="font-display uppercase text-[12px] tracking-[0.1em]">Forschung</span>
       {o && <span className="mono text-[11px] text-ink2">{o.finishesAt <= now ? "fertig" : fmtDuration(o.finishesAt - now)}</span>}
-      {r.pendingChoice && <span className="absolute -top-1.5 -right-1.5 w-4 h-4 rotate-45 bg-siegel" title="Durchbruch: Belohnung wählen" />}
+      {r.pendingChoice && <span className="absolute -top-1.5 -right-1.5 w-4 h-4 rotate-45 bg-accent" title="Durchbruch: Belohnung wählen" />}
     </button>
   );
 }

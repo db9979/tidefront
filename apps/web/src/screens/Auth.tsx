@@ -131,7 +131,7 @@ export function AuthScreen() {
     <div className="min-h-full flex flex-col justify-center p-5 max-w-sm mx-auto">
       <img src="/icon.svg" alt="" className="w-20 h-20 mx-auto mb-4 rounded-[18px] border border-rule" />
       <h1 className="font-serif !text-[38px] text-center !tracking-[0.18em] mb-1">TIDEFRONT</h1>
-      <div className="flex items-center gap-2 mx-8 mb-2" aria-hidden="true"><i className="flex-1 border-t-2 border-ink" /><span className="diamond bg-siegel" /><i className="flex-1 border-t-2 border-ink" /></div>
+      <div className="flex items-center gap-2 mx-8 mb-2" aria-hidden="true"><i className="flex-1 border-t-2 border-ink" /><span className="diamond bg-ink" /><i className="flex-1 border-t-2 border-ink" /></div>
       <p className="text-center text-ink2 mb-8 font-serif italic">Seekrieg auf Nordatlantik und Mittelmeer</p>
       <div className="grid grid-cols-2 mb-4 rounded-[3px] overflow-hidden border border-ink">
         {(["login", "register"] as const).map((m) => (
@@ -149,7 +149,7 @@ export function AuthScreen() {
         <form onSubmit={submit}>
           {mode === "register" && inviterName && (
             <div className="rounded-[3px] border border-ink bg-card px-3 py-2 mb-4 flex items-center gap-2" role="status">
-              <span className="diamond bg-siegel shrink-0" aria-hidden="true" />
+              <span className="diamond bg-ink shrink-0" aria-hidden="true" />
               <span className="text-sm">Eingeladen von <strong>{inviterName}</strong>. Wähle einen Namen und ein Passwort.</span>
             </div>
           )}

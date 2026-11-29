@@ -149,7 +149,7 @@ export function buildIntelLayer(intel: MapIntel, clip: () => Graphics, allRings:
       dashedV(lines, sat.next.x0, 40, 30);
       dashedV(lines, sat.next.x1, 40, 30);
       lines.stroke({ color: sat.type === "radar" ? SEE : INK, width: 1.2, pixelLine: true, alpha: 0.5 });
-      const t = new Text({ text: `Überflug ${clock(sat.next.atMs)}`, style: { fontFamily: "'IBM Plex Mono', monospace", fontSize: HEX_SIZE_KM * 0.6, fill: INK } });
+      const t = new Text({ text: `Überflug ${clock(sat.next.atMs)}`, style: { fontFamily: "'JetBrains Mono', monospace", fontSize: HEX_SIZE_KM * 0.6, fill: INK } });
       t.alpha = 0.7;
       t.anchor.set(0.5, 0);
       t.position.set((sat.next.x0 + sat.next.x1) / 2, HEX_SIZE_KM * 0.4);
@@ -192,7 +192,7 @@ export function fleetArrow(f: MapFleetIn): Container {
   arrow.poly([0, -10 * k, 6 * k, 6 * k, 0, 2.5 * k, -6 * k, 6 * k]).fill({ color });
   arrow.rotation = (f.heading * Math.PI) / 180;
   c.addChild(g, arrow);
-  const t = new Text({ text: `${SIZE_LETTER[f.size] ?? "?"}${f.submerged ? "·U" : ""}`, style: { fontFamily: "'IBM Plex Mono', monospace", fontSize: 8, fill: INK, fontWeight: "600" } });
+  const t = new Text({ text: `${SIZE_LETTER[f.size] ?? "?"}${f.submerged ? "·U" : ""}`, style: { fontFamily: "'JetBrains Mono', monospace", fontSize: 8, fill: INK, fontWeight: "600" } });
   t.resolution = TEXT_RESOLUTION;
   t.anchor.set(0.5, 0);
   t.position.set(0, 12 * k);
@@ -272,7 +272,7 @@ export function buildMarkLayer(marks: { col: number; row: number }[], loop: bool
   }
   pts.forEach((p, i) => {
     g.circle(p.x, p.y, HEX_SIZE_KM * 0.55).fill({ color: PAPER, alpha: 0.95 }).stroke({ color: SIEGEL, width: 4 });
-    const t = new Text({ text: String(i + 1), style: { fontFamily: "'IBM Plex Mono', monospace", fontSize: HEX_SIZE_KM * 0.7, fill: SIEGEL, fontWeight: "700" } });
+    const t = new Text({ text: String(i + 1), style: { fontFamily: "'JetBrains Mono', monospace", fontSize: HEX_SIZE_KM * 0.7, fill: SIEGEL, fontWeight: "700" } });
     t.anchor.set(0.5);
     t.position.set(p.x, p.y);
     root.addChild(t);

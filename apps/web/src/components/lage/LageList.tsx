@@ -21,7 +21,7 @@ export function clockOf(ms: number, nowMs: number): string {
 /** Gruppe mit Kopf; action steht rechts in der Kopfzeile (z. B. „Alle abholen“, UX 0.43 A1). */
 export function LageGroup({ title, count, testId, action, tone, children }: { title: string; count?: number; testId: string; action?: ReactNode; tone?: "alarm"; children: ReactNode }) {
   return (
-    // Seekarte 2.0: Karte mit Fraunces-Titel; Alarm als rot umrandete Alarmkarte auf zartem Rot (Entwurf S5Lage).
+    // Seekarte 2.0: Karte mit Newsreader-Titel; Alarm als rot umrandete Alarmkarte auf zartem Rot (Entwurf S5Lage).
     <section className={`rounded-xl p-3 mb-3 ${tone === "alarm" ? "border-2 border-siegel bg-siegel-bg" : "panel"}`} data-testid={testId} aria-label={title}>
       <div className="flex items-center gap-2 mb-1 min-h-10">
         <h2 className={`tf-h2 flex items-baseline gap-2 flex-1 min-w-0 ${tone === "alarm" ? "!text-siegel" : ""}`}>
@@ -45,7 +45,7 @@ export function LageLine({ row, nowMs, onJump, onTap, past, unread }: { row: Lag
       <span className="shrink-0 mt-0.5"><Icon id={row.icon} size={24} /></span>
       <span className="flex-1 min-w-0">
         <span className={`block text-[14px] leading-snug ${alarm ? "text-siegel font-semibold" : good ? "text-moos font-semibold" : ""} ${unread ? "font-semibold" : ""}`}>
-          {unread && <span className="inline-block w-2 h-2 rounded-full bg-siegel mr-1.5 align-middle" aria-label="neu" />}
+          {unread && <span className="inline-block w-2 h-2 rounded-full bg-accent mr-1.5 align-middle" aria-label="neu" />}
           <span data-lage-text>{fillTimes(row.text, row.subAt, (ms) => fmtTime(ms, nowMs))}</span>
         </span>
         {row.sub && <span className="block text-xs text-ink2 truncate">{fillTimes(row.sub, row.subAt, (ms) => fmtTime(ms, nowMs))}</span>}

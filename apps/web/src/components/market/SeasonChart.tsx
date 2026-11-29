@@ -91,11 +91,11 @@ export function SeasonChart({ r, nowMs, span }: { r: MarketRes; nowMs: number; s
         <path d={`${line((p) => p.p)} L${x(nowMs)},${H - B} L${x(from)},${H - B} Z`} fill={color} opacity="0.08" />
         <path d={line((p) => p.p)} fill="none" stroke={color} strokeWidth="1.8" strokeLinejoin="round" />
         <circle cx={x(nowMs)} cy={y(r.price)} r="3.5" fill={color} stroke="var(--tf-field)" strokeWidth="1.5" />
-        {yt.filter((v) => Math.abs(y(v) - y(r.price)) > 12).map((v) => <text key={v} x={W - R + 4} y={y(v) + 3} fontSize="9" fill="var(--tf-ink2)" fontFamily="IBM Plex Mono">{fmtNum(v, hi - lo < 0.04 ? 3 : 2)}</text>)}
+        {yt.filter((v) => Math.abs(y(v) - y(r.price)) > 12).map((v) => <text key={v} x={W - R + 4} y={y(v) + 3} fontSize="9" fill="var(--tf-ink2)" fontFamily="JetBrains Mono">{fmtNum(v, hi - lo < 0.04 ? 3 : 2)}</text>)}
         <rect x={W - R + 1} y={y(r.price) - 8} width={R - 2} height="16" fill={color} />
-        <text x={W - R + 4} y={y(r.price) + 3.5} fontSize="10" fill="var(--tf-field)" fontFamily="IBM Plex Mono" fontWeight="600">{fmtNum(r.price, 2)}</text>
+        <text x={W - R + 4} y={y(r.price) + 3.5} fontSize="10" fill="var(--tf-field)" fontFamily="JetBrains Mono" fontWeight="600">{fmtNum(r.price, 2)}</text>
         <line x1={L} x2={W - R} y1={H - B} y2={H - B} stroke="var(--tf-ink)" strokeWidth="1" />
-        {xt.map((k) => <text key={k} x={x(k)} y={H - 8} fontSize="9" fill="var(--tf-ink2)" textAnchor="middle" fontFamily="IBM Plex Mono">{day(k)}</text>)}
+        {xt.map((k) => <text key={k} x={x(k)} y={H - 8} fontSize="9" fill="var(--tf-ink2)" textAnchor="middle" fontFamily="JetBrains Mono">{day(k)}</text>)}
       </svg>
       <ul className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-ink2 mt-1.5" aria-hidden="true">
         <li className="flex items-center gap-1"><i className="inline-block w-4 border-t-2" style={{ borderColor: color }} /> Kurs (Stundenschluss)</li>

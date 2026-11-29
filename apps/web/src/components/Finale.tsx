@@ -79,7 +79,7 @@ export function FinaleBanner({ e, onMap }: { e: WorldEventInfo; onMap: () => voi
   const f = e.finale!;
   const announced = e.status === "announced";
   return (
-    <button type="button" onClick={onMap} data-testid="finale-banner" className="tap w-full text-left rounded-xl bg-red-950 border border-siegel border-l-4 p-3 text-sm">
+    <button type="button" onClick={onMap} data-testid="finale-banner" className="tap w-full text-left rounded-xl bg-red-950 border border-siegel border-l-[7px] p-3 text-sm">
       <strong className="text-siegel uppercase font-display text-xs">Saisonfinale: Kartell-Armada {announced ? "angekündigt" : "vor der Küste"}</strong>
       <div className="font-serif text-lg leading-tight">
         {announced ? <>erscheint in <span className="mono">{fmtDuration(e.activeAtMs - now)}</span></> : <>zieht ab in <span className="mono">{fmtDuration(e.endsAtMs - now)}</span></>}

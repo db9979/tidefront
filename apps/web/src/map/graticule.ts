@@ -9,7 +9,7 @@ import { fmtLat, fmtLon } from "./coords.ts";
 import { INK, MUTED, PAPER } from "./symbols.ts";
 
 const LON_MIN = -90, LON_MAX = 50, LAT_MIN = 20, LAT_MAX = 76;
-const style = () => ({ fontFamily: "'IBM Plex Mono', ui-monospace, Menlo, monospace", fontSize: 9.5, fill: MUTED, fontWeight: "500" as const });
+const style = () => ({ fontFamily: "'JetBrains Mono', ui-monospace, Menlo, monospace", fontSize: 9.5, fill: MUTED, fontWeight: "500" as const });
 const STEPS = [5, 10, 20];
 /** Mindestabstand der Beschriftungen in Bildschirm-Pixeln (Länge: Textbreite plus Luft). */
 const MIN_LON_PX = 62;

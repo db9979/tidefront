@@ -6,6 +6,7 @@ import { errorText, failText } from "../lib/names.ts";
 import { fmtTime } from "../lib/time.ts";
 import { Button, ErrorLine, Loading, Sheet } from "../ui.tsx";
 import { Icon } from "../icons.tsx";
+import { LineIcon } from "../components/LineIcon.tsx";
 import { useNav } from "../lib/nav.ts"; // UX-0.43 C3: Leerzustand mit Handlung
 
 type Msg = Outputs["social"]["messages"]["inbox"][number];
@@ -49,19 +50,19 @@ export function MessagesScreen({ setCompose }: { setCompose: (d: Draft) => void 
 
   return (
     <div>
-      <div className="flex items-center gap-2 mb-3">
-        <div className="flex rounded-lg bg-navy-950/70 p-0.5 flex-1" role="tablist">
+      <div className="flex items-center gap-2 mb-3 border-b border-rule">
+        <div className="flex gap-5 flex-1" role="tablist">
           {(["inbox", "sent"] as const).map((b) => (
             <button key={b} type="button" role="tab" aria-selected={box === b} onClick={() => setBox(b)}
-              className={`tap flex-1 rounded-md text-sm font-semibold ${box === b ? "bg-accent text-on-accent" : "text-slate-400"}`}>
+              className={`tap -mb-px border-b-2 font-serif text-[17px] ${box === b ? "border-ink text-ink" : "border-transparent text-ink2 !font-medium"}`}>
               {b === "inbox" ? "Posteingang" : "Gesendet"}
             </button>
           ))}
         </div>
-        <Button kind="secondary" onClick={() => setCompose({ to: null, subject: "", body: "" })}>Neu</Button>
+        <Button kind="secondary" className="mb-1.5" onClick={() => setCompose({ to: null, subject: "", body: "" })}>Neu</Button>
       </div>
       {!list.data ? <Loading /> : list.data.length === 0 ? (
-        <div className="panel rounded-xl p-4 text-center text-slate-300 text-sm" data-testid="post-empty">
+        <div className="panel p-4 text-center text-ink2 text-sm" data-testid="post-empty">
           <Icon id="nav-bericht" size={40} className="mx-auto mb-1.5" />
           {box === "inbox" ? "Noch keine Post. Schreib Mitspielern – sie stehen unter Meldungen → Saison → Wertung." : "Du hast noch nichts gesendet."}
           <div className="flex flex-wrap justify-center gap-2 mt-3">
@@ -70,19 +71,20 @@ export function MessagesScreen({ setCompose }: { setCompose: (d: Draft) => void 
           </div>
         </div>
       ) : (
-        <ul className="space-y-2">
+        <ul>
           {list.data.map((m) => (
-            <li key={m.id}>
+            <li key={m.id} className="border-b border-rule">
+              {/* Hafenpapier: Logbuch-Eintrag – ungelesen mit Akzentstreifen links (7 px) und fettem Absender. */}
               <button type="button" onClick={() => void show(m)}
-                className={`tap w-full text-left panel rounded-xl p-3 border-l-4 ${box === "inbox" && !m.read ? "!border-l-sea-400" : "!border-l-transparent"}`}>
-                <div className="flex justify-between gap-2 text-sm">
-                  <strong className={`min-w-0 truncate ${box === "inbox" && !m.read ? "text-ink font-bold" : "text-slate-300"}`}>
+                className={`tap w-full text-left py-3 pl-3 pr-1 border-l-[7px] ${box === "inbox" && !m.read ? "border-l-accent" : "border-l-transparent"}`}>
+                <div className="flex justify-between gap-2 text-[13px]">
+                  <strong className={`min-w-0 truncate ${box === "inbox" && !m.read ? "text-ink font-bold" : "text-ink2 font-medium"}`}>
                     {box === "sent" ? "an " : ""}{m.other?.name ?? SYSTEM}
                   </strong>
-                  <span className="text-xs text-slate-400 shrink-0 tabular-nums">{fmtTime(m.atMs)}</span>
+                  <span className="text-xs text-ink2 shrink-0 mono">{fmtTime(m.atMs)}</span>
                 </div>
-                <div className="text-sm truncate">{m.subject ?? <span className="text-slate-400">(ohne Betreff)</span>}</div>
-                <div className="text-xs text-slate-400 truncate">{m.body}</div>
+                <div className="font-serif font-medium text-[18px] leading-snug truncate mt-0.5">{m.subject ?? <span className="text-ink2">(ohne Betreff)</span>}</div>
+                <div className="text-[13px] text-ink2 truncate">{m.body}</div>
                 {box === "sent" && <div className="text-[11px] text-slate-500">{m.read ? "gelesen" : "ungelesen"}</div>}
               </button>
             </li>
@@ -92,12 +94,14 @@ export function MessagesScreen({ setCompose }: { setCompose: (d: Draft) => void 
       <Sheet open={open !== null} onClose={() => setOpen(null)} title={open?.subject ?? "(ohne Betreff)"} icon={<Icon id="nav-bericht" size={28} />}>
         {open && (
           <>
-            <p className="text-xs text-slate-400 mb-3">
-              {box === "inbox" ? "von" : "an"} <strong className="text-slate-200">{open.other?.name ?? SYSTEM}</strong> · {fmtTime(open.atMs)}
+            {/* Hafenpapier (Entwurf V1-Meldung): Absender und Zeit, Tintenlinie, Text in Newsreader, Hauptknopf in Tinte. */}
+            <p className="text-[13px] text-ink2 mb-4">
+              {box === "inbox" ? "von" : "an"} <strong className="text-ink font-semibold">{open.other?.name ?? SYSTEM}</strong> · <span className="mono">{fmtTime(open.atMs)}</span>
             </p>
-            <p className="text-sm whitespace-pre-wrap break-words mb-4">{open.body}</p>
+            <div className="h-[2px] bg-ink mb-4" aria-hidden="true" />
+            <p className="font-serif !font-normal text-[19px] leading-[1.5] whitespace-pre-wrap break-words mb-5">{open.body}</p>
             {!open.other && fieldOf(open.body) && (
-              <Button kind="secondary" className="w-full mb-2" onClick={() => { setOpen(null); nav.go({ to: "map", ...fieldOf(open.body)! }); }}>Auf der Karte zeigen</Button>
+              <Button className="w-full mb-2 min-h-[52px] inline-flex items-center justify-center gap-2 text-[16px]" onClick={() => { setOpen(null); nav.go({ to: "map", ...fieldOf(open.body)! }); }}><LineIcon id="pin" size={18} />Auf der Karte zeigen</Button>
             )}
             {open.other && (
               <Button className="w-full" onClick={() => reply(open)}>{box === "inbox" ? "Antworten" : "Noch einmal schreiben"}</Button>

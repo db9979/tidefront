@@ -40,7 +40,7 @@ import { buildFleetLayer, buildIntelLayer, buildMarkLayer, buildPostLayer, type 
 export type { MapMission };
 
 /** Kartenschriften vor dem ersten Zeichnen laden (Pixi rastert Text über das Canvas). */
-const FONTS = ["600 12px Fraunces", "italic 600 12px Fraunces", "600 12px 'IBM Plex Sans'", "500 10px 'IBM Plex Mono'"];
+const FONTS = ["600 12px Newsreader", "italic 600 12px Newsreader", "600 12px Inter", "500 10px 'JetBrains Mono'"];
 const fontsReady = () => Promise.all(FONTS.map((f) => document.fonts?.load(f))).catch(() => undefined);
 
 export interface HexMapProps {

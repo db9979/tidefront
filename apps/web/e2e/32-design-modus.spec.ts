@@ -1,11 +1,11 @@
-// Seekarte 2.0 – Hell/Dunkel: Standard folgt der Systemeinstellung (prefers-color-scheme), Einstellungen → Spiel →
+// Hafenpapier – Hell/Dunkel (Hafenpapier/Nachtpapier): Standard folgt der Systemeinstellung (prefers-color-scheme), Einstellungen → Spiel →
 // „Darstellung“ wählt fest Hell/Dunkel/Wie System (localStorage „tf-theme“), Modus steht vor dem ersten Bild fest
 // (kein Flackern: <html data-theme> ist gesetzt, bevor <body> existiert, und wechselt danach nicht), theme-color passt.
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures.ts";
 
-const HEAD = { light: "#14243a", dark: "#0a111d" };
-const BG = { light: "rgb(244, 239, 228)", dark: "rgb(14, 23, 38)" };
+const HEAD = { light: "#1a2230", dark: "#121417" }; // theme-color = Statusstreifen (theme.css --tf-statusbar)
+const BG = { light: "rgb(245, 241, 232)", dark: "rgb(18, 20, 23)" };
 
 /** Merkt den Modus beim Einhängen von <body> und zählt spätere Wechsel von data-theme (Flackern). */
 async function watchFirstPaint(page: Page) {
@@ -84,14 +84,14 @@ test.describe("System hell", () => {
     await page.emulateMedia({ colorScheme: "light" });
     await expectMode(page, "light");
 
-    // Fest „Dunkel“: bleibt dunkel, auch wenn das System hell ist; Kopfleiste hat in beiden Modi ihren dunklen Streifen.
+    // Fest „Dunkel“: bleibt dunkel, auch wenn das System hell ist; die Kopfleiste trägt das Nachtpapier.
     await page.getByRole("button", { name: "Menü", exact: true }).click();
     await page.getByRole("dialog").getByRole("button", { name: /^Einstellungen/ }).click();
     await page.getByRole("radiogroup", { name: "Darstellung" }).getByRole("radio", { name: "Dunkel" }).click();
     await expectMode(page, "dark");
     await page.emulateMedia({ colorScheme: "light" });
     await expectMode(page, "dark");
-    expect(await page.evaluate(() => getComputedStyle(document.querySelector("header")!).backgroundColor)).toBe("rgb(10, 17, 29)");
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector("header")!).backgroundColor)).toBe("rgb(18, 20, 23)");
 
     // Anmeldeseite (ohne Spielstand) folgt der Wahl ebenso.
     await page.context().clearCookies();

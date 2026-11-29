@@ -56,7 +56,7 @@ export function FirstSteps({ base, onGuide }: { base: BaseData; onGuide: (a: Gui
   const a = nextAction(current, base, g.nestTarget);
   const building = a.kind === "building" && base.buildQueue.some((o) => o.buildingId === a.id);
   return (
-    <section className="panel rounded-xl p-3.5 mb-3 border-l-4 border-see" aria-label="Erste Schritte" data-testid="lage-first-steps">
+    <section className="panel p-3.5 mb-3 border-l-[7px] border-l-accent" aria-label="Erste Schritte" data-testid="lage-first-steps">
       <div className="flex items-center gap-2 mb-1.5">
         <h2 className="tf-h2 flex-1">Erste Schritte</h2>
         <span className="mono text-xs text-ink2" data-testid="first-steps-count">{done}/{WIN_COUNT} bis zum ersten Sieg</span>

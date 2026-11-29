@@ -64,9 +64,9 @@ export function MeldungenScreen(props: {
               <div role="tablist" aria-label="Saison" className="flex flex-wrap gap-1.5 mb-3">
                 {INNER.map((t) => (
                   <button key={t.id} type="button" role="tab" aria-selected={inner === t.id} onClick={() => setSub(t.id)}
-                    className={`tap rounded-full border px-3.5 text-[13px] font-serif flex items-center justify-center gap-1.5 ${inner === t.id ? "border-ink bg-card text-ink" : "border-rule text-ink2"}`}>
+                    className={`tap rounded-[2px] border px-3.5 text-[13px] font-semibold flex items-center justify-center gap-1.5 ${inner === t.id ? "border-ink bg-ink text-paper" : "border-rule text-ink2"}`}>
                     {t.label}
-                    {t.id === "erfolge" && erfolge > 0 && <span className="w-2 h-2 rounded-full bg-siegel" aria-label={`${erfolge} abholbereit`} />}
+                    {t.id === "erfolge" && erfolge > 0 && <span className="w-2 h-2 rounded-full bg-accent" aria-label={`${erfolge} abholbereit`} />}
                   </button>
                 ))}
               </div>

@@ -92,7 +92,7 @@ function PressureIcon() {
     <svg width="34" height="18" viewBox="0 0 34 18" aria-hidden="true">
       <ellipse cx="17" cy="9" rx="15" ry="7.5" fill="none" stroke="var(--tf-art-ink)" strokeOpacity={0.5} strokeWidth={1} />
       <ellipse cx="17" cy="9" rx="9" ry="4.5" fill="none" stroke="var(--tf-art-ink)" strokeOpacity={0.5} strokeWidth={1} />
-      <text x="17" y="12.5" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--tf-art-siegel)" fontFamily="Fraunces, Georgia, serif">T</text>
+      <text x="17" y="12.5" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--tf-art-siegel)" fontFamily="Newsreader, Georgia, serif">T</text>
     </svg>
   );
 }
@@ -147,7 +147,7 @@ function UnknownNest() {
   return (
     <svg width="22" height="22" viewBox="-12 -12 24 24" aria-hidden="true">
       <polygon points="0,-10 10,0 0,10 -10,0" fill="var(--tf-art-paper)" stroke="var(--tf-art-ink)" strokeOpacity={0.7} strokeWidth={1.2} />
-      <text x="0" y="3.5" textAnchor="middle" fontSize="10" fontWeight="600" fill="var(--tf-art-ink)" fontFamily="Fraunces, Georgia, serif">?</text>
+      <text x="0" y="3.5" textAnchor="middle" fontSize="10" fontWeight="600" fill="var(--tf-art-ink)" fontFamily="Newsreader, Georgia, serif">?</text>
     </svg>
   );
 }
@@ -157,7 +157,7 @@ function FleetArrow() {
     <svg width="24" height="26" viewBox="-12 -12 24 26" aria-hidden="true">
       <circle r="10" fill="var(--tf-art-paper)" stroke="var(--tf-art-ink)" strokeWidth={1.2} />
       <polygon points="0,-8 5,5 0,2 -5,5" fill="var(--tf-art-ink)" transform="rotate(45)" />
-      <text x="0" y="13" textAnchor="middle" fontSize="7" fontWeight="600" fill="var(--tf-art-ink)" fontFamily="'IBM Plex Mono', monospace">M</text>
+      <text x="0" y="13" textAnchor="middle" fontSize="7" fontWeight="600" fill="var(--tf-art-ink)" fontFamily="'JetBrains Mono', monospace">M</text>
     </svg>
   );
 }
@@ -167,7 +167,7 @@ export function UnknownNestMark({ size = 24 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="-13 -13 26 26" aria-hidden="true">
       <path d="M0 -12 L12 0 L0 12 L-12 0 Z" fill="var(--tf-art-paper)" fillOpacity={0.85} stroke="var(--tf-art-ink)" strokeOpacity={0.7} strokeWidth={1.2} />
-      <text x="0" y="4" textAnchor="middle" fontSize="11" fontFamily="Fraunces, serif" fontWeight="600" fill="var(--tf-art-ink)">?</text>
+      <text x="0" y="4" textAnchor="middle" fontSize="11" fontFamily="Newsreader, serif" fontWeight="600" fill="var(--tf-art-ink)">?</text>
     </svg>
   );
 }

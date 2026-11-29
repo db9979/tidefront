@@ -7,22 +7,22 @@ import type { Theme } from "../lib/theme.ts";
 
 // Karte 2 / „Seekarte 2.0“: Farben folgen hell/dunkel (lib/theme-map.ts). Veränderliche Exporte (live bindings):
 // setMapTheme() setzt sie, bevor die Karte (neu) aufgebaut wird; alle Zeichenfunktionen lesen sie beim Zeichnen.
-export let INK = 0x14243a;
-export let PAPER = 0xfffaf0;
-export let SIEGEL = 0xa8321f;
-export let SEE = 0x1e3a5f;
+export let INK = 0x1a2230;
+export let PAPER = 0xfffdf7;
+export let SIEGEL = 0xb3361f;
+export let SEE = 0x1f4e79;
 /** Gedämpfte Schrift und Konturen (unbekannt, verlassen, Gradnetz). */
-export let MUTED = 0x4a5568;
+export let MUTED = 0x545d6b;
 /** Hof um Schrift und Routen in Meeresfarbe. */
-export let HALO = 0xd6e3e6;
-export let SEA_LABEL = 0x4f6f7c;
-export let LAND_LABEL = 0x7a6c4f;
-export let BRASS = 0xa37f2c;
+export let HALO = 0xd8e2e2;
+export let SEA_LABEL = 0x4a6470;
+export let LAND_LABEL = 0x6c6250;
+export let BRASS = 0x8f6f2e;
 /** Farben für Verbände: Hinfahrt Siegelrot, Rückfahrt Tinte. Namen bleiben für ältere Aufrufer. */
 export let FRIEND = SIEGEL;
 export let NEUTRAL = SEE;
 export let HOSTILE = SIEGEL;
-const SERIF = "Fraunces, Georgia, 'Times New Roman', serif";
+const SERIF = "Newsreader, Georgia, 'Times New Roman', serif";
 const ROMAN = ["", "I", "II", "III", "IV", "V", "VI"];
 
 function txt(s: string, size: number, fill: number, family = SERIF, weight = "600", spacing = 0): Text {
@@ -31,7 +31,7 @@ function txt(s: string, size: number, fill: number, family = SERIF, weight = "60
   return t;
 }
 
-/** Namensschild: Papierplakette mit Tintenrahmen, Name in Fraunces-Versalien. */
+/** Namensschild: Papierplakette mit Tintenrahmen, Name in Newsreader-Versalien. */
 export function nameTag(text: string, color: number, y = 18): Container {
   const c = new Container();
   const t = txt(text.toUpperCase(), 10.5, INK, SERIF, "600", 1.2);
@@ -63,8 +63,8 @@ export function ownBaseSymbol(): Container {
 /** Verhältnis eines fremden Hafens zum Betrachter (aus der Kartenansicht). */
 export type Relation = "allianz" | "pakt" | "krieg" | "neutral";
 /** Grünspan für die eigene Allianz, Ocker für Paktpartner, Siegelrot für Kriegsgegner, Seeblau neutral. */
-export let ALLY = 0x2f6b4f;
-export let PAKT = 0xa37f2c;
+export let ALLY = 0x2c6a4a;
+export let PAKT = 0x8f6f2e;
 export const RELATION_COLOR: Record<Relation, number> = { allianz: ALLY, pakt: PAKT, krieg: SIEGEL, neutral: SEE };
 
 /** Farbsatz der Karte setzen (vor dem Aufbau; bei Moduswechsel wird die Karte neu aufgebaut). */
@@ -260,7 +260,7 @@ export function mapLabel(name: string, kind: "sea" | "region", size: number): Te
   const t = new Text({
     text: sea ? name : name.toUpperCase(),
     style: {
-      fontFamily: SERIF, // „Seekarte 2.0“: Landnamen Fraunces-Versalien gesperrt, Meere Fraunces kursiv
+      fontFamily: SERIF, // „Seekarte 2.0“: Landnamen Newsreader-Versalien gesperrt, Meere Newsreader kursiv
       fontStyle: sea ? "italic" : "normal",
       fontWeight: "600",
       fontSize: Math.round((sea ? 12 : 10.5) * size),

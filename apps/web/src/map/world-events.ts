@@ -30,7 +30,7 @@ export interface MapWorldEvent {
   finale?: { remainingHp: number; initialHp: number; boats: number; initialBoats: number; sections: number; initialSections: number; vanguards: { col: number; row: number; name: string }[] } | null;
 }
 
-const SERIF = "Fraunces, Georgia, 'Times New Roman', serif";
+const SERIF = "Newsreader, Georgia, 'Times New Roman', serif";
 
 
 function label(text: string, color: number, y: number): Container {

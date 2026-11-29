@@ -105,14 +105,14 @@ function DetailChart({ r, nowMs, cfg, span }: { r: MarketRes; nowMs: number; cfg
         {/* Erlaubter Bereich für den nächsten Handel */}
         {bandBot > bandTop && <rect x={L} width={W - L - R} y={bandTop} height={bandBot - bandTop} fill="var(--tf-see)" opacity="0.07" />}
         {range.hi < hi ? <BandEdge y={y(range.hi)} text={range.hi >= range.ceil ? "Obergrenze" : "Band oben"} />
-          : <text x={W - R - 3} y={T + 9} fontSize="8.5" fill="var(--tf-see)" textAnchor="end" fontFamily="IBM Plex Sans">▲ {range.hi >= range.ceil ? "Obergrenze" : "Band"} {fmtNum(range.hi, 2)}</text>}
+          : <text x={W - R - 3} y={T + 9} fontSize="8.5" fill="var(--tf-see)" textAnchor="end" fontFamily="Inter">▲ {range.hi >= range.ceil ? "Obergrenze" : "Band"} {fmtNum(range.hi, 2)}</text>}
         {range.lo > lo ? <BandEdge y={y(range.lo)} text={range.lo <= range.floor ? "Untergrenze" : "Band unten"} />
-          : <text x={W - R - 3} y={H - B - 4} fontSize="8.5" fill="var(--tf-see)" textAnchor="end" fontFamily="IBM Plex Sans">▼ {range.lo <= range.floor ? "Untergrenze" : "Band"} {fmtNum(range.lo, 2)}</text>}
+          : <text x={W - R - 3} y={H - B - 4} fontSize="8.5" fill="var(--tf-see)" textAnchor="end" fontFamily="Inter">▼ {range.lo <= range.floor ? "Untergrenze" : "Band"} {fmtNum(range.lo, 2)}</text>}
         {/* Handelspause */}
         {showHalt && (
           <g>
             <rect x={x(Math.max(from, haltStart))} width={Math.max(2, x(Math.min(nowMs, haltEnd)) - x(Math.max(from, haltStart)))} y={T} height={H - T - B} fill={`url(#${uid}-halt)`} />
-            <text x={x(Math.max(from, haltStart)) + 3} y={T + 10} fontSize="9" fill="var(--tf-siegel)" fontFamily="IBM Plex Sans" fontWeight="600">PAUSE</text>
+            <text x={x(Math.max(from, haltStart)) + 3} y={T + 10} fontSize="9" fill="var(--tf-siegel)" fontFamily="Inter" fontWeight="600">PAUSE</text>
           </g>
         )}
         {/* Verlauf: Fläche über dem Richtwert moosgrün, darunter siegelrot */}
@@ -122,16 +122,16 @@ function DetailChart({ r, nowMs, cfg, span }: { r: MarketRes; nowMs: number; cfg
         {showBase && <line x1={L} x2={W - R} y1={y(baseRef)} y2={y(baseRef)} stroke="var(--tf-messing)" strokeDasharray="1.5 2.5" strokeWidth="1.2" />}
         {/* Richtwert über dem Verlauf, damit er sichtbar bleibt */}
         <line x1={L} x2={W - R} y1={y(r.ref)} y2={y(r.ref)} stroke="var(--tf-ink)" strokeDasharray="5 4" strokeWidth="1" />
-        <text x={L + 3} y={y(r.ref) + (r.price < r.ref ? -4 : 11)} fontSize="9" fill="var(--tf-ink)" fontFamily="IBM Plex Sans" fontWeight="600">Richtwert {fmtNum(r.ref, 2)}</text>
+        <text x={L + 3} y={y(r.ref) + (r.price < r.ref ? -4 : 11)} fontSize="9" fill="var(--tf-ink)" fontFamily="Inter" fontWeight="600">Richtwert {fmtNum(r.ref, 2)}</text>
         {trades.map((h) => <line key={h.tMs} x1={x(h.tMs)} x2={x(h.tMs)} y1={H - B} y2={H - B - 5} stroke="var(--tf-ink)" strokeWidth="1" />)}
         <circle cx={x(nowMs)} cy={y(r.price)} r="3.5" fill={color} stroke="var(--tf-field)" strokeWidth="1.5" />
         {/* Kursachse rechts mit aktuellem Kurs */}
-        {yt.filter((v) => Math.abs(y(v) - y(r.price)) > 12).map((v) => <text key={v} x={W - R + 4} y={y(v) + 3} fontSize="9" fill="var(--tf-ink2)" fontFamily="IBM Plex Mono">{fmtNum(v, hi - lo < 0.04 ? 3 : 2)}</text>)}
+        {yt.filter((v) => Math.abs(y(v) - y(r.price)) > 12).map((v) => <text key={v} x={W - R + 4} y={y(v) + 3} fontSize="9" fill="var(--tf-ink2)" fontFamily="JetBrains Mono">{fmtNum(v, hi - lo < 0.04 ? 3 : 2)}</text>)}
         <rect x={W - R + 1} y={y(r.price) - 8} width={R - 2} height="16" fill={color} />
-        <text x={W - R + 4} y={y(r.price) + 3.5} fontSize="10" fill="var(--tf-field)" fontFamily="IBM Plex Mono" fontWeight="600">{fmtNum(r.price, 2)}</text>
+        <text x={W - R + 4} y={y(r.price) + 3.5} fontSize="10" fill="var(--tf-field)" fontFamily="JetBrains Mono" fontWeight="600">{fmtNum(r.price, 2)}</text>
         {/* Zeitachse */}
         <line x1={L} x2={W - R} y1={H - B} y2={H - B} stroke="var(--tf-ink)" strokeWidth="1" />
-        {xt.map((k) => <text key={k} x={x(k)} y={H - 8} fontSize="9" fill="var(--tf-ink2)" textAnchor="middle" fontFamily="IBM Plex Mono">{clock(k)}</text>)}
+        {xt.map((k) => <text key={k} x={x(k)} y={H - 8} fontSize="9" fill="var(--tf-ink2)" textAnchor="middle" fontFamily="JetBrains Mono">{clock(k)}</text>)}
       </svg>
       <ul className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-ink2 mt-1.5" aria-hidden="true">
         <li className="flex items-center gap-1"><i className="inline-block w-4 border-t border-dashed border-ink2" /> Richtwert</li>
@@ -152,7 +152,7 @@ function BandEdge({ y, text }: { y: number; text: string }) {
   return (
     <g>
       <line x1={L} x2={W - R} y1={y} y2={y} stroke="var(--tf-see)" strokeWidth="0.8" strokeDasharray="1 2" />
-      <text x={W - R - 3} y={y - 3} fontSize="8.5" fill="var(--tf-see)" textAnchor="end" fontFamily="IBM Plex Sans">{text}</text>
+      <text x={W - R - 3} y={y - 3} fontSize="8.5" fill="var(--tf-see)" textAnchor="end" fontFamily="Inter">{text}</text>
     </g>
   );
 }

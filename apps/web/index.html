@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#14243a" />
+    <meta name="theme-color" content="#1a2230" />
     <!-- Hell/Dunkel vor dem ersten Bild setzen (kein Flackern): Wahl aus localStorage „tf-theme“ (light|dark|system),
          sonst Systemeinstellung. lib/theme.ts hält es danach aktuell; Farben wie THEME_COLOR dort. -->
     <script>
@@ -16,12 +16,12 @@
         var r = document.documentElement;
         r.setAttribute("data-theme", d ? "dark" : "light");
         var m = document.querySelector('meta[name="theme-color"]');
-        if (m) m.setAttribute("content", d ? "#0a111d" : "#14243a");
+        if (m) m.setAttribute("content", d ? "#121417" : "#1a2230");
       })();
     </script>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <!-- Dunkle Statusleiste: Inhalt reicht bis unter Uhr/Notch; #root polstert oben um env(safe-area-inset-top),
-         der Streifen .tf-statusbar darunter trägt die Farbe der Kopfleiste (styles.css). -->
+         der Streifen .tf-statusbar darunter trägt den Tintenton der Statusleiste (theme.css --tf-statusbar). -->
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />

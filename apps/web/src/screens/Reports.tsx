@@ -96,7 +96,7 @@ export function ReportsScreen() {
       <ul className="space-y-2">
         {matching.slice(0, limit).map((r) => (
           <li key={r.id}>
-            <button type="button" onClick={() => setOpen(r.id)} className={`tap w-full text-left panel rounded-xl p-3 flex items-center gap-3 border-l-4 ${r.won === null ? "!border-l-see" : r.won ? "!border-l-moos" : "!border-l-siegel"}`}>
+            <button type="button" onClick={() => setOpen(r.id)} className={`tap w-full text-left panel rounded-xl p-3 flex items-center gap-3 border-l-[7px] ${r.won === null ? "!border-l-see" : r.won ? "!border-l-moos" : "!border-l-siegel"}`}>
               <Icon id={KIND_ICON[r.kind] ?? "nav-bericht"} size={36} />
               <div className="min-w-0 flex-1">
                 <div className="flex justify-between gap-2">

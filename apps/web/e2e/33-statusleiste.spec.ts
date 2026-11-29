@@ -1,6 +1,6 @@
 // iPhone-Statusleiste (black-translucent): Mit simulierter Notch (--tf-safe-top = 47 px, sonst env(safe-area-inset-top))
 // rutscht nichts unter Uhr/Notch – weder die Kopfleiste noch Bildschirme ohne Kopfleiste (Anmeldung) oder Blätter;
-// der Streifen darüber trägt die Farbe der Kopfleiste. Dazu das Gebäudeblatt: „+69/h“ groß ohne Umbruch, Rohstoff
+// der Streifen darüber trägt den Tintenton der Statusleiste (theme.css --tf-statusbar). Dazu das Gebäudeblatt: „+69/h“ groß ohne Umbruch, Rohstoff
 // klein darunter (390 px, hell und dunkel). Bildschirmfotos unter /tmp/tf-lek/.
 import { mkdirSync } from "node:fs";
 import type { Page } from "@playwright/test";
@@ -9,7 +9,7 @@ import { setBuildings, setResources } from "./game.ts";
 
 const DIR = "/tmp/tf-lek";
 const INSET = 47;
-const HEAD = { light: "rgb(20, 36, 58)", dark: "rgb(10, 17, 29)" };
+const HEAD = { light: "rgb(26, 34, 48)", dark: "rgb(18, 20, 23)" };
 
 async function notch(page: Page) {
   await page.addInitScript((px) => {

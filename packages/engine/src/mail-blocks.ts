@@ -2,7 +2,7 @@
 // Jeder Baustein hat eine HTML-Form (Tabellen-Layout, Inline-Styles, Klassen für Dunkelmodus) und eine Textform.
 import type { MailTheme } from "./mail-templates.ts";
 
-/** Färbung: Sieg (grün), Niederlage (siegelrot), Warnung (bernstein), Hinweis (tinte). */
+/** Färbung: Sieg (grün), Niederlage (rot – Alarm), Warnung (warnorange), Hinweis (tinte). */
 export type Tone = "win" | "loss" | "warn" | "info";
 
 /** Zelle einer Tabelle: Text oder Text mit Färbung/Hervorhebung. */
@@ -55,9 +55,10 @@ export function blockDarkCss(t: MailTheme): string {
     `.tf-tone-loss{background:${t.darkLossBg}!important;border-color:${t.darkLoss}!important;} .tf-c-loss{color:${t.darkLoss}!important;}`,
     `.tf-tone-warn{background:${t.darkWarnBg}!important;border-color:${t.darkWarn}!important;} .tf-c-warn{color:${t.darkWarn}!important;}`,
     `.tf-tone-info{background:${t.darkInfoBg}!important;border-color:${t.darkLine}!important;} .tf-c-info{color:${t.darkText}!important;}`,
-    `.tf-tile{background:${t.darkFactBg}!important;border-color:${t.darkLine}!important;}`,
+    `.tf-tile{border-color:${t.darkLine}!important;}`,
     `.tf-row-alt td{background:${t.darkStripe}!important;} .tf-tbl,.tf-tbl td,.tf-tbl th{border-color:${t.darkLine}!important;}`,
     `.tf-th{color:${t.darkMuted}!important;} .tf-foot td{background:${t.darkFactBg}!important;} .tf-rule{border-color:${t.darkLine}!important;}`,
+    `.tf-ink-rule{border-color:${t.darkText}!important;}`,
   ].join("\n ");
 }
 
@@ -71,11 +72,11 @@ function renderTable(b: Extract<MailBlock, { type: "table" }>, t: MailTheme): st
     const right = align(i) === "right";
     const color = o.tone ? toneColors(t, o.tone).fg : o.muted ? t.muted : t.text;
     const cls = o.tone ? `tf-c-${o.tone}` : o.muted ? "tf-muted" : "tf-text";
-    const font = right ? "font-family:'IBM Plex Mono',Menlo,Consolas,monospace;font-size:14px;" : "font-size:14px;";
+    const font = right ? `font-family:${t.mono};font-size:14px;` : "font-size:14px;";
     return `<td class="${cls}" align="${right ? "right" : "left"}" valign="top" style="padding:7px 8px;${font}line-height:19px;color:${color};border-top:1px solid ${t.line};${o.bold ? "font-weight:700;" : ""}${right ? "white-space:nowrap;" : ""}${extra}">${escHtml(o.v)}</td>`;
   };
   const head = b.head.length
-    ? `<tr>${b.head.map((h, i) => `<th class="tf-th" align="${align(i) === "right" ? "right" : "left"}" style="padding:6px 8px;font-size:11px;line-height:14px;letter-spacing:1px;text-transform:uppercase;font-weight:600;color:${t.muted};">${escHtml(h)}</th>`).join("")}</tr>`
+    ? `<tr>${b.head.map((h, i) => `<th class="tf-th" align="${align(i) === "right" ? "right" : "left"}" style="padding:7px 8px 6px 8px;font-size:11px;line-height:14px;letter-spacing:1px;text-transform:uppercase;font-weight:700;color:${t.muted};">${escHtml(h)}</th>`).join("")}</tr>`
     : "";
   const body = rows.map((r, k) => `<tr${k % 2 ? ` class="tf-row-alt"` : ""}>${r.map((c, i) => td(c, i, k % 2 ? `background:${t.stripe};` : "")).join("")}</tr>`).join("\n");
   const foot = b.foot ? `<tr class="tf-foot">${b.foot.map((c, i) => td(typeof c === "string" ? { v: c, bold: true } : { bold: true, ...c }, i, `background:${t.factBg};`)).join("")}</tr>` : "";
@@ -83,7 +84,7 @@ function renderTable(b: Extract<MailBlock, { type: "table" }>, t: MailTheme): st
     ? `<tr><td colspan="${Math.max(1, b.head.length || (b.rows[0]?.length ?? 1))}" class="tf-muted" style="padding:7px 8px;font-size:12px;color:${t.muted};border-top:1px solid ${t.line};">… und ${cut} weitere ${cut === 1 ? "Zeile" : "Zeilen"} – vollständig im Spiel.</td></tr>`
     : "";
   const caption = b.caption ? `<div class="tf-muted" style="font-size:12px;line-height:17px;color:${t.muted};margin:0 0 4px 0;">${escHtml(b.caption)}</div>` : "";
-  return `${caption}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="tf-tbl" style="margin:0 0 16px 0;border:1px solid ${t.line};border-radius:${t.radius};border-collapse:separate;font-family:${t.font};">
+  return `${caption}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="tf-tbl" style="margin:0 0 16px 0;border-collapse:collapse;font-family:${t.font};">
 ${head}
 ${body}
 ${foot}${more}
@@ -98,9 +99,9 @@ function renderTiles(b: Extract<MailBlock, { type: "tiles" }>, t: MailTheme): st
   const cell = (x: (typeof b.tiles)[number], last: boolean) => {
     const color = x.tone ? toneColors(t, x.tone).fg : t.text;
     return `<td width="${width}" valign="top" style="padding:0 ${last ? 0 : 8}px 8px 0;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="tf-tile" style="background:${t.factBg};border:1px solid ${t.line};border-radius:${t.radius};border-collapse:separate;"><tr><td style="padding:10px 12px;">
-<div class="tf-muted" style="font-size:11px;line-height:14px;letter-spacing:1px;text-transform:uppercase;color:${t.muted};">${escHtml(x.label)}</div>
-<div class="${x.tone ? `tf-c-${x.tone}` : "tf-text"}" style="margin-top:3px;font-family:'IBM Plex Mono',Menlo,Consolas,monospace;font-size:18px;line-height:23px;font-weight:700;color:${color};">${escHtml(x.value)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="tf-tile" style="border-top:1px solid ${t.line};border-collapse:collapse;"><tr><td style="padding:8px 0 4px 0;">
+<div class="tf-muted" style="font-size:11px;line-height:14px;letter-spacing:1px;text-transform:uppercase;font-weight:700;color:${t.muted};">${escHtml(x.label)}</div>
+<div class="${x.tone ? `tf-c-${x.tone}` : "tf-text"}" style="margin-top:3px;font-family:${t.mono};font-size:19px;line-height:24px;font-weight:600;color:${color};">${escHtml(x.value)}</div>
 </td></tr></table></td>`;
   };
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 10px 0;">
@@ -113,8 +114,8 @@ export function blockHtml(b: MailBlock, t: MailTheme): string {
   switch (b.type) {
     case "banner": {
       const c = toneColors(t, b.tone);
-      return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="tf-tone-${b.tone}" style="margin:0 0 16px 0;background:${c.bg};border-left:5px solid ${c.fg};border-radius:${t.radius};"><tr><td style="padding:14px 16px;font-family:${t.font};">
-${b.kicker ? `<div class="tf-c-${b.tone}" style="font-size:11px;line-height:14px;letter-spacing:2px;text-transform:uppercase;font-weight:700;color:${c.fg};">${escHtml(b.kicker)}</div>` : ""}
+      return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="tf-tone-${b.tone}" style="margin:0 0 16px 0;background:${c.bg};border-left:7px solid ${c.fg};"><tr><td style="padding:14px 16px;font-family:${t.font};">
+${b.kicker ? `<div class="tf-c-${b.tone}" style="font-size:11px;line-height:14px;letter-spacing:1px;text-transform:uppercase;font-weight:700;color:${c.fg};">${escHtml(b.kicker)}</div>` : ""}
 <div class="tf-c-${b.tone}" style="font-family:${t.headingFont};font-size:28px;line-height:33px;font-weight:600;color:${c.fg};margin-top:2px;">${escHtml(b.title)}</div>
 ${b.sub ? `<div class="tf-text" style="font-size:14px;line-height:20px;color:${t.text};margin-top:4px;">${escHtml(b.sub)}</div>` : ""}
 </td></tr></table>`;
@@ -122,13 +123,13 @@ ${b.sub ? `<div class="tf-text" style="font-size:14px;line-height:20px;color:${t
     case "tiles":
       return b.tiles.length ? renderTiles(b, t) : "";
     case "section":
-      return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:10px 0 8px 0;"><tr><td class="tf-text tf-rule" style="padding:0 0 5px 0;border-bottom:1px solid ${t.line};font-family:${t.headingFont};font-size:18px;line-height:23px;font-weight:600;color:${t.text};"><span class="tf-seal" style="color:${t.seal};font-size:12px;">&#9670;</span>&nbsp;${escHtml(b.title)}</td></tr></table>`;
+      return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:10px 0 8px 0;"><tr><td class="tf-text tf-ink-rule" style="padding:0 0 5px 0;border-bottom:2px solid ${t.text};font-family:${t.headingFont};font-size:20px;line-height:25px;font-weight:600;color:${t.text};">${escHtml(b.title)}</td></tr></table>`;
     case "table":
       return renderTable(b, t);
     case "facts":
       return b.facts.length
-        ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="tf-facts" style="margin:0 0 16px 0;background:${t.factBg};border:1px solid ${t.line};border-radius:${t.radius};border-collapse:separate;">
-${b.facts.map(([k, v], i) => `<tr><td class="tf-muted" style="padding:8px 12px;font-size:13px;line-height:18px;color:${t.muted};${i ? `border-top:1px solid ${t.line};` : ""}">${escHtml(k)}</td><td class="tf-text" align="right" style="padding:8px 12px;font-size:14px;line-height:19px;font-weight:600;color:${t.text};${i ? `border-top:1px solid ${t.line};` : ""}">${escHtml(v)}</td></tr>`).join("\n")}
+        ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="tf-facts" style="margin:0 0 16px 0;border-collapse:collapse;">
+${b.facts.map(([k, v]) => `<tr><td class="tf-muted" style="padding:8px 0;font-size:13px;line-height:18px;color:${t.muted};border-top:1px solid ${t.line};">${escHtml(k)}</td><td class="tf-text" align="right" style="padding:8px 0;font-family:${t.mono};font-size:14px;line-height:19px;font-weight:600;color:${t.text};border-top:1px solid ${t.line};">${escHtml(v)}</td></tr>`).join("\n")}
 </table>`
         : "";
     case "list":

@@ -67,7 +67,7 @@ export function ReturnCard({ playerId, onAck }: { playerId: number | null; onAck
   if (version.unseen) lines.push({ key: "version", icon: "anker", text: `Neu in Version ${APP_VERSION} – was ist neu?`, go: () => setNews(true) });
   const close = () => { version.markSeen(); onAck(); };
   return (
-    <section className="panel rounded-xl p-3 mb-3 border-see border-l-4" aria-label="Seit deinem letzten Besuch" data-testid="lage-return">
+    <section className="panel p-3 mb-3 border-l-[7px] border-l-accent" aria-label="Seit deinem letzten Besuch" data-testid="lage-return">
       <div className="flex items-start gap-2 mb-0.5">
         <span className="flex-1 min-w-0">
           <h2 className="font-display text-[11px] uppercase tracking-[0.16em] text-ink2">Seit deinem letzten Besuch</h2>

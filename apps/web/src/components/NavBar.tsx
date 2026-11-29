@@ -1,6 +1,6 @@
 // Hauptnavigation: fünf Reiter, mobil als Leiste unten, am Desktop (ab 1024 px) als Leiste links.
 // Eine Zahl je Reiter (UI-02/UI-17): Basis = neue dringende Einträge der Lage (inkl. abholbereiter Belohnungen;
-// rot pulsierend bei Angriff), Meldungen = ungelesene Berichte und Nachrichten. Die Bedeutung steht im aria-label
+// Akzentblau, nur bei Angriff rot pulsierend – Rot nur für Alarm), Meldungen = ungelesene Berichte und Nachrichten. Die Bedeutung steht im aria-label
 // des Knopfs (UI-18), nicht nur im title.
 import type { ReactNode } from "react";
 import { Icon } from "../icons.tsx";
@@ -44,7 +44,7 @@ export function NavBar({ tab, active, rail, badges, onPick, mapBig, footer }: { 
       data-testid={rail ? "nav-rail" : "nav-bottom"}
       className={rail
         ? "w-[96px] shrink-0 flex flex-col gap-1 px-1.5 pt-3 bg-card border-r border-rule overflow-y-auto"
-        : "grid grid-cols-5 bg-paper border-t-2 border-ink"}
+        : "grid grid-cols-5 bg-paper border-t border-ink px-1"}
       style={rail ? undefined : { paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       {TABS.map((t, i) => {
@@ -60,16 +60,16 @@ export function NavBar({ tab, active, rail, badges, onPick, mapBig, footer }: { 
             aria-label={badge ? `${name}, ${badge.text}` : name}
             title={rail ? `${badge ? `${name} – ${badge.text}` : name} (Taste ${i + 1})` : badge?.text}
             aria-keyshortcuts={String(i + 1)}
-            className={`tap relative flex flex-col items-center justify-center leading-tight ${rail ? "py-2.5 rounded-2xl text-[13px]" : "pt-1.5 pb-1 text-[12px]"} ${on ? `text-accent-ink font-semibold ${rail ? "bg-nav-sel" : ""}` : "text-ink2"}`}
+            className={`tap relative flex flex-col items-center justify-center leading-tight ${rail ? "py-2.5 rounded-[3px] text-[13px]" : "pt-2 pb-1 text-[11px] tracking-[-0.005em]"} ${on ? `text-ink font-bold ${rail ? "bg-nav-sel" : ""}` : "text-ink2 font-medium"}`}
             aria-current={on && !toggle ? "page" : undefined}
             aria-pressed={toggle ? on : undefined}
           >
-            {on && !rail && <span className="absolute -top-[2px] inset-x-[22%] h-[2px] bg-accent" />}
             <Icon id={t.icon} size={24} />
-            <span className="mt-0.5 whitespace-nowrap">{name}</span>
+            <span className="mt-1 whitespace-nowrap">{name}</span>
+            {!rail && <span aria-hidden="true" className={`mt-1 block w-[18px] h-[2px] ${on ? "bg-ink" : "bg-transparent"}`} />}
             {badge && (badge.n !== null ? (
               <span data-testid={`nav-badge-${t.id}`} aria-hidden="true"
-                className={`absolute top-1 right-[18%] min-w-5 h-5 px-1 rounded-full ${badge.alarm ? "bg-siegel pulse" : t.id === "basis" ? "bg-messing" : "bg-siegel"} text-on-strong text-[11px] mono grid place-items-center`}>{badge.n}</span>
+                className={`absolute top-1 right-[18%] min-w-5 h-5 px-1 rounded-full ${badge.alarm ? "bg-siegel text-on-strong pulse" : "bg-accent text-on-accent"} text-[11px] mono font-semibold grid place-items-center`}>{badge.n}</span>
             ) : (
               <span data-testid={`nav-badge-${t.id}`} aria-hidden="true" className="absolute top-1.5 right-[24%] w-3 h-3 rotate-45 bg-siegel pulse" />
             ))}

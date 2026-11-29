@@ -89,7 +89,7 @@ export function WorldEventBanner({ onMap }: { onMap: (t: { col: number; row: num
   return (
     <div className="mb-3 space-y-2">
       {ownSiege && (
-        <div className="rounded-xl bg-red-950 border border-siegel border-l-4 p-3 text-sm" role="alert">
+        <div className="rounded-xl bg-red-950 border border-siegel border-l-[7px] p-3 text-sm" role="alert">
           <strong className="text-siegel uppercase font-display text-xs">Belagerungsring vor deinem Hafen</strong>
           <div className="font-serif text-lg leading-tight">noch <span className="mono">{fmtDuration(ownSiege.endsAtMs - now)}</span></div>
           <div className="text-xs text-ink2">Keine Börsenkäufe, Produktion −{Math.round((1 - ownSiege.productionFactor) * 100)} %. Brich den Ring aus einem anderen deiner Häfen oder bitte Mitspieler um Hilfe.</div>
@@ -97,7 +97,7 @@ export function WorldEventBanner({ onMap }: { onMap: (t: { col: number; row: num
       )}
       {finale && <FinaleBanner e={finale} onMap={() => onMap({ col: finale.col, row: finale.row, eventId: finale.id })} />}
       {near.map((e) => (
-        <button key={e.id} type="button" onClick={() => onMap({ col: e.col, row: e.row, eventId: e.id })} className="tap w-full text-left rounded-xl bg-card border border-siegel border-l-4 p-3 text-sm">
+        <button key={e.id} type="button" onClick={() => onMap({ col: e.col, row: e.row, eventId: e.id })} className="tap w-full text-left rounded-xl bg-card border border-siegel border-l-[7px] p-3 text-sm">
           <strong className="text-siegel uppercase font-display text-xs">Weltereignis in der Nähe: {KIND_TITLE[e.kind]}</strong>
           <div className="text-xs text-ink2">
             {e.targets.some((t) => t.own) ? "Dein Hafen ist ein Ziel der Großflotte. " : ""}

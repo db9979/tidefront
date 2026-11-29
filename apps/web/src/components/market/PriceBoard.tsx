@@ -37,7 +37,7 @@ export function PriceBoard({ resources, selected, onSelect, nowMs, halfLife }: {
               aria-label={`${label(r.id)}: ${fmtNum(r.price, 2)} Taler, ${t.word} ${signed(pct)} in 24 Stunden, Richtwert ${fmtNum(r.ref, 2)}${halted ? ", Handelspause" : ""}`}
               className={`tap text-left panel rounded-xl p-2.5 relative transition-shadow ${on ? "!border-ink shadow-[inset_0_0_0_1px_var(--color-ink),0_2px_0_var(--color-ink)]" : ""}`}
             >
-              {on && <span className="absolute top-0 left-2.5 right-2.5 h-[3px] bg-siegel" aria-hidden="true" />}
+              {on && <span className="absolute top-0 left-2.5 right-2.5 h-[3px] bg-ink" aria-hidden="true" />}
               <div className="flex items-center gap-1.5">
                 <Icon id={r.id} size={26} />
                 <span className="font-display uppercase text-[11px] text-ink truncate flex-1">{label(r.id)}</span>

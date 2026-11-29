@@ -150,7 +150,7 @@ export function MapScreen({ base, focus, onFocusUsed, onPlan, onSwitchBase, layo
         <div className="absolute top-2 flex flex-col gap-1 items-start pointer-events-none max-w-[calc(100%-4.5rem)]" style={SAFE_LEFT}>
           {showWeather && meta.data?.balance.weather && <div className="pointer-events-auto"><WeatherChip at={home} wb={meta.data.balance.weather} now={now} radar={hasRadar} /></div>}
           {alert && (
-            <div className="rounded-[3px] bg-card/95 border border-siegel border-l-4 text-siegel px-2 py-1 text-[11px] font-display uppercase tracking-wider shadow-sm">
+            <div className="rounded-[3px] bg-card/95 border border-siegel border-l-[7px] text-siegel px-2 py-1 text-[11px] font-display uppercase tracking-wider shadow-sm">
               Feindkontakt – Angriff im Anmarsch
             </div>
           )}

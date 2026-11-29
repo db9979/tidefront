@@ -1,7 +1,5 @@
-// Kartenfarben „Seekarte 2.0“ (Entwurf S5Karte/S5Desktop) für hell und dunkel – NOCH NICHT VERDRAHTET.
-// Die Karte (screens/HexMap.tsx, map/*) wird parallel umgebaut; nach dem Karten-Merge liest sie die Farben hier:
-//   const c = mapColors(useTheme());           // React-Teil (lib/theme.ts), bei Moduswechsel neu zeichnen
-//   g.fill(pixi(c.sea)) / stroke({ color: pixi(c.coast) }) …   // PixiJS erwartet Zahlen 0xRRGGBB
+// Kartenfarben „Hafenpapier“ (Entwurf V1, abgeleitet aus Seekarte 2.0) für hell und dunkel.
+// Die Karte liest sie über setMapTheme (map/symbols.ts) und terrain-raster.ts; PixiJS erwartet Zahlen 0xRRGGBB (pixi()).
 // Beschriftungen und Symbole im DOM (Legende, Feldblatt) nutzen dagegen die CSS-Tokens (theme.css) direkt.
 import type { Theme } from "./theme.ts";
 
@@ -16,9 +14,9 @@ export interface MapColors {
   coast: string;
   /** Hex-Raster (0,6 px). */
   grid: string;
-  /** Landnamen (Fraunces, Versalien, gesperrt). */
+  /** Landnamen (Newsreader, Versalien, gesperrt). */
   landLabel: string;
-  /** Meeresnamen (Fraunces kursiv). */
+  /** Meeresnamen (Newsreader kursiv). */
   seaLabel: string;
   /** Kurslinien / Routen (gestrichelt 6/5). */
   route: string;
@@ -43,17 +41,18 @@ export interface MapColors {
 }
 
 export const MAP_THEME: Record<Theme, MapColors> = {
+  // Hafenpapier (V1): kühles, gedämpftes Meer neben warmem Papierland; Nachtpapier neutral dunkel statt Marineblau.
   light: {
-    sea: "#d6e3e6", shallow: "#9fc0c8", land: "#ebe2cc", coast: "#5b6b78", grid: "#b8cbd1",
-    landLabel: "#7a6c4f", seaLabel: "#4f6f7c", route: "#a8321f",
-    symbolFill: "#fffaf0", symbolInk: "#14243a", muted: "#4a5568", alarm: "#a8321f", alarmFill: "#fbe9e4",
-    brass: "#a37f2c", accent: "#1e3a5f", good: "#2f6b4f", controlFill: "#fffaf0", controlRule: "#d9cfb8",
+    sea: "#d8e2e2", shallow: "#a9c3c6", land: "#ece5d4", coast: "#5a6472", grid: "#bccbcd",
+    landLabel: "#6c6250", seaLabel: "#4a6470", route: "#b3361f",
+    symbolFill: "#fffdf7", symbolInk: "#1a2230", muted: "#545d6b", alarm: "#b3361f", alarmFill: "#f8e6e1",
+    brass: "#8f6f2e", accent: "#1f4e79", good: "#2c6a4a", controlFill: "#fffdf7", controlRule: "#ddd5c4",
   },
   dark: {
-    sea: "#0f2236", shallow: "#2f5a78", land: "#262b2f", coast: "#8aa0b4", grid: "#1b3450",
-    landLabel: "#a99f86", seaLabel: "#7f9fbe", route: "#ff8f78",
-    symbolFill: "#15233a", symbolInk: "#ece4d2", muted: "#a3afc2", alarm: "#ff8f78", alarmFill: "#3a1712",
-    brass: "#d9b25c", accent: "#8bb8e8", good: "#86c99a", controlFill: "#15233a", controlRule: "#2a3b55",
+    sea: "#131b23", shallow: "#2c4656", land: "#25272b", coast: "#8e98a4", grid: "#1f2b36",
+    landLabel: "#a69f8e", seaLabel: "#7d97ac", route: "#ff8f78",
+    symbolFill: "#1a1d21", symbolInk: "#ece6da", muted: "#a9a397", alarm: "#ff8f78", alarmFill: "#3a1a14",
+    brass: "#d9b25c", accent: "#8db6e0", good: "#8fc9a3", controlFill: "#1a1d21", controlRule: "#30343a",
   },
 };
 

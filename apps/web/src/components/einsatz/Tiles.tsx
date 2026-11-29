@@ -18,7 +18,7 @@ type Open = "admirale" | "felder" | "vorlagen" | "simulator" | null;
 function Tile({ icon, title, figure, hint, can, onOpen }: { icon: string; title: string; figure?: ReactNode; hint: string; can?: boolean; onOpen: () => void }) {
   return (
     <button type="button" onClick={onOpen}
-      className="relative rounded-xl p-2 flex items-center gap-2 text-left border border-rule bg-card min-h-[72px] min-w-0 active:scale-[0.97] transition">
+      className="relative pt-2.5 pb-1 flex items-center gap-2 text-left border-t border-ink min-h-[72px] min-w-0 active:scale-[0.97] transition">
       <TileFrame><Icon id={icon} size={44} /></TileFrame>
       <span className="min-w-0 flex-1">
         <span className="block font-serif text-[14px] leading-tight hyphens-manual">{title}</span>
@@ -49,7 +49,7 @@ export function EinsatzTiles({ base, balance, onShowOnMap }: { base: BaseData; b
   const mapAndClose = (t: Target) => { close(); onShowOnMap(t); };
   return (
     <section aria-label="Weitere Werkzeuge" className="mb-3">
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-2">
         <Tile icon="admiral" title="Admirale" figure={a ? `${a.list.length}/${a.slots}` : "…"} can={!!a && a.list.length < a.slots && Object.keys(a.missing).length === 0}
           hint={!a ? "" : admiralTileHint(a)} onOpen={() => setOpen("admirale")} />
         <Tile icon="oelfeld" title={"Rohstoff\u00ADfelder"} figure={f ? `${f.mine.length}/${f.maxFields}` : "…"} can={!!f && f.maxFields > 0 && f.mine.length < f.maxFields && warships}
