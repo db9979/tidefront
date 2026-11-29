@@ -24,5 +24,12 @@ createRoot(document.getElementById("root")!).render(
 );
 
 if ("serviceWorker" in navigator && import.meta.env.PROD) {
-  window.addEventListener("load", () => void navigator.serviceWorker.register("/sw.js"));
+  window.addEventListener("load", () => {
+    void navigator.serviceWorker.register("/sw.js");
+    // Nach dem Start (auch nach einem Update) alle Programmteile vorab ablegen lassen, damit die App offline vollständig
+    // ist – mit etwas Abstand, damit der Start selbst nicht gebremst wird.
+    void navigator.serviceWorker.ready.then((reg) => {
+      setTimeout(() => reg.active?.postMessage({ type: "precache" }), 5000);
+    });
+  });
 }
