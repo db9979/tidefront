@@ -10,6 +10,7 @@ import {
   acceptPlayerContract, addBot, balance, chooseBase, contractBandView, GameError, kiContractQuote, proposePlayerContract, register, seed, type Engine,
 } from "../src/index.ts";
 import { dailyLimitOf } from "../src/contracts-core.ts";
+import { kiOffersView } from "../src/contracts-ki.ts";
 
 const url = process.env.TEST_DATABASE_URL;
 const DAY = 86_400_000;
@@ -115,4 +116,8 @@ test("H-7: Vorschau „Du lieferst“ zählt die Taler der KI – ohne Taler kei
   const poor = await kiContractQuote(engine, c.playerId, { kiId, side: "sell", resource: "stahl", qty: 1000, days: 2 });
   assert.equal(poor.fits, false, JSON.stringify(poor));
   assert.ok(poor.quota < 1000);
+  assert.equal(poor.fundsLimited, true, "Vorschau nennt die Taler als Grund");
+  // Angebotsliste rechnet dieselbe Grenze: ohne Taler kein freies „Du lieferst Stahl“ (Knopf aus statt „bis 0“ im Formular).
+  const offer = (await kiOffersView(db, c.playerId, Date.now())).find((k) => k.id === kiId)!.offers.find((o) => o.side === "sell" && o.resource === "stahl")!;
+  assert.equal(offer.quota, 0, JSON.stringify(offer));
 });

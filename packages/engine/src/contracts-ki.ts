@@ -180,7 +180,10 @@ export async function kiOffersView(db: DbOrTx, playerId: number, nowMs: number) 
     for (const side of ["buy", "sell"] as const) {
       for (const r of side === "buy" ? ki.cfg.sells : ki.cfg.buys) {
         if (!isResource(r)) continue;
-        offers.push({ side, resource: r, quota: refused ? 0 : quotaOf(stocks, side, r, ki) });
+        let quota = refused ? 0 : quotaOf(stocks, side, r, ki);
+        // „Du lieferst“: die KI zahlt in Treuhand – ihr Kontingent endet bei ihren Talern (wie im Preisangebot).
+        if (side === "sell" && quota > 0) quota = await quotaWithKiFunds(db, ki, r, quota, nowMs, marketCore.allowedDays(ki.cfg.days, nowMs, endMs, cfg.seasonEndBufferHours)[0] ?? 1);
+        offers.push({ side, resource: r, quota });
       }
     }
     out.push({
@@ -193,4 +196,18 @@ export async function kiOffersView(db: DbOrTx, playerId: number, nowMs: number) 
     });
   }
   return out;
+}
+
+/** Taler der KI (Cent). */
+export async function kiCreditsCents(db: DbOrTx, kiId: number): Promise<number> {
+  const [kt] = await db.select({ trader: tables.player.trader }).from(tables.player).where(eq(tables.player.id, kiId));
+  return Math.round(((kt?.trader as { credits?: number } | null)?.credits ?? 0) * 100);
+}
+
+/** Kontingent „Du lieferst“ begrenzt auf die Taler der KI (Kaufpreis je Einheit für `days` Tage, Schätzung wie kiDeal). */
+async function quotaWithKiFunds(db: DbOrTx, ki: KiPartner, resource: string, quota: number, nowMs: number, days: number): Promise<number> {
+  const inputs = await priceInputs(db, resource as ResourceId, nowMs);
+  const dueMs = nowMs + dayMs(days);
+  const price = marketCore.contractPrice({ side: "sell", resource: resource as ResourceId, qty: quota, k: inputs.k, r: inputs.r, rT: inputs.rAt(dueMs), termMs: dueMs - nowMs, bonus: ki.cfg.bonus }, await marketBalanceNowFor(db, nowMs));
+  return marketCore.quotaWithFunds(quota, await kiCreditsCents(db, ki.id), price.buyerUnit, cfgOrFail().ki.quotaStep);
 }

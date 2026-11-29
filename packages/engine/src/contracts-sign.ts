@@ -13,7 +13,7 @@ import {
   CONTRACT_EVENT, cfgOrFail, checkCounts, checkCreditLimit, checkWindow, escrowAccount, fail, journal, lockTraders, playerAcc,
   saveTrader, withCredits, type ContractRow,
 } from "./contracts-core.ts";
-import { contractKi, kiDeal, kiFor, kiStocks, quotaOf, type KiDealInput } from "./contracts-ki.ts";
+import { contractKi, kiCreditsCents, kiDeal, kiFor, kiStocks, quotaOf, type KiDealInput } from "./contracts-ki.ts";
 import { balanceNow } from "./politik-core.ts"; // Weltpolitik: wirksame Gebühr
 import { buyerEscortRoute } from "./trade-routes.ts";
 
@@ -56,10 +56,10 @@ export async function kiContractQuote(engine: Engine, playerId: number, input: K
   const deal = await kiDeal(engine.db, ki, input, own, kiHome, nowMs);
   const stocks = await kiStocks(engine.db, ki.id, playerId, nowMs, kiHome);
   let quota = stocks ? quotaOf(stocks, input.side, input.resource, ki) : 0;
+  const stockQuota = quota;
   // H-7: „Du lieferst“ – die KI legt den vollen Kaufpreis in Treuhand; ihr Kontingent endet bei ihren Talern.
   if (input.side === "sell") {
-    const [kt] = await engine.db.select({ trader: tables.player.trader }).from(tables.player).where(eq(tables.player.id, ki.id));
-    const kiCents = Math.round(((kt?.trader as { credits?: number } | null)?.credits ?? 0) * 100);
+    const kiCents = await kiCreditsCents(engine.db, ki.id);
     const unitMax = Math.max(0, ...deal.tranches.map((t) => t.price.buyerUnit));
     quota = marketCore.quotaWithFunds(quota, kiCents, unitMax, cfgOrFail().ki.quotaStep);
   }
@@ -75,6 +75,8 @@ export async function kiContractQuote(engine: Engine, playerId: number, input: K
     /** Gebühr (Grundaufschlag für den Gebührentopf) über alle Tranchen: Kauf = darin enthalten, Verkauf = davon abgezogen. */
     feeCredits: deal.tranches.reduce((s, t) => s + marketCore.floorToCents(t.qty * t.price.feePerUnit), 0) / 100,
     delivery: deal.delivery, travelMs: deal.travelMs, quota, fits: deal.totalQty <= quota,
+    /** Kontingent durch die Taler der KI begrenzt (nicht durch ihr Lager). */
+    fundsLimited: quota < stockQuota,
     /** Erste Tranche: Abfahrt beim Verkäufer (Fälligkeit − Fahrzeit) und Ankunft (Fälligkeit). */
     departsAtMs: deal.tranches[0]!.settleMs, arrivesAtMs: deal.tranches[0]!.dueMs,
     /** Kauf per Konvoi: Strecken wie gebucht (Risiko Luftlinie, Geleit Hafen → KI-Hafen), TST-02. */

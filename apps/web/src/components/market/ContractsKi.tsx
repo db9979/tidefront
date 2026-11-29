@@ -125,7 +125,9 @@ function DealForm({ base, ki, offer, minQty }: { base: BaseData; ki: Ki; offer: 
         {qty > 0 && qty < minQty && <p className="text-xs text-messing mt-1">Mindestens {fmtNum(minQty)} je Vertrag bzw. Tranche.</p>}
         {quote.data && !quote.data.ok && <ErrorLine text={errorText(quote.data.code)} code={quote.data.code} />}
         {q && <Quote q={q} buy={buy} abo={abo} now={now} />}
-        {q && !q.fits && <p className="text-xs text-siegel mt-1">Das Kontingent reicht dafür nicht (bis {fmtNum(q.quota)}).</p>}
+        {q && !q.fits && <p className="text-xs text-siegel mt-1">{q.fundsLimited
+          ? (q.quota > 0 ? `${ki.name} hat gerade nur Taler für bis ${fmtNum(q.quota)} Einheiten.` : `${ki.name} hat gerade keine Taler für diesen Kauf – später erneut versuchen oder an einen anderen Partner liefern.`)
+          : (q.quota > 0 ? `Das Kontingent reicht dafür nicht (bis ${fmtNum(q.quota)}).` : "Das Kontingent ist gerade erschöpft.")}</p>}
         {q && q.delivery === "konvoi" && (buy ? <>
           <p className="text-xs text-ink2 mt-1" data-testid="contract-delivery">
             Lieferung per Konvoi ({fmtDuration(q.travelMs)}) – das Kartell fängt gelegentlich ab, Kriegsgegner gezielt. Den Verlust trägst du; Geleitschutz möglich.
