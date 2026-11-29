@@ -149,7 +149,9 @@ der Testumgebung.
   Gründungsfeld daneben. Reservierungen fallen nach dem Test weg.
 - **Wartehilfen statt Timeouts**: `tapHex` wartet auf den Kartenhaken (`map/view-hook.ts`, nur vite dev/E2E), der das
   Feld in die freie Mitte schiebt und seine Bildschirmposition liefert (`__tfMapAim`) – kein Ziehen, kein Raten, kein
-  `waitForTimeout`. Geprüft wird weiter über „Feld c/r“.
+  `waitForTimeout`. Felder mit Zeichen (Hafen, Nest) zielt er seit den Routen-Ankern auf das Zeichen am Ufer
+  (`__tfMapProbe`). Geprüft wird weiter über „Feld c/r“; bei Fehltreffer (Symbol darüber) wird an anderer Stelle der
+  Fläche neu gezielt. Behebt auch 20-saisonfinale „Feld 55/21 nicht getroffen“ (Integrator-Hinweis 3).
 - **Oberflächen-Wettlauf behoben** (Integrator-Hinweis, 33-anzeige-server): „Abbrechen“ in der Bauschlange ist gesperrt,
   bis `meta` (Balance) geladen ist; vorher fehlten Restzeit-Verlust und die mitgestrichenen Aufträge über dem Deckel
   der Kommandozentrale („voll erstattet“).
@@ -159,6 +161,12 @@ der Testumgebung.
   Treffer kommt weniger als 980 Stahl an, der Test bricht ab, und die Handelsstatistik (baut auf denselben Angeboten auf)
   scheitert mit. Nachgestellt durch einen erzwungenen Treffer (genau diese zwei Fehlschläge). Behoben doppelt: fester
   Seed im Preload, und der Test schaltet das Abfangen für seine Lieferung ausdrücklich ab.
+- **contracts.test „Absprache-Schutz“ (field_taken) und lage-since „Rückkehrkarte“ (Integrator-Hinweis 4):**
+  `human()` zählte Küstenfelder über die statische Karte fort; KI-Häfen entstehen zur Laufzeit → jetzt freie Felder aus
+  dem Datenbankstand mit Ausweichen bei `field_taken` (`engine/test/coast.ts`, `chooseFreeBase`). Zusammenfassungs-
+  einträge bekamen ihren Zeitstempel von der Datenbankuhr (Docker-VM), die Leser (`buildSummary`, `lageSince`) filtern bis
+  `Date.now()` der Prozessuhr – geht die Datenbank vor, fällt ein eben geschriebener Eintrag aus dem Fenster.
+  `recordSummaryEntry` schreibt `created_at` jetzt aus der Prozessuhr (dieselbe Uhr wie die Leser; für Spieler gleich).
 - **Caches**: `MAP_CACHE_MS=0`, `ADMIN_CACHE_MS=0` waren im Stack schon gesetzt; nichts weiter nötig.
 - Keine Wiederholungen (`retries: 0` bleibt), keine Prüfung abgeschwächt; zwei `test.skip` wegen echten Wetters sind
   jetzt harte Erwartungen (22-nester, 31-weltpolitik2).
