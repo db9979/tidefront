@@ -1,9 +1,34 @@
 // Einfacher Service Worker: App-Shell cachen, Navigation zuerst aus dem Netz, API nie cachen; Push-Benachrichtigungen.
+// Vorab-Ablage: precache.json (beim Bau erzeugt) listet alle Programmteile, auch die nachgeladenen. Sie werden beim
+// Installieren und auf Zuruf der App (nach jedem Start, also auch nach einem Update) abgelegt; Teile alter Versionen
+// fliegen dabei aus dem Cache.
 const CACHE = "tidefront-v2";
 const SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icon.svg"];
 
+async function precache() {
+  const res = await fetch("/precache.json", { cache: "no-store" });
+  if (!res.ok) return;
+  const { files } = await res.json();
+  if (!Array.isArray(files)) return;
+  const keep = new Set(files);
+  const c = await caches.open(CACHE);
+  for (const f of files) {
+    if (!(await c.match(f))) await c.add(f).catch(() => undefined);
+  }
+  for (const req of await c.keys()) {
+    const path = new URL(req.url).pathname;
+    if (path.startsWith("/assets/") && !keep.has(path)) await c.delete(req);
+  }
+}
+
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => precache().catch(() => undefined)).then(() => self.skipWaiting()),
+  );
+});
+
+self.addEventListener("message", (e) => {
+  if (e.data && e.data.type === "precache") e.waitUntil(precache().catch(() => undefined));
 });
 
 self.addEventListener("activate", (e) => {

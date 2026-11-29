@@ -2,6 +2,10 @@
 
 Änderungen an TIDEFRONT, neueste zuerst. Die Version steht im Handbuch unten und auf dem Anmeldebildschirm.
 
+## 0.53.1 – 29.11.2026
+
+- Offline: Die App legt nach dem Start alle Programmteile vorab ab, auch die erst bei Bedarf geladenen (Karte, Handbuch, Kampfsimulation, Verwaltung …). Ohne Netz öffnen sich damit auch Bildschirme, die du in dieser Version noch nicht besucht hattest. Teile alter Versionen werden dabei aufgeräumt.
+
 ## 0.53.0 – 29.11.2026
 
 - Texte: Alle Bildschirme, Nachrichten, E-Mails und das Handbuch sind lektoriert – klarere Sätze, einheitliche Begriffe, richtige Einzahl und Mehrzahl, lange Absätze gegliedert. Wo das Handbuch dem Spiel widersprach (z. B. Nachtschild unter Einstellungen → Spiel), stimmt es jetzt.
