@@ -271,6 +271,8 @@ const ENTRY_KINDS = new Set(["build", "training", "fleet", "delivery"]);
 export async function recordSummaryEntry(engine: Engine, playerId: number, n: Notice): Promise<void> {
   if (!ENTRY_KINDS.has(n.kind)) return;
   await engine.db.execute(sql`
-    insert into summary_entry (player_id, kind, title, body)
-    values (${playerId}, ${n.kind}, ${n.title.slice(0, 200)}, ${n.body.slice(0, 500)})`);
+    insert into summary_entry (player_id, kind, title, body, created_at)
+    values (${playerId}, ${n.kind}, ${n.title.slice(0, 200)}, ${n.body.slice(0, 500)}, ${new Date().toISOString()}::timestamptz)`);
+  // Zeitstempel aus der Prozessuhr wie die Leser (buildSummary/lageSince: Fenster bis Date.now()); die Datenbankuhr
+  // (Docker-VM) kann vorgehen, dann fiele ein eben geschriebener Eintrag aus dem Fenster (ENTSCHEIDUNGEN-9).
 }

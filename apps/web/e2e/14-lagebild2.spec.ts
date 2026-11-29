@@ -137,12 +137,14 @@ test("Aufklärungskampagne: zwei Nester nacheinander, je ein Lagebild", async ({
   const busy = await taken(seed.sql);
   const free = (h: Hex) => !busy.has(`${h.col},${h.row}`);
   let a: Hex | null = null, b: Hex | null = null;
-  for (const sign of [1, -1]) {
-    a = along(player, sign, 200, 350, free);
+  // Beide Richtungen und Nachbarzeilen: neben jedem Heimathafen findet sich so ein Paar (vorher je nach Startplatz übersprungen).
+  search: for (const dr of [0, 1, -1, 2, -2]) for (const sign of [1, -1]) {
+    const start = { col: player.col, row: player.row + dr };
+    a = along(start, sign, 200, 350, free);
     b = a && along(a, sign, 150, 260, free);
-    if (a && b) break;
+    if (a && b) break search;
   }
-  test.skip(!a || !b, "keine freien Felder neben diesem Hafen");
+  expect(a && b, "zwei freie Felder neben dem Heimathafen").toBeTruthy();
   const ids: number[] = [];
   for (const h of [a!, b!]) ids.push((await seed.sql`insert into nest (col, row, level) values (${h.col}, ${h.row}, 2) returning id`)[0].id as number);
   try {

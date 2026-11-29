@@ -3,12 +3,12 @@
 // Spielern mit Konvoi, Preisband, Paarbremse, Absprache-Schutz, Vormerkung im Tageslimit und Saisonende.
 import { after, before, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
+import { chooseFreeBase } from "./coast.ts";
 import { and, eq, inArray, like, sql } from "drizzle-orm";
 import { createDb, migrateDb, tables } from "@tidefront/db";
-import { isCoast, nestSites, COLS, ROWS, isTradePortHex } from "@tidefront/world";
 import { settle, storageCapacity, type BaseState } from "@tidefront/game-core";
 import {
-  acceptPlayerContract, addBot, balance, GameError, cancelContract, chooseBase, colluded, contractBandView, contractsView, kiContractQuote,
+  acceptPlayerContract, addBot, balance, GameError, cancelContract, colluded, contractBandView, contractsView, kiContractQuote,
   loadBot, marketView, processDue, proposePlayerContract, recordTies, register, seed, signKiContract, voidContracts, type Engine,
 } from "../src/index.ts";
 import { contractsTurn } from "../src/bots-contracts.ts";
@@ -23,14 +23,6 @@ let keyN = 0;
 const key = () => `lv${++keyN}-${Date.now()}`;
 let fieldN = 0;
 
-function freeCoast(skip: number): { col: number; row: number } {
-  const nests = new Set(nestSites().map((n) => `${n.col},${n.row}`));
-  let k = 0;
-  for (let row = 12; row < ROWS; row++) for (let col = 0; col < COLS; col++) {
-    if (isCoast(col, row) && !isTradePortHex(col, row) && !nests.has(`${col},${row}`) && k++ === skip) return { col, row };
-  }
-  throw new Error("no coast");
-}
 
 async function patchBase(baseId: number, patch: (s: BaseState) => void) {
   const [b] = await db.select().from(tables.base).where(eq(tables.base.id, baseId));
@@ -56,10 +48,8 @@ async function creditsOf(playerId: number): Promise<number> {
 /** Hafen mit Börse, großem Lager (keine Produktion: Uhr steht durch resUpdatedAt in der Zukunft nicht still, daher Bestände fest setzen). */
 async function human(name: string, res: Record<string, number> = {}) {
   const p = await register(db, { inviteCode: "TEST", name, password: "geheim123" });
-  const f = freeCoast(5 * fieldN++);
-  const r = await chooseBase(engine, p.playerId, key(), { ...f, name: `Hafen ${name}`, nightShieldStartHour: null, tzOffsetMinutes: 0 });
-  assert.equal(r.ok, true, JSON.stringify(r));
-  const baseId = (r as { baseId: number }).baseId;
+  // Freies Feld laut Datenbank (KI-Häfen und Start-Nester entstehen zur Laufzeit; ENTSCHEIDUNGEN-9).
+  const { baseId } = await chooseFreeBase(engine, p.playerId, key, `Hafen ${name}`, 5 * fieldN++);
   await patchBase(baseId, (s) => {
     s.protection.createdAtMs = Date.now() - 30 * DAY;
     s.buildings.hafenkommandantur = 5; s.buildings.kommandozentrale = 5; s.buildings.lagerkomplex = 10;
