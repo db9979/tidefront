@@ -2,6 +2,19 @@
 
 Änderungen an TIDEFRONT, neueste zuerst. Die Version steht im Handbuch unten und auf dem Anmeldebildschirm.
 
+## 0.54.0 – 29.11.2026
+
+- Karte ruhiger: Windpfeile und Regenstriche nur noch auf jedem zweiten Feld und blass, starker Wind und Sturm bleiben deutlich. Konvois auf derselben Strecke werden ein Zeichen mit „×4“, sich überdeckende Zeichen ein Stapel mit Zahl (Tippen zeigt die Liste, nah herangezoomt stehen sie wieder einzeln). Sicht- und Reichweitenkreise nur für die Auswahl (Schalter „Alle Reichweiten“ unter Ebenen). Hafennamen weichen einander aus, dein Hafen bleibt immer sichtbar.
+- Karte: Linien und Verbände setzen wieder genau am Hafen- bzw. Nestzeichen an.
+- Lage: Felderträge desselben Rohstofffelds stehen gebündelt in einer Zeile.
+- Marktlage: Kriegslage und Handelsbilanz zeigen „laufend · alle 10 min neu bewertet“ statt eines irreführenden Countdowns; Richtwerte als übersichtliche Liste.
+- Hafenkommandant verteidigt immer, auch gegen Sammelangriff und Großflotte.
+- Kampfpunkte zählen nur noch für endgültige Verluste (Rückkehrer zählen nicht), für Angreifer und Verteidiger.
+- Aufklärung meldet stationierte Verbündete; Probekampf und Vorschlag rechnen sie mit.
+- Transport: Geleit-Empfehlung mit Probekampf in der Planung, „Empfehlung übernehmen“ setzt die Kriegsschiffe.
+- Plausibilitätsprüfung: zahlreiche Korrekturen in Kampf, Wirtschaft und Handel, bei denen Anzeige und Server voneinander abwichen.
+- Bauhof: Die Rückfrage beim Abbrechen nennt Verluste und mitfallende Aufträge jetzt immer richtig.
+
 ## 0.53.1 – 29.11.2026
 
 - Offline: Die App legt nach dem Start alle Programmteile vorab ab, auch die erst bei Bedarf geladenen (Karte, Handbuch, Kampfsimulation, Verwaltung …). Ohne Netz öffnen sich damit auch Bildschirme, die du in dieser Version noch nicht besucht hattest. Teile alter Versionen werden dabei aufgeräumt.
