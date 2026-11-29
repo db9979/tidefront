@@ -239,9 +239,13 @@ der Testumgebung.
 - **Caches**: `MAP_CACHE_MS=0`, `ADMIN_CACHE_MS=0` waren im Stack schon gesetzt; nichts weiter nötig.
 - Keine Wiederholungen (`retries: 0` bleibt), keine Prüfung abgeschwächt; zwei `test.skip` wegen echten Wetters sind
   jetzt harte Erwartungen (22-nester, 31-weltpolitik2).
+- **Stapel (Ruhige Karte, von main):** Tippen auf dicht liegende Zeichen öffnet eine Auswahlliste; `tapHex` und
+  26-navigation wählen dann den Zieleintrag bzw. den ersten. Neue Tests mit festem Spawnort neben einem Nachbarhafen:
+  `spawnNear: "nachbar"` (erreichbares freies Küstenfeld in 170–260 km; 20-kopfgeld, 34-transport-geleit).
 - **Verbleibende Risiken:** Uhr nur in ganzen Stunden (Etc/GMT); ein Lauf länger als ~2 h kreuzt auch mit 12 Uhr eine
   Grenze. E2E-Stack ohne festen Seed (Würfe hängen von der Reihenfolge paralleler Worker ab) – Tests müssen Zustände wie
   Nest-Würfe weiter ausdrücklich setzen. Der erste Aufbau der großen Karte (1440 px) blockiert den Hauptfaden unter Last
   mehrere Sekunden (29-huelle wartet deshalb bis 30 s auf den Knopf) – ein Leistungsthema der Oberfläche, kein Testfehler.
   Spieler, die Tests selbst per `chooseBase` anlegen (20-kopfgeld, 32-alles-andere, 10-befunde), liegen in der Zone ihres
-  eigenen Test-Hafens, sind aber nicht eigens reserviert.
+  eigenen Test-Hafens, sind aber nicht eigens reserviert. Häfen beendeter Tests bleiben stehen (Reservierung gilt nur für
+  laufende Tests). 35-karte-ruhe „Hafen neben einem Handelshafen“ (anderer Entwickler) überspringt sich je nach Startplatz.

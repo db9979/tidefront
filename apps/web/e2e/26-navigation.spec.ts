@@ -131,6 +131,11 @@ test.describe("Desktop 1440 px", () => {
     // Antippen der Karte aus einem anderen Reiter wechselt zu „Karte“: Feldblatt als rechte Seitenleiste.
     const box = (await map.locator("canvas").first().boundingBox())!;
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    // In der Mitte liegt der eigene Hafen; stehen Häfen früherer Tests dicht daneben, öffnet das Tippen erst die
+    // Auswahlliste des Stapels (Ruhige Karte) – dann den ersten Eintrag wählen (wie tapHex).
+    const stack = page.getByTestId("map-stapel");
+    await expect(page.getByTestId("map-side").or(stack).first()).toBeVisible();
+    if (await stack.isVisible()) await stack.locator("button[data-hex]").first().click();
     await expect(page.getByTestId("map-side")).toBeVisible();
     await expect(page.getByTestId("map-side")).toContainText(/Feld \d+\/\d+/);
     await expect(side).toHaveCount(0);
