@@ -2,6 +2,11 @@
 
 Änderungen an TIDEFRONT, neueste zuerst. Die Version steht im Handbuch unten und auf dem Anmeldebildschirm.
 
+## 0.57.0 – 29.11.2026
+
+- Neues Aussehen „Hafenpapier“: ruhige Logbuchseite mit feinen Linien statt Kästen, neue Schriften (Newsreader, Inter, JetBrains Mono), Rot nur noch für Alarm – hell als Hafenpapier, dunkel als Nachtpapier. Die Kopfleiste zeigt bei jeder Ressource den Lagerfüllstand (ab 85 % in Warnfarbe), Missionskarten einen deutlichen Zustandsstreifen mit Symbol und große Restzeit, die Ladung im Raster. Auch die E-Mails tragen den neuen Stil.
+- Bedrohungen deiner Rohstofffelder stehen jetzt auf der Karte: Warnring mit Schild (z. B. „Kartell · 9 Schnellboote · 21:20“), bei einem vom Radar erkannten Spielerangriff mit Kurslinie. Im Feldblatt und unter Meine Felder zeigt ein Block „Bedrohung“ Art, Stärke und Ankunft mit Countdown; in der Lage erscheint der Angriff als Alarmzeile wie bei Häfen.
+
 ## 0.56.1 – 29.11.2026
 
 - Karte: Zeichen, die genau übereinanderliegen – etwa ein Konvoi, der gerade aus deinem Hafen ausläuft, oder ein Verband direkt am Nest –, stehen jetzt auch nah herangezoomt als Stapel mit Zahl. Tippen zeigt die Liste. Vorher lag ein Zeichen halb verdeckt hinter dem anderen.
