@@ -172,7 +172,8 @@ test("Angriff auf Spielerhafen: Warnung mit Schritten, Kampfbericht für beide S
   assert.ok(warn, "Warnung geplant");
   const [mission] = await db.select().from(tables.mission).where(eq(tables.mission.id, id));
   assert.ok(warn.dueAt.getTime() < mission.arriveAt.getTime() - 60000, "Radar warnt vor der Ankunft");
-  await runTo(warn.dueAt.getTime() + 1);
+  // Nebel am Hafen (echtes Wetter zur Uhrzeit des Laufs) kann die Erfassung verschieben – bis kurz vor die Ankunft laufen.
+  await runTo(mission.arriveAt.getTime() - 1000);
   const w = check("angriffswarnung", lastTo(B.email), ["Ankunft in", "Empfohlene Schritte", "Truppen daheim lassen", "Bunkerschutz", "Größenklasse"]);
   assert.match(w.subject, /^TIDEFRONT: ⚠︎ Angriff auf Hafen Bert in /, w.subject);
   await runTo(mission.arriveAt.getTime() + 1);
