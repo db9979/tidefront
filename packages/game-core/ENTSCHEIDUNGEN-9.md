@@ -1,5 +1,6 @@
 # game-core – Entscheidungen, Teil 9
 
+Fortsetzung von `ENTSCHEIDUNGEN-8.md` (fast voll). Verbindlich bleibt `docs/REGELN.md`. Neue Abschnitte bitte hier anhängen.
 ## Kartenlinien am Hafenzeichen (Routen-Anker)
 
 Befund: Seit Karte 2 (0.52.0) stehen Hafen- und Nestzeichen auf Küstenfeldern am Ufer (`markerXY`), Handelshäfen an
@@ -22,8 +23,8 @@ Wasser neben dem Hafen.
   rechnen damit). Tippen: Zeichen werden über `markerHexes` (jetzt `anchorXY`) getroffen, Verbände über die
   gezeichnete Symbolposition – beides passt.
 - **Prüfhilfen:** `data-mission-ends` am Kartenhost (je Mission erster/letzter gezeichneter Punkt) und in der Entwicklung
+
   `window.__tfMapProbe` (Lage der Zeichen und Verbandssymbole); E2E `34-routen-anker.spec.ts`.
-Fortsetzung von `ENTSCHEIDUNGEN-8.md` (fast voll). Verbindlich bleibt `docs/REGELN.md`. Neue Abschnitte bitte hier anhängen.
 
 ## Nutzerentscheide zu „Anzeige gegen Server“: Hafenkommandant, Kampfpunkte, Kasse, Gäste im Lagebild, Transport-Geleit (29.11.2026)
 
