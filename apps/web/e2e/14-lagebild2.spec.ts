@@ -23,6 +23,8 @@ function along(from: Hex, sign: number, minKm: number, maxKm: number, ok: (h: He
 async function tapPlanMap(page: Page, center: Hex, target: Hex) {
   const canvas = page.getByTestId("intel-map").locator("canvas");
   await expect(canvas).toBeVisible();
+  // Karte mittig in den Blick holen: sonst liegt ihre Mitte unter der festen Leiste „Auslaufen“ und der Tipp geht ins Leere.
+  await canvas.evaluate((el) => el.scrollIntoView({ block: "center" }));
   await page.waitForTimeout(500);
   const box = (await canvas.boundingBox())!;
   const c = hexCenterXY(center.col, center.row);
