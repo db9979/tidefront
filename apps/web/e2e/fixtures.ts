@@ -1,7 +1,7 @@
 // Gemeinsame Bausteine der End-to-End-Tests: Datenbankzugriff auf die Test-DB, Spieler samt Hafen anlegen
 // (ohne Oberfläche, für Abläufe nach der Anmeldung), Konsolenfehler sammeln, Layout-Prüfung bei 390 px.
 import { randomBytes } from "node:crypto";
-import { test as base, expect, type Page } from "@playwright/test";
+import { test as base, expect, type Locator, type Page } from "@playwright/test";
 import postgres from "postgres";
 import Valkey from "iovalkey";
 import { createDb } from "@tidefront/db";
@@ -290,6 +290,18 @@ export async function tapHex(page: Page, center: { col: number; row: number }, t
     }
   }
   throw new Error(`${want} nicht getroffen (zuletzt: ${last})`);
+}
+
+/**
+ * Nach einem Tipp auf die Karte: Liegen dort mehrere Zeichen dicht beieinander (auch Häfen früherer Tests), öffnet die
+ * Ruhige Karte erst die Auswahlliste des Stapels – dann den ersten Eintrag wählen. Wartet, bis `ready` (z. B. das
+ * Feldblatt) sichtbar ist.
+ */
+export async function pickFromStack(page: Page, ready: Locator): Promise<void> {
+  const stack = page.getByTestId("map-stapel");
+  await expect(ready.or(stack).first()).toBeVisible();
+  if (await stack.isVisible()) await stack.locator("button[data-hex]").first().click();
+  await expect(ready).toBeVisible();
 }
 
 /** Navigationsumbau: Gebäude, Bauhof und Hafen-Kopf liegen unter Basis → Hafen (Startseite ist Basis → Lage). */

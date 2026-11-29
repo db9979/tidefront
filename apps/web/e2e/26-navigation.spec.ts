@@ -4,7 +4,7 @@
 // /tmp/tf-nav/ (Handy 390 px, Desktop 1440 px).
 import { mkdirSync } from "node:fs";
 import type { Page } from "@playwright/test";
-import { expect, expectNoHorizontalOverflow, test } from "./fixtures.ts";
+import { expect, expectNoHorizontalOverflow, pickFromStack, test } from "./fixtures.ts";
 import { setBuildings, setResources, setUnits } from "./game.ts";
 
 const DONE_1_TO_5 = { kraftwerk: 1, stahlwerk: 1, raffinerie: 1, versorgungshof: 1, kommandozentrale: 1, kaserne: 1 };
@@ -131,12 +131,7 @@ test.describe("Desktop 1440 px", () => {
     // Antippen der Karte aus einem anderen Reiter wechselt zu „Karte“: Feldblatt als rechte Seitenleiste.
     const box = (await map.locator("canvas").first().boundingBox())!;
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-    // In der Mitte liegt der eigene Hafen; stehen Häfen früherer Tests dicht daneben, öffnet das Tippen erst die
-    // Auswahlliste des Stapels (Ruhige Karte) – dann den ersten Eintrag wählen (wie tapHex).
-    const stack = page.getByTestId("map-stapel");
-    await expect(page.getByTestId("map-side").or(stack).first()).toBeVisible();
-    if (await stack.isVisible()) await stack.locator("button[data-hex]").first().click();
-    await expect(page.getByTestId("map-side")).toBeVisible();
+    await pickFromStack(page, page.getByTestId("map-side")); // in der Mitte liegt der eigene Hafen, evtl. als Stapel
     await expect(page.getByTestId("map-side")).toContainText(/Feld \d+\/\d+/);
     await expect(side).toHaveCount(0);
     // Am Desktop ist „Karte“ der Umschalter „Karte groß“ (UX-0.43 B4): gedrückt statt aktueller Seite.

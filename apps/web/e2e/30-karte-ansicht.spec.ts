@@ -4,7 +4,7 @@
 // /tmp/tf-karte/ (Handy 390 × 844, Desktop 1440 × 900).
 import { mkdirSync } from "node:fs";
 import type { Locator, Page } from "@playwright/test";
-import { expect, expectNoHorizontalOverflow, test } from "./fixtures.ts";
+import { expect, expectNoHorizontalOverflow, pickFromStack, test } from "./fixtures.ts";
 
 const PREFIX = process.env.TF_KARTE_SHOTS ?? null;
 
@@ -78,6 +78,7 @@ test("Handy 390 × 844: einheitliche Kartenleiste, Kurszeile aus, nichts überla
 
   // Feld antippen: Positionsanzeige und Feldblatt überdecken die Leiste nicht.
   await page.mouse.click(map.x + map.width * 0.35, map.y + map.height * 0.6);
+  await pickFromStack(page, page.getByText(/Feld \d+\/\d+/).first()); // dicht liegende Zeichen: erst die Stapel-Auswahl
   await expect(page.getByRole("button", { name: "Schließen" })).toBeVisible();
   const pos = (await page.getByTestId("map-position").boundingBox())!;
   for (const b of await checkToolbar(page)) expect(overlaps(pos, b)).toBe(false);
@@ -120,7 +121,7 @@ test.describe("Desktop 1440 × 900", () => {
 
     const box = (await map.locator("canvas").first().boundingBox())!;
     await page.mouse.click(box.x + box.width * 0.4, box.y + box.height * 0.6);
-    await expect(page.getByTestId("map-side")).toBeVisible();
+    await pickFromStack(page, page.getByTestId("map-side")); // dicht liegende Zeichen: erst die Stapel-Auswahl
     await checkToolbar(page);
     await expectNoHorizontalOverflow(page, "Karte 1440");
     await shot(page, "desktop-feldblatt");
