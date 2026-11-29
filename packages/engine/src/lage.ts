@@ -21,6 +21,7 @@ import { waitingRows } from "./lage-wait.ts";
 import { allianceRows, beginnerRow, rewardSourceCounts } from "./lage-social.ts"; // TST-15, TX-08, TST-16
 import { politikLage } from "./politik-lage.ts"; // Weltpolitik: Gezeit, Seerat, Gesuche, Ansehen
 import { pickVisit, visitCandidates, type LageVisit } from "./lage-visit.ts"; // UX-0.43 B8: Nächster lohnender Besuch
+import { fieldThreatRows } from "./fields-threats.ts"; // Bedrohungen eigener Felder
 
 export type { LageJump, LageRow, LageUrgent } from "./lage-types.ts";
 
@@ -62,7 +63,7 @@ export async function lageView(engine: Engine, playerId: number, opts: { brief?:
   const mods = new Map<number, Modifiers>();
   for (const b of bases) mods.set(b.id, await modsOf(db, b, nowMs));
 
-  const attacks = await attackRows(db, bases, mods, nowMs);
+  const attacks = [...await attackRows(db, bases, mods, nowMs), ...await fieldThreatRows(db, playerId, nowMs)]; // Felder wie Häfen
   const contracts = await contractRows(db, playerId, nowMs);
   const rewardSources = await rewardSourceCounts(db, playerId);
   const rewards = rewardSources.achievements + rewardSources.weekly;

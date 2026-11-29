@@ -41,6 +41,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
       { icon: <><Icon id="fischgrund" size={22} /><Icon id="elektronikwrack" size={22} /></>, text: "Fischgrund (Proviant), Elektronik-Wrack (Elektronik)" },
       { icon: <FieldRing dashed color="var(--tf-art-siegel)" />, text: "Rot gestrichelt: vom Kartell bewacht; grau: frei" },
       { icon: <><FieldRing color="var(--tf-art-ink)" /><FieldRing color="var(--tf-art-moos)" /></>, text: "Ring in Besitzerfarbe wie die Häfen; Linien und Hof: Einflusszone einer Allianz" },
+      { icon: <ThreatMark />, text: "Rote Raute im Kreis mit Schild (z. B. „Kartell · 9 Schnellboote · 21:20“): Angriff auf dein Feld mit Ankunft; gestrichelt: Kurs des vom Radar erkannten Angreifers (Kartell ohne Kurs)" },
     ],
   },
   {
@@ -133,6 +134,16 @@ function StormFlag() {
 
 function FieldRing({ color, dashed }: { color: string; dashed?: boolean }) {
   return <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="var(--tf-art-paper)" stroke={color} strokeWidth={1.8} strokeDasharray={dashed ? "3 2" : undefined} /></svg>;
+}
+
+/** Wie map/symbols.ts alertRing (Warnring am eigenen Hafen und an bedrohten Feldern). */
+function ThreatMark() {
+  return (
+    <svg width="24" height="24" viewBox="-12 -12 24 24" aria-hidden="true">
+      <path d="M0 -8.5 L8.5 0 L0 8.5 L-8.5 0 Z" fill="none" stroke="var(--tf-art-siegel)" strokeWidth={1.4} />
+      <circle r="10.5" fill="none" stroke="var(--tf-art-siegel)" strokeOpacity={0.6} strokeWidth={0.9} />
+    </svg>
+  );
 }
 
 function FogSwatch() {

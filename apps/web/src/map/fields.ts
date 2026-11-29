@@ -6,6 +6,7 @@ import { hexDistanceKm } from "@tidefront/world";
 import { anchorXY } from "./anchor.ts"; // Zeichenposition (Küstenfelder am Ufer)
 import { ALLY, INK, PAKT, PAPER, SEE, SIEGEL } from "./symbols.ts";
 import { STACK_PRIO, attachPin, stackEntity, type StackEntity } from "./stack-layer.ts"; // Ruhige Karte: Stapel
+import { threatPins, threatText, type MapThreat } from "./threats.ts"; // Bedrohungen eigener Felder
 
 export interface MapField {
   id: number;
@@ -15,6 +16,8 @@ export interface MapField {
   tier: number;
   relation: string;
   zone: { id: number; size: number; bonus: boolean } | null;
+  /** Eigene Felder: Kartell gemeldet bzw. Spielerangriff vom Radar erkannt (Warnring, Schild, Kurslinie). */
+  threats?: MapThreat[];
 }
 
 const GREY = 0x7d7a70;
@@ -96,7 +99,13 @@ export function buildFieldLayer(fields: MapField[], linkKm: number): { root: Con
     s.position.set(p.x, p.y);
     root.addChild(s);
     const label = `Rohstofffeld: ${FIELD_TEXT[f.kind] ?? "Elektronik-Wrack"} (Stufe ${f.tier})`;
-    pinned.push(attachPin(stackEntity(`feld:${f.id}`, STACK_PRIO.field, [{ label, hex: () => ({ col: f.col, row: f.row }) }]), { obj: s, min: 0.08 }));
+    const threats = f.threats ?? [];
+    const hex = () => ({ col: f.col, row: f.row });
+    // Bedrohtes Feld führt seinen Stapel (wie ein Weltereignis), damit Ring und Schild nie darunter verschwinden.
+    const ent = stackEntity(`feld:${f.id}`, threats.length > 0 ? STACK_PRIO.event : STACK_PRIO.field,
+      [{ label, hex }, ...threats.map((t) => ({ label: `Bedrohung: ${threatText(t)}`, hex }))]);
+    pinned.push(attachPin(ent, { obj: s, min: 0.08 }));
+    for (const t of threatPins(threats, p, zones)) { root.addChild(t.obj); pinned.push(attachPin(ent, t)); }
   }
   return { root, pinned };
 }

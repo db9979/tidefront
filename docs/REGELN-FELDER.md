@@ -86,6 +86,12 @@ Begründung und Simulation: `packages/game-core/ENTSCHEIDUNGEN-2.md`, Abschnitt 
 - **Kartell**: je Lieferzyklus und besetztem Feld Chance `cartelRaidChance` (5 %); Ankunft nach
   `cartelRaidLeadMinutes` (60 min, Push und Nachricht vorab), Verband 9/12/18 Schnellboote ± 30 %. Es kämpft die ganze Besatzung einschließlich Geleitabteilung (und ihr Admiral). Unterliegt sie, wird das Feld neutral und das Kartell bewacht es wieder.
 - Berichte für beide Seiten, Push und Systemnachricht an den Besitzer.
+- **Auf der Karte**: Ein bedrohtes eigenes Feld trägt den Warnring wie der Hafen (rote Raute im Kreis) mit Schild
+  „Kartell · 9 Schnellboote · 21:20“ bzw. „<Spieler> · Angriff · 21:20“ (Ankunft); Feldblatt, Meine Felder und Lage
+  nennen Art, Stärke und Ankunft mit Countdown. Gezeigt wird nur, was der Besitzer weiß: Kartellangriffe ab der Meldung
+  (Stärke wie in der Meldung, keine Route), Spielerangriffe erst nach der Radar-Vorwarnung (Angreifer und Ankunft, keine
+  Stärke). Ein erkannter Angriff erscheint wie bei Häfen als Verband (REGELN-LAGEBILD 5.2): gestrichelte Kurslinie von
+  seiner aktuellen Position zum Feld.
 
 ## Allianz-Einflusszone
 
