@@ -168,7 +168,7 @@ function BuildYard({ base, now, onResearch }: { base: BaseData; now: number; onR
                 </div>
                 <Button
                   kind="secondary"
-                  // Rückfrage nur aus vollständigen Daten: ohne Balance (meta) fehlten Verlust und mitgestrichene Aufträge.
+                  // Ohne Regeln (meta) wäre die Rückfrage falsch („voll erstattet“, ohne mitfallende Aufträge) – erst nach dem Laden.
                   disabled={cancel.busy || o.finishesAt <= now || !meta.data}
                   onClick={() => {
                     if (!meta.data) return;

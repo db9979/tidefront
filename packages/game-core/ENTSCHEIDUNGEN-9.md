@@ -101,6 +101,72 @@ REGELN.md (Gebäude-Formeln).
   nicht abgezogen; die Missionsvorschau meldet eine Überschreitung).
 - E2E: `apps/web/e2e/34-transport-geleit.spec.ts`.
 
+## Ruhige Karte: Wind dezent, Konvois gebündelt, Stapel, Ringe nur bei Auswahl (29.11.2026)
+
+Befund (Bildschirmfoto Handy 390 px): Windpfeil auf jedem Feld, mehrere Konvoischiffe auf derselben Strecke, Nest,
+Gruppe-III-Raute, Flugzeug und Schiff übereinander, großer gestrichelter Sichtkreis, viele gestrichelte Linien. Der Nutzer
+hat alle vier Maßnahmen entschieden:
+
+1. **Wind dezent** (`map/weather.ts`, `weather-geo.ts vaneOnField`): Windfahnen der Feldansicht nur auf jedem zweiten Feld
+   (`(col + row)` gerade – festes Raster am Feld, steht beim Verschieben; versetzte Reihen ergeben ein gleichmäßiges
+   Zickzack), kürzer (0,75 statt 0,9 Feldradius), gewöhnlicher Wind dünn und blass (1 px, Deckkraft 0,4). Starker Wind
+   (Schiffe gebremst, `stormShare > 0`) und Sturm kräftig in Siegelrot (1,7 px, 0,9). Übersicht: Windfahnen erst ab
+   Zoom 0,32 (`VANE_FROM`, vorher 0,25), darunter ganz aus; dieselbe Zweiteilung blass/kräftig.
+2. **Konvois bündeln** (`map/stack.ts convoyBundles`, `map/naval.ts`): gleicher Start, gleiches Ziel (also gleiche
+   Richtung) und gleiche Art (eigen/feindlich/fremd) → ein Zeichen am vordersten Konvoi (größter Anteil der Fahrt), Strecke
+   nur einmal und gedämpft (Deckkraft 0,4). Chip „×n“. Tippen zeigt die Liste der Konvois mit Ankunftszeit; ein Eintrag
+   wählt das Feld an dessen Position (bestehendes Infoblatt `NavalSheet`). Fremde Sichtungen ohne Strecke bleiben einzeln.
+   Analog zur Bündelung der Felderträge in `engine/src/lage.ts`.
+3. **Stapel statt Überlappung** (`map/stack.ts stackGroups`, `map/stack-layer.ts`, `map/StackList.tsx`): Jedes Objekt ist
+   eine Einheit (Zeichen, Übersichtspunkt und Schild zusammen). Liegen Einheiten am Bildschirm näher als etwa ein
+   Zeichendurchmesser (24 px, wächst mit dem Zoom wie die Zeichen bis 31 px; Übersicht 9 px), bleibt die wichtigste
+   stehen (Rangfolge: eigener Hafen, Weltereignis, fremder Hafen, Nest, eigener Verband, fremder Verband, Konvoi, Feld,
+   Posten, Mine, Wrack); die übrigen werden ausgeblendet, am Zeichen erscheint ein Chip mit der Gesamtzahl. Ab Zoom 1,8
+   (`STACK_UNTIL`) wieder alles einzeln. Tippen: liegen alle Einträge auf einem Feld (z. B. Nest und fremder Verband im
+   selben Feld), wird direkt das Feld gewählt; sonst Auswahlliste am Stapel (Feld wählen bzw. Missionsblatt öffnen).
+   Eigener Hafen: immer sichtbar und Anführer (`keep`), liegt mit Namen in einer eigenen obersten Ebene über den
+   Verbänden; darüber nur die Chips. Positionen ändern sich nicht – Linien schließen weiter am Zeichen an
+   (Routen-Anker, `data-mission-ends`, E2E 34 unverändert grün). Blockade- und Belagerungsringe gehören zu keiner Einheit.
+   Der gewählte Verband führt seinen Stapel (bleibt sichtbar, mit pulsierendem Ring und Bordsicht).
+   Leistung: Gruppenbildung über ein Gitter mit Zellen in Schwellwertgröße (linear), nur bei Zoom- oder Datenänderung und
+   für bewegte Verbände höchstens einmal je Sekunde; neu gelayoutet wird nur, wenn sich die Stapel ändern. Je Takt werden
+   nur die Chips an die (bewegten) Anführer gesetzt.
+4. **Ringe nur bei Auswahl**: Bordsicht eines Verbands nur beim gewählten Verband (`movers.ts`; der Nebel spart die Sicht
+   aller Verbände weiter aus), Reichweiten von Hafen, Posten und Allianz nur für das gewählte Feld (`intel.ts rescale(sc,
+   sel)`). Der Schalter in „Ebenen“ heißt jetzt „Alle Reichweiten (sonst nur Auswahl)“ und ist anfangs aus
+   (`tf-sensoren` = „an“ zeigt alle). Satellitenstreifen bleiben immer sichtbar (keine Kreise). Gestrichelte Strecken
+   eigener Verbände dünn und gedämpft (1,1 px, 0,55, ohne Papier-Saum), der gewählte Verband kräftig (2,4 px, mit Saum).
+
+Hell und dunkel: Chips in Tinte mit Papierschrift aus dem Farbsatz (`symbols.ts`, beim Aufbau gelesen), Legende mit
+`--tf-art-ink/paper`. Texte: Legende, Handbuch-Kapitel Lagebild, Sichtungen, `docs/REGELN-LAGEBILD.md`.
+
+Prüfhilfen: `__tfMapProbe.stacks()` (Anführer, Mitglieder, Zahl, Lage, Chip sichtbar) und `ships()` mit `visible`. Die
+Auswahlliste trägt `data-testid="map-stapel"`, Einträge `data-hex`; `tapHex` (e2e/fixtures.ts) wählt dort das Ziel.
+Tests: `game-core/test/karte-stapel.test.ts` (Gruppen, Zoom, eigener Hafen, Gitter gegen paarweise, Bündel,
+Windraster), E2E `35-karte-ruhe.spec.ts` (Stapel am Nest mit zwei Verbänden, Liste → Missionsblatt, Konvoibündel ×4 →
+Liste → Infoblatt, nah wieder einzeln, Schalter aus; mit `TF_RUHE_SHOTS` Bildschirmfotos hell/dunkel).
+
+Bewusst nicht: Auffächern der Zeichen auf der Karte (stattdessen Auswahlliste, barrierearm und testbar); Bündel über
+verschiedene Strecken; Linien von Weltereignissen und Feldzonen unverändert.
+
+### Nachtrag: Regen, Hafennamen, Chip-Lage (Nutzerentscheid nach Durchsicht der Fotos)
+
+- Bestätigt: Schalter „Alle Reichweiten“ für alle anfangs aus; Satellitenstreifen immer sichtbar; Stapel-Tipp als Liste.
+- **Regenschraffur „///“ dezent** (`weather.ts`, `weather-geo.ts rainOnField`): blass wie gewöhnlicher Wind (1 px,
+  Deckkraft 0,35) und nur auf den Feldern ohne Windfahne (`rainOnField` = nicht `vaneOnField`, versetztes Raster: Wind
+  und Regen nie auf demselben Feld); in der Übersicht nur in den Zellen ohne Windfahne. Sturm bleibt deutlich (Wimpel,
+  rote Fläche und Rand).
+- **Hafennamen weichen aus** (`lod.ts`, Feld `solid`): Hafenzeichen (Handelshäfen, fremde Häfen, auch ihre
+  Übersichtspunkte) belegen in der Kollisionsprüfung zuerst Platz, ohne selbst ausgeblendet zu werden. Namensschilder,
+  die ein fremdes Hafenzeichen überdecken, spiegeln nach oben oder werden ausgeblendet; das eigene Namensschild
+  (immer sichtbar) spiegelt nach oben, wenn dort frei ist. Schild und Zeichen desselben Hafens stören sich nicht.
+- **Stapel-Chip weicht aus** (`stack.ts chipSide`, `stack-layer.ts`): Der Chip sitzt rechts oben; überdeckt er dort ein
+  sichtbares Nachbarzeichen, ein Namensschild (auch das eigene Hafenschild) oder ein Handelshafenzeichen, nimmt er die
+  erste freie Seite (links oben, unten rechts/links, seitlich), sonst die mit der kleinsten Überdeckung. Gerechnet in
+  `compute()` (Zoom-/Datenänderung, höchstens einmal je Sekunde), nicht je Takt.
+- Tests: `karte-stapel.test.ts` (Regenraster, chipSide), E2E `35-karte-ruhe` „Hafen neben einem Handelshafen –
+  Namensschilder überlappen nicht“ (Bildschirmrechtecke der sichtbaren Schilder bei drei Zoomstufen).
+
 ## Zuverlässige Tests (Testumgebung: Uhr, Wetter, Zufall, Plätze, Wartehilfen)
 
 Ziel: `npm test`, `npm run test:server` und die E2E-Suite scheitern nicht mehr an Tageszeit, echtem Wetter, Zufall
@@ -173,3 +239,9 @@ der Testumgebung.
 - **Caches**: `MAP_CACHE_MS=0`, `ADMIN_CACHE_MS=0` waren im Stack schon gesetzt; nichts weiter nötig.
 - Keine Wiederholungen (`retries: 0` bleibt), keine Prüfung abgeschwächt; zwei `test.skip` wegen echten Wetters sind
   jetzt harte Erwartungen (22-nester, 31-weltpolitik2).
+- **Verbleibende Risiken:** Uhr nur in ganzen Stunden (Etc/GMT); ein Lauf länger als ~2 h kreuzt auch mit 12 Uhr eine
+  Grenze. E2E-Stack ohne festen Seed (Würfe hängen von der Reihenfolge paralleler Worker ab) – Tests müssen Zustände wie
+  Nest-Würfe weiter ausdrücklich setzen. Der erste Aufbau der großen Karte (1440 px) blockiert den Hauptfaden unter Last
+  mehrere Sekunden (29-huelle wartet deshalb bis 30 s auf den Knopf) – ein Leistungsthema der Oberfläche, kein Testfehler.
+  Spieler, die Tests selbst per `chooseBase` anlegen (20-kopfgeld, 32-alles-andere, 10-befunde), liegen in der Zone ihres
+  eigenen Test-Hafens, sind aber nicht eigens reserviert.

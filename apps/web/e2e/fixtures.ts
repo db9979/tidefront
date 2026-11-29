@@ -236,7 +236,8 @@ export async function until<T>(fn: () => Promise<T | null | undefined | false>, 
  * Feld auf der Pixi-Karte antippen. Die Karte zeichnet ins Canvas; Ziel ist deshalb eine Pixelposition. Die Karte ist
  * bereit, sobald ihr Entwicklungs-Haken (map/view-hook.ts, nur vite dev/E2E) steht; er schiebt das Feld in die freie
  * Mitte (oben liegen Wetter- und Zoomknöpfe, unten das Infoblatt) und nennt seine Bildschirmposition – kein Ziehen,
- * kein Schätzen des Maßstabs, keine festen Wartezeiten. Geprüft wird über die angezeigte Feldnummer („Feld c/r“).
+ * kein Schätzen des Maßstabs, keine festen Wartezeiten. Öffnet das Tippen die Auswahlliste eines Stapels, wird dort das
+ * Ziel (bzw. das erste Feld) gewählt. Geprüft wird über die angezeigte Feldnummer („Feld c/r“).
  * `center` und `opts` bleiben für ältere Aufrufer (früher Startpunkt der Schätzung).
  */
 export async function tapHex(page: Page, center: { col: number; row: number }, target: { col: number; row: number }, opts: { scale?: number } = {}): Promise<void> {
@@ -245,15 +246,22 @@ export async function tapHex(page: Page, center: { col: number; row: number }, t
   await expect(canvas).toBeVisible();
   await page.waitForFunction(() => typeof (window as unknown as { __tfMapAim?: unknown }).__tfMapAim === "function");
   const want = `Feld ${target.col}/${target.row}`;
+  const line = page.getByText(/Feld \d+\/\d+/).first();
+  const stack = page.getByTestId("map-stapel");
   let last = "";
   for (let i = 0; i < 4; i++) {
     const box = (await canvas.boundingBox())!;
-    // Erst rechts unten, dann andere Stellen: ein Schiffssymbol oder Etikett über dem Feld fängt den Tipp sonst ab.
+    // Erst die freie Mitte, dann andere Stellen: ein Schiffssymbol oder Etikett über dem Feld fängt den Tipp sonst ab.
     const [fx, fy] = [[0.5, 0.4], [0.4, 0.35], [0.6, 0.45], [0.5, 0.3]][i];
     const at = await page.evaluate(([c, r, x, y]) => (window as unknown as { __tfMapAim: (c: number, r: number, x: number, y: number) => { x: number; y: number } }).__tfMapAim(c, r, x, y), [target.col, target.row, fx, fy] as const);
     await page.mouse.click(box.x + at.x, box.y + at.y);
-    const line = page.getByText(/Feld \d+\/\d+/).first();
     try {
+      // Mehrere Zeichen dicht beieinander bilden einen Stapel – Tippen öffnet eine Auswahlliste.
+      await expect(line.or(stack).first()).toBeVisible({ timeout: 3000 });
+      if (await stack.isVisible()) {
+        const exact = stack.locator(`button[data-hex="${target.col},${target.row}"]`);
+        await ((await exact.count()) > 0 ? exact.first() : stack.locator("button[data-hex]").first()).click();
+      }
       await expect(line).toHaveText(new RegExp(`${want}(?!\\d)`), { timeout: 3000 });
       return;
     } catch {

@@ -10,6 +10,7 @@ import { HALO, INK, SIEGEL, alertRing, planeSymbol, shipSymbol } from "./symbols
 import { sensorRing } from "./sensor-ring.ts";
 import { pinScale } from "./lod.ts";
 import type { Scene } from "../screens/HexMap.tsx";
+import { STACK_PRIO, stackEntity, type StackEntity } from "./stack-layer.ts";
 
 type XY = { x: number; y: number };
 
@@ -38,7 +39,7 @@ export interface MapMission {
   sightTurn?: SightTurn | null;
 }
 
-/** Bordsicht: Reichweitenkreis, wandert mit dem Verband. */
+/** Bordsicht: Reichweitenkreis, wandert mit dem Verband (ruhige Karte: nur beim ausgewählten Verband). */
 const SIGHT = { color: INK, alpha: 0.85, fill: 0.06, dash: 9 } as const;
 
 /** Eigene bewegte Sicht (Kreismitte, Reichweite) für die Nebel-Aussparung (intel.ts updateMovingFog). */
@@ -103,6 +104,16 @@ function dashed(g: Graphics, a: XY, b: XY, dash: number): void {
   }
 }
 
+/** Strecke: gewählter Verband kräftig, alle übrigen dünn und gedämpft (ruhige Karte). */
+function routeStroke(chosen: boolean, sc: number): { width: number; alpha: number } {
+  return chosen ? { width: 2.4 / sc, alpha: 1 } : { width: 1.1 / sc, alpha: 0.55 };
+}
+
+/** Verbandszeichen unter die oberste Ebene (eigener Hafen, Stapel-Chips) legen. */
+function addShip(s: Scene, ship: Container): void {
+  s.world.addChildAt(ship, s.world.getChildIndex(s.top));
+}
+
 function polyline(g: Graphics, pts: XY[]): void {
   g.moveTo(pts[0].x, pts[0].y);
   for (const p of pts.slice(1)) g.lineTo(p.x, p.y);
@@ -133,13 +144,15 @@ export function drawMovers(s: Scene, live: { home?: { col: number; row: number }
         // Patrouille auf Station: Runde gestrichelt (mit Schiffen über die Seewege), Schiff auf der Position, Sichtkreis.
         const pts = patrolPoints(plan.patrol!);
         const at = fleetPosition({ status: "holding", arriveAt: new Date(m.arriveAtMs), returnAt: null, plan }, home, home, now)?.at ?? pts[0];
+        const chosen = live.focus === m.id;
         pts.forEach((p, i) => dashed(s.routes, p, pts[(i + 1) % pts.length], 6 / sc));
-        s.routes.stroke({ color: SIEGEL, width: 1.6 / sc, alpha: 0.9 });
-        if (m.sightKm) { sensorRing(s.routes, at.x, at.y, m.sightKm, sc, SIGHT); sights.push({ ...at, km: m.sightKm }); }
+        s.routes.stroke({ color: SIEGEL, ...routeStroke(chosen, sc) });
+        if (m.sightKm) { if (chosen) sensorRing(s.routes, at.x, at.y, m.sightKm, sc, SIGHT); sights.push({ ...at, km: m.sightKm }); }
         const key = m.id * 2;
         let ship = s.ships.get(key);
-        if (!ship) { ship = m.air ? planeSymbol(SIEGEL) : shipSymbol(SIEGEL); s.ships.set(key, ship); s.world.addChild(ship); }
+        if (!ship) { ship = m.air ? planeSymbol(SIEGEL) : shipSymbol(SIEGEL); s.ships.set(key, ship); addShip(s, ship); }
         ship.position.set(at.x, at.y);
+        ship.visible = !s.stacks.isHidden(`verband:${key}`); // ruhige Karte: gestapelt
         ship.scale.set(pinScale(sc) * (live.focus === m.id ? 1.35 : 1));
         seen.add(key);
         continue;
@@ -155,16 +168,20 @@ export function drawMovers(s: Scene, live: { home?: { col: number; row: number }
       const centers = pathOf(m, plan, home, tgt);
       const path = routePointsOnMap(centers);
       const pos = pointOnMap(fp.at, centers, path);
-      if (m.sightKm) { sensorRing(s.routes, pos.x, pos.y, m.sightKm, sc, SIGHT); sights.push({ ...pos, km: m.sightKm }); } // Bordsicht
+      const chosen = live.focus === m.id;
+      // Bordsicht: Kreis nur beim ausgewählten Verband; der Nebel spart die Sicht aller Verbände aus.
+      if (m.sightKm) { if (chosen) sensorRing(s.routes, pos.x, pos.y, m.sightKm, sc, SIGHT); sights.push({ ...pos, km: m.sightKm }); }
       const color = outbound ? SIEGEL : INK;
       routePoints += path.length;
       ends.push(endsOf(m.id, path));
-      polyline(s.routes, path);
-      s.routes.stroke({ color: HALO, width: 5 / sc, alpha: 0.8, cap: "round", join: "round" });
+      if (chosen) {
+        polyline(s.routes, path);
+        s.routes.stroke({ color: HALO, width: 5 / sc, alpha: 0.8, cap: "round", join: "round" });
+      }
       for (let i = 1; i < path.length; i++) dashed(s.routes, path[i - 1], path[i], 6 / sc);
-      s.routes.stroke({ color, width: 1.8 / sc, alpha: 0.95 });
+      s.routes.stroke({ color, ...routeStroke(chosen, sc) });
       s.routes.moveTo(tgtAt.x - 8 / sc, tgtAt.y).lineTo(tgtAt.x + 8 / sc, tgtAt.y).moveTo(tgtAt.x, tgtAt.y - 8 / sc).lineTo(tgtAt.x, tgtAt.y + 8 / sc);
-      s.routes.stroke({ color, width: 1.2 / sc });
+      s.routes.stroke({ color, width: 1.2 / sc, alpha: chosen ? 1 : 0.6 });
       if (m.sightTurn) {
         // Aufklärung auf Sicht: Wendepunkt (Ring) und Sichtlinie zum Ziel (fein gepunktet).
         const t = m.sightTurn;
@@ -177,9 +194,10 @@ export function drawMovers(s: Scene, live: { home?: { col: number; row: number }
       if (!ship) {
         ship = m.air ? planeSymbol(color) : shipSymbol(color);
         s.ships.set(key, ship);
-        s.world.addChild(ship);
+        addShip(s, ship);
       }
       ship.position.set(pos.x, pos.y);
+      ship.visible = !s.stacks.isHidden(`verband:${key}`); // ruhige Karte: gestapelt
       ship.scale.set(pinScale(sc) * (live.focus === m.id ? 1.35 : 1));
       if (live.focus === m.id) {
         // Gewählter Verband: pulsierender Doppelring
@@ -231,4 +249,18 @@ export function buildRouteLayer(hexes: readonly (readonly [number, number])[], c
   root.addChild(mask);
   root.mask = mask;
   return root;
+}
+
+/** Ruhige Karte: eigene Verbände als Einheiten der Stapel (Tippen in der Liste öffnet das Missionsblatt); der gewählte führt seinen Stapel. */
+export function shipEntities(s: Scene, missions: readonly MapMission[] | undefined, focus?: number | null): StackEntity[] {
+  const byId = new Map((missions ?? []).map((m) => [m.id, m]));
+  return [...s.ships].map(([key, ship]) => {
+    const m = byId.get(Math.floor(key / 2));
+    const what = m?.air ? "Eigener Luftverband" : "Eigener Verband";
+    const how = !m ? "" : m.status === "holding" ? " · Patrouille" : key % 2 === 1 ? (m.air ? " · Rückflug" : " · Rückfahrt") : m.air ? " · Hinflug" : " · Hinfahrt";
+    const prio = focus === Math.floor(key / 2) ? STACK_PRIO.own - 0.5 : STACK_PRIO.mission;
+    const e = stackEntity(`verband:${key}`, prio, [{ label: `${what}${how}`, missionId: Math.floor(key / 2) }]);
+    e.obj = ship;
+    return e;
+  });
 }

@@ -17,8 +17,8 @@ test("Transport: Geleit-Empfehlung übernehmen setzt die Korvetten, der Konvoi f
   const taken = new Set((await seed.sql`select col, row from base union all select col, row from nest union all select col, row from resource_field`).map((r) => `${r.col},${r.row}`));
   const t = terrainMap();
   const spots: { col: number; row: number; d: number }[] = [];
-  for (let row = Math.max(0, player.row - 12); row <= Math.min(ROWS - 1, player.row + 12); row++) {
-    for (let col = Math.max(0, player.col - 12); col <= Math.min(COLS - 1, player.col + 12); col++) {
+  for (let row = 0; row < ROWS; row++) {
+    for (let col = 0; col < COLS; col++) {
       const h = { col, row };
       if (t[hexIndex(col, row)] !== "coast" || !isCoast(col, row) || taken.has(`${col},${row}`) || !awayFromEdge(h)) continue;
       const d = hexDistanceKm(player, h);

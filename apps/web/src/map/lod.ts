@@ -30,6 +30,10 @@ export interface Pinned {
   target?: number;
   /** Lokale Ausmaße (einmal gemessen). */
   box?: Bounds;
+  /** Ruhige Karte: Einheit (stack-layer.ts); `hidden` = hinter einem anderen Zeichen gestapelt. */
+  ent?: { hidden?: boolean };
+  /** Belegt Platz, ohne selbst ausgeblendet zu werden (Hafenzeichen): Schilder weichen aus. */
+  solid?: boolean;
 }
 
 /** Gegenskalierung: Symbole bleiben etwa gleich groß, wachsen beim Hineinzoomen nur leicht. */
@@ -65,24 +69,30 @@ const PAD = 3;
 export function layout(lists: Pinned[][], scale: number): void {
   const k = pinScale(scale);
   const cand: { p: Pinned; x0: number; y0: number; x1: number; y1: number }[] = [];
+  const solids: typeof cand = [];
   for (const list of lists) {
     for (const p of list) {
       if (p.base === undefined) p.base = p.obj.alpha;
       const s = p.fixed ? 1 / scale : p.floor !== undefined ? pinScale(scale, p.floor) : k;
       p.obj.scale.set(s);
-      const a = zoomAlpha(p, scale);
+      const a = p.ent?.hidden ? 0 : zoomAlpha(p, scale); // gestapelt: ausblenden
       p.target = a;
-      if (p.prio === undefined || a < 0.05) continue;
+      if ((p.prio === undefined && !p.solid) || a < 0.05) continue;
       if (!p.box) p.box = p.obj.getLocalBounds().clone();
       const f = s * scale;
       const cx = p.obj.x * scale;
       const cy = p.obj.y * scale;
-      cand.push({ p, x0: cx + p.box.minX * f - PAD, y0: cy + p.box.minY * f - PAD, x1: cx + p.box.maxX * f + PAD, y1: cy + p.box.maxY * f + PAD });
+      const box = { p, x0: cx + p.box.minX * f - PAD, y0: cy + p.box.minY * f - PAD, x1: cx + p.box.maxX * f + PAD, y1: cy + p.box.maxY * f + PAD };
+      if (p.prio === undefined) solids.push(box);
+      else cand.push(box);
     }
   }
   cand.sort((a, b) => a.p.prio! - b.p.prio!);
-  const taken: typeof cand = [];
-  const hits = (c: { x0: number; y0: number; x1: number; y1: number }) => taken.some((t) => c.x0 < t.x1 && c.x1 > t.x0 && c.y0 < t.y1 && c.y1 > t.y0);
+  // Ruhige Karte: Hafenzeichen (solid) belegen zuerst Platz – Namensschilder weichen ihnen aus.
+  const taken: typeof cand = [...solids];
+  // Schild und Zeichen an derselben Stelle (ein Hafen) stören sich nicht.
+  const same = (a: Pinned, b: Pinned) => a.obj.x === b.obj.x && a.obj.y === b.obj.y;
+  const hits = (c: { p: Pinned; x0: number; y0: number; x1: number; y1: number }) => taken.some((t) => c.x0 < t.x1 && c.x1 > t.x0 && c.y0 < t.y1 && c.y1 > t.y0 && !(t.p.solid && same(t.p, c.p)));
   for (const c of cand) {
     c.p.obj.pivot.y = 0;
     if (!hits(c)) { taken.push(c); continue; }

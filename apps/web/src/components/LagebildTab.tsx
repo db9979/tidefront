@@ -47,7 +47,7 @@ export function LagebildTab({ onShowOnMap }: { onShowOnMap: (t: Target) => void 
             <li key={kind} className="flex justify-between gap-2"><span>{SENSOR_TEXT[kind] ?? kind}{v.n > 1 ? ` × ${v.n}` : ""}</span><span className="mono text-ink2">{kind === "satellit" || kind === "radarsatellit" ? "Streifen läuft" : `bis ${fmtNum(v.km)} km`}</span></li>
           ))}
         </ul>
-        <p className="text-xs text-ink2 mt-2">Die gestrichelten Kreise auf der Karte zeigen jeden Sensor (Knopf „Sensoren“).</p>
+        <p className="text-xs text-ink2 mt-2">Die gestrichelten Kreise auf der Karte zeigen die Reichweite des gewählten Sensors (alle: Ebenen → „Alle Reichweiten“).</p>
       </Card>
 
       <Card title="Letzte Sichtungen" collapsible storageKey="lagebild-sichtungen">
