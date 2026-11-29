@@ -168,7 +168,8 @@ function BuildYard({ base, now, onResearch }: { base: BaseData; now: number; onR
                 </div>
                 <Button
                   kind="secondary"
-                  disabled={cancel.busy || o.finishesAt <= now}
+                  // Ohne Regeln (meta) wäre die Rückfrage falsch („voll erstattet“, ohne mitfallende Aufträge) – erst nach dem Laden.
+                  disabled={cancel.busy || o.finishesAt <= now || !meta.data}
                   onClick={() => {
                     const cost = meta.data ? levelCost(meta.data.balance, o.buildingId, o.targetLevel - 1) : {};
                     const loss = cancelLoss(cost, o.startedAt, o.finishesAt, Date.now());
