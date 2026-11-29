@@ -28,6 +28,10 @@ async function tapPlanMap(page: Page, center: Hex, target: Hex) {
   const c = hexCenterXY(center.col, center.row);
   const t = hexCenterXY(target.col, target.row);
   await page.mouse.click(box.x + box.width / 2 + (t.x - c.x) * 0.35, box.y + box.height / 2 + (t.y - c.y) * 0.35);
+  // Ruhige Karte: liegen die Zeichen beider Ziele bei diesem Maßstab übereinander, öffnet der Tipp die Stapel-Liste.
+  const stack = page.getByTestId("map-stapel");
+  const stacked = await stack.waitFor({ state: "visible", timeout: 2000 }).then(() => true, () => false);
+  if (stacked) await stack.locator(`button[data-hex="${target.col},${target.row}"]`).click();
 }
 
 /** Mission zeitlich vorziehen (wie fastForwardMission, ohne auf einen Statuswechsel zu warten). */
