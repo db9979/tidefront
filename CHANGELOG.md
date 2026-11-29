@@ -2,6 +2,10 @@
 
 Änderungen an TIDEFRONT, neueste zuerst. Die Version steht im Handbuch unten und auf dem Anmeldebildschirm.
 
+## 0.55.0 – 29.11.2026
+
+- Verlässlichere Prüfung vor jeder Version: Die automatischen Tests laufen mit steuerbarer Uhr, festem Testwetter und festen Zufallswerten, und jeder Test bekommt einen eigenen Startplatz. Fehlalarme um Mitternacht, bei echtem Wetter oder unter Last fallen weg. Am Spiel selbst ändert sich nichts.
+
 ## 0.54.0 – 29.11.2026
 
 - Karte ruhiger: Windpfeile und Regenstriche nur noch auf jedem zweiten Feld und blass, starker Wind und Sturm bleiben deutlich. Konvois auf derselben Strecke werden ein Zeichen mit „×4“, sich überdeckende Zeichen ein Stapel mit Zahl (Tippen zeigt die Liste, nah herangezoomt stehen sie wieder einzeln). Sicht- und Reichweitenkreise nur für die Auswahl (Schalter „Alle Reichweiten“ unter Ebenen). Hafennamen weichen einander aus, dein Hafen bleibt immer sichtbar.
