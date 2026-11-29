@@ -23,11 +23,14 @@ let keyN = 0;
 const key = () => `lv${++keyN}-${Date.now()}`;
 let fieldN = 0;
 
-function freeCoast(skip: number): { col: number; row: number } {
+/** Freies Küstenfeld: übersprungen werden Nester und alles, was andere (parallel laufende) Testdateien schon belegt haben. */
+async function freeCoast(skip: number): Promise<{ col: number; row: number }> {
   const nests = new Set(nestSites().map((n) => `${n.col},${n.row}`));
+  const taken = new Set((await client`select col, row from base union all select col, row from resource_field union all select col, row from nest`).map((r) => `${r.col},${r.row}`));
   let k = 0;
   for (let row = 12; row < ROWS; row++) for (let col = 0; col < COLS; col++) {
-    if (isCoast(col, row) && !isTradePortHex(col, row) && !nests.has(`${col},${row}`) && k++ === skip) return { col, row };
+    const id = `${col},${row}`;
+    if (isCoast(col, row) && !isTradePortHex(col, row) && !nests.has(id) && !taken.has(id) && k++ === skip) return { col, row };
   }
   throw new Error("no coast");
 }
@@ -56,7 +59,7 @@ async function creditsOf(playerId: number): Promise<number> {
 /** Hafen mit Börse, großem Lager (keine Produktion: Uhr steht durch resUpdatedAt in der Zukunft nicht still, daher Bestände fest setzen). */
 async function human(name: string, res: Record<string, number> = {}) {
   const p = await register(db, { inviteCode: "TEST", name, password: "geheim123" });
-  const f = freeCoast(5 * fieldN++);
+  const f = await freeCoast(5 * fieldN++);
   const r = await chooseBase(engine, p.playerId, key(), { ...f, name: `Hafen ${name}`, nightShieldStartHour: null, tzOffsetMinutes: 0 });
   assert.equal(r.ok, true, JSON.stringify(r));
   const baseId = (r as { baseId: number }).baseId;
