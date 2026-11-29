@@ -14,7 +14,6 @@ import { MapToolbar } from "../map/MapControls.tsx";
 import { serverNow, useNow } from "../lib/time.ts";
 import { registerSnapshotSurface } from "../lib/screenshot.ts";
 import { buildTerrain, hexPoints, xyOf } from "../map/terrain.ts";
-import { anchorXY } from "../map/anchor.ts"; // Zeichenposition (Ufer, Handelshafen); Linien schließen dort an
 import { Graticule } from "../map/graticule.ts";
 import { installViewHook } from "../map/view-hook.ts";
 import { chartFrame, mapClip, tappedHex } from "../map/frame.ts"; // Kartenrahmen, Maske, Tippen auf Zeichen
@@ -22,10 +21,11 @@ import { MAP_RESOLUTION } from "../map/density.ts"; // Karte 2: volle Gerätepix
 import { renderOnDemand } from "../map/render-loop.ts";
 import { COLORS } from "../map/terrain-raster.ts"; // Farbsatz hell/dunkel
 import { MAP_BOUNDS, attachGestures, clampScale, clampView, minScale, zoomAround } from "../map/gestures.ts";
-import {
-  INK, RELATION_COLOR, SEE, SIEGEL, compassRose, diamondDot, dotSymbol, mapLabel, nameTag, nestSymbol, otherBaseSymbol, jammerMark, ownBaseSymbol, portSymbol, wreckSymbol,
-} from "../map/symbols.ts";
+import { INK, SEE, compassRose, dotSymbol, mapLabel, nameTag, portSymbol } from "../map/symbols.ts";
 import { LOD_NEAR, LOD_OVERVIEW, fade, layout, pinScale, snap, type Pinned } from "../map/lod.ts";
+import { LOD_NAMES, PRIO, buildMarkers } from "../map/markers.ts"; // Häfen, Nester, Wracks
+import { Stacks, type StackEntity, type StackEntry } from "../map/stack-layer.ts"; // Ruhige Karte: Stapel mit Zahl
+import { StackList, type StackPick } from "../map/StackList.tsx";
 import { buildWeatherLayer, type WeatherLayer } from "../map/weather.ts"; // Wetterschicht (v1.6)
 import type { WeatherBalance } from "@tidefront/game-core";
 import { buildSoundings } from "../map/soundings.ts";
@@ -34,7 +34,7 @@ import { buildWorldEventLayer, type MapWorldEvent } from "../map/world-events.ts
 import { buildNavalLayer, type MapNaval } from "../map/naval.ts"; // See: Minen/Blockade/Konvoi
 import { buildFieldLayer, type MapField } from "../map/fields.ts"; // Felder: Rohstofffelder und Allianzzonen
 import { drawSelection, type HarborOverlay } from "../map/selection.ts"; // Auswahl, aktiver Hafen, Reichweite
-import { buildRouteLayer, drawMovers, followedMissionIds, type MapMission } from "../map/movers.ts"; // Routen und eigene Verbände
+import { buildRouteLayer, drawMovers, followedMissionIds, shipEntities, type MapMission } from "../map/movers.ts"; // Routen und eigene Verbände
 import { buildFleetLayer, buildIntelLayer, buildMarkLayer, buildPostLayer, type IntelLayer, type MapIntel } from "../map/intel.ts"; // Lagebild: Nebel, Sensoren, Verbände, Posten, Wegpunkte
 
 export type { MapMission };
@@ -42,7 +42,6 @@ export type { MapMission };
 /** Kartenschriften vor dem ersten Zeichnen laden (Pixi rastert Text über das Canvas). */
 const FONTS = ["600 12px Fraunces", "italic 600 12px Fraunces", "600 12px 'IBM Plex Sans'", "500 10px 'IBM Plex Mono'"];
 const fontsReady = () => Promise.all(FONTS.map((f) => document.fonts?.load(f))).catch(() => undefined);
-
 
 export interface HexMapProps {
   data: MapData;
@@ -100,16 +99,18 @@ export interface Scene {
   markerHexes: { x: number; y: number; col: number; row: number }[];
   /** Karte 2: nach Änderungen eine Weile mit voller Rate zeichnen (map/render-loop.ts). */
   kick: () => void;
+  /** Ruhige Karte: oberste Ebene (eigener Hafen, darüber die Stapel-Chips), Verbände liegen darunter. */
+  top: Container; ownLayer: Container; stacks: Stacks;
+  /** Einheiten der Stapel je Quelle. */
+  ents: { markers: StackEntity[]; events: StackEntity[]; ships: StackEntity[] };
 }
 
-/** Beschriftungs-Prioritäten: Meere > große Regionen > kleine Regionen > Häfen > fremde Stützpunkte. */
-const PRIO = { always: -1, ocean: 0, sea: 1, bigRegion: 2, region: 3, port: 4, base: 5 } as const;
-/** Ab hier Namensschilder von Häfen und fremden Stützpunkten. */
-const LOD_NAMES = 0.4;
-
-/** Sichtbarkeit und Größe aller Zeichen bei Zoomänderung neu bestimmen. */
+/** Sichtbarkeit und Größe aller Zeichen bei Zoom- oder Datenänderung neu bestimmen (zuerst die Stapel). */
 function relayout(s: Scene): void {
-  layout([s.pinnedStatic, s.pinnedMarkers], s.world.scale.x);
+  const sc = s.world.scale.x;
+  s.stacks.compute([...s.ents.markers, ...s.ents.events, ...s.ents.ships], sc);
+  layout([s.pinnedStatic, s.pinnedMarkers], sc);
+  s.stacks.place(sc);
 }
 
 export function HexMap(props: HexMapProps) {
@@ -119,6 +120,7 @@ export function HexMap(props: HexMapProps) {
   const host = useRef<HTMLDivElement>(null);
   const scene = useRef<Scene | null>(null);
   const [ready, setReady] = useState(false);
+  const [pick, setPick] = useState<StackPick | null>(null); // Auswahlliste eines Stapels
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
   const onMissionRef = useRef(props.onMissionTap);
@@ -177,6 +179,11 @@ export function HexMap(props: HexMapProps) {
         const routesMask = mapClip(); // Routen und wandernde Sichtkreise enden am Kartenrahmen (normale Maske)
         world.addChild(routesMask);
         routes.mask = routesMask;
+        const top = new Container(); // eigener Hafen und Stapel-Chips über allem (Verbände: addChildAt darunter)
+        const ownLayer = new Container();
+        const stacks = new Stacks();
+        top.addChild(ownLayer, stacks.layer);
+        world.addChild(top);
 
         // Lotungen, Beschriftungen und Handelshäfen (fest)
         const pinnedStatic: Pinned[] = [];
@@ -213,6 +220,7 @@ export function HexMap(props: HexMapProps) {
         const s: Scene = {
           app, world, free: freeG, routes, pinnedLayer, markerLayer, selection, pinnedStatic,
           pinnedMarkers: [], ships: new Map(), alert: null, grid: terrain.grid, graticule, compass, markerHexes: [], kick: () => {},
+          top, ownLayer, stacks, ents: { markers: [], events: [], ships: [] },
         };
         scene.current = s;
 
@@ -221,6 +229,7 @@ export function HexMap(props: HexMapProps) {
         let lastPos = "";
         let lastSize = "";
         let fading = false;
+        let lastStack = 0;
         const tick = (_t: Ticker) => {
           const w = app.screen.width;
           const h = app.screen.height;
@@ -239,7 +248,7 @@ export function HexMap(props: HexMapProps) {
             fading = true;
             drawSelection(s.selection, sc, live.current.selected, live.current.harbors);
             s.graticule.redraw(sc);
-            intelLayer.current?.rescale?.(sc);
+            intelLayer.current?.rescale?.(sc, live.current.selected);
             // Hexraster erst in der Nahansicht und nur zart; in der Übersicht ganz aus
             s.grid.alpha = Math.max(0, Math.min(0.9, (sc - 0.3) * 1.6)); // Karte 2: Haarlinien in Rasterfarbe des Farbsatzes
             s.grid.visible = s.grid.alpha > 0.005;
@@ -264,6 +273,16 @@ export function HexMap(props: HexMapProps) {
           if (now - lastMove > 250) {
             lastMove = now;
             const mv = drawMovers(s, live.current);
+            if (now - lastStack > 1000) {
+              // Ruhige Karte: Stapel höchstens einmal je Sekunde neu (bewegte Verbände); nur bei Änderung neu layouten.
+              lastStack = now;
+              s.ents.ships = shipEntities(s, live.current.missions, live.current.focus);
+              if (s.stacks.compute([...s.ents.markers, ...s.ents.events, ...s.ents.ships], sc)) {
+                layout([s.pinnedStatic, s.pinnedMarkers], sc);
+                fading = true;
+              }
+            }
+            s.stacks.place(sc);
             intelLayer.current?.moving?.(mv.sights); // Nebel um die aktuellen Positionen der eigenen Verbände
             const hostEl = host.current;
             if (hostEl && hostEl.dataset.missionRoute !== String(mv.routePoints)) hostEl.dataset.missionRoute = String(mv.routePoints);
@@ -280,13 +299,24 @@ export function HexMap(props: HexMapProps) {
         app.ticker.maxFPS = 40;
         cleanups.push(() => app.ticker.remove(tick));
         cleanups.push(attachGestures(app.canvas, world, (x, y) => {
-          // Verbände liegen über den Feldern: zuerst das nächste Schiffssymbol im Tippradius prüfen.
+          // Verbände liegen über den Feldern: zuerst das nächste Schiffssymbol oder ein Stapel im Tippradius.
           const sc = world.scale.x;
           const radius = Math.max(16 * pinScale(sc), 22 / sc);
+          setPick(null);
           let best: { id: number; d: number } | null = null;
           for (const [key, ship] of s.ships) {
+            if (!ship.visible) continue; // gestapelt
             const d = Math.hypot(ship.x - x, ship.y - y);
             if (d <= radius && (!best || d < best.d)) best = { id: Math.floor(key / 2), d };
+          }
+          const st = s.stacks.hit(x, y, radius, sc);
+          if (st && (!best || st.d <= best.d)) {
+            // Alle Einträge auf einem Feld: das Feld wählen (Infoblatt zeigt alles); sonst Auswahlliste am Stapel.
+            const hexes = st.entries.map((e) => (e.missionId === undefined && !e.convoy && e.hex ? e.hex() : null));
+            const h0 = hexes[0];
+            if (h0 && hexes.every((h) => h && h.col === h0.col && h.row === h0.row)) onSelectRef.current(h0);
+            else setPick({ entries: st.entries, x: st.at.x * sc + world.x, y: st.at.y * sc + world.y, w: app.screen.width, h: app.screen.height });
+            return;
           }
           if (best && onMissionRef.current) {
             onMissionRef.current(best.id);
@@ -297,7 +327,8 @@ export function HexMap(props: HexMapProps) {
         }));
         cleanups.push(installViewHook(app, world, {
           markers: () => s.markerHexes.map((m) => ({ ...m })),
-          ships: () => [...s.ships].map(([key, c]) => ({ key, x: c.x, y: c.y })),
+          ships: () => [...s.ships].map(([key, c]) => ({ key, x: c.x, y: c.y, visible: c.visible })),
+          stacks: () => s.stacks.probe(),
         })); // nur Entwicklung/E2E: Karte per Skript ausrichten, Zeichen und Verbände abfragen
         setReady(true);
       });
@@ -341,46 +372,11 @@ export function HexMap(props: HexMapProps) {
     s.free.stroke({ color: SEE, width: 3, alpha: 1 });
   }, [ready, selectMode, free]);
 
-  // Symbole für Stützpunkte, Nester, Wracks
+  // Symbole für Stützpunkte, Nester, Wracks (map/markers.ts); Einheiten für die Stapel.
   useEffect(() => {
     const s = scene.current;
     if (!ready || !s) return;
-    for (const c of s.markerLayer.removeChildren()) c.destroy({ children: true });
-    s.pinnedMarkers = [];
-    s.markerHexes = [];
-    const add = (c: Container, col: number, row: number, pin: Omit<Pinned, "obj"> = {}) => {
-      const p = anchorXY(col, row); // Karte 2: Küstenfelder am Ufer statt in der Feldmitte
-      s.markerHexes.push({ x: p.x, y: p.y, col, row });
-      c.position.set(p.x, p.y);
-      s.markerLayer.addChild(c);
-      s.pinnedMarkers.push({ obj: c, floor: 0.5, ...pin });
-    };
-    // Detailstufen: Übersicht nur Punkte (Nester nach Stufe, fremde Häfen), ab mittlerer Stufe Zeichen, nah alles.
-    // Lagebild: bekannte (nicht live gesehene) Objekte blasser, veraltete noch blasser.
-    const faded = (c: Container, tag: { age: string } | null) => { if (tag && tag.age !== "live") c.alpha = tag.age === "veraltet" ? 0.4 : 0.6; return c; };
-    for (const w of data.wrecks) add(faded(wreckSymbol(), w.intel), w.col, w.row, { min: LOD_NEAR });
-    for (const n of data.nests) {
-      // Kartell-Nester in der Übersicht als Rauten (Häfen sind Kreise), Größe nach Stufe; ohne Sicht klein und blass.
-      if (n.level === null) add(diamondDot(INK, 2.4, 0.45), n.col, n.row, { max: LOD_OVERVIEW, fixed: true });
-      else if (!n.empty) add(faded(diamondDot(SIEGEL, 2.2 + n.level * 0.5, 0.8), n.intel), n.col, n.row, { max: LOD_OVERVIEW, fixed: true });
-      add(faded(nestSymbol(n.level, n.empty), n.intel), n.col, n.row, { min: LOD_OVERVIEW });
-    }
-    for (const b of data.bases) {
-      const rel = b.relation === "own" ? "neutral" : b.relation;
-      const tag = nameTag(b.own ? b.name : `${b.name} · ${b.owner}`, b.own ? INK : RELATION_COLOR[rel]);
-      if (b.own) {
-        add(ownBaseSymbol(), b.col, b.row, { prio: PRIO.always });
-        add(tag, b.col, b.row, { fixed: true, prio: PRIO.always });
-        continue;
-      }
-      // Übersicht: Punkt in der Farbe des Verhältnisses; Kriegsgegner etwas größer.
-      add(dotSymbol(RELATION_COLOR[rel], rel === "krieg" ? 3.6 : 3, 0.95), b.col, b.row, { max: LOD_OVERVIEW, fixed: true });
-      add(otherBaseSymbol(b.protection !== null, rel), b.col, b.row, { min: LOD_OVERVIEW });
-      if ((b as { jammer?: boolean }).jammer) add(jammerMark(), b.col, b.row, { min: LOD_OVERVIEW }); // Stufe 3: Störsender erkannt
-      add(tag, b.col, b.row, { min: LOD_NAMES, fixed: true, prio: PRIO.base });
-    }
-    // Eigener Hafen zuoberst
-    for (const p of s.pinnedMarkers) if (p.prio === PRIO.always) s.markerLayer.addChild(p.obj);
+    s.ents.markers = buildMarkers(s, data);
     relayout(s);
     snap([s.pinnedMarkers]);
   }, [ready, data]);
@@ -396,6 +392,7 @@ export function HexMap(props: HexMapProps) {
       s.pinnedMarkers = s.pinnedMarkers.filter((p) => !old.pinned.includes(p));
       old.root.destroy({ children: true });
       eventLayer.current = null;
+      s.ents.events = [];
     }
     const posts = data.posts ?? []; // Lagebild Stufe 2: Radarposten
     if ((!events || events.length === 0) && !naval && !fields && data.fleets.length === 0 && posts.length === 0) return;
@@ -412,6 +409,7 @@ export function HexMap(props: HexMapProps) {
       p.min = undefined;
     }
     s.pinnedMarkers.push(...layer.pinned);
+    s.ents.events = [...new Set(layer.pinned.map((p) => (p as { ent?: StackEntity }).ent).filter((e): e is StackEntity => !!e))];
     eventLayer.current = layer;
     relayout(s);
     snap([s.pinnedMarkers]);
@@ -423,7 +421,7 @@ export function HexMap(props: HexMapProps) {
     if (!ready || !s || !data.intel) return;
     const layer = buildIntelLayer(data.intel as MapIntel, mapClip, props.showSensors !== false, new Set(followedKey ? followedKey.split(",").map(Number) : []));
     s.world.addChildAt(layer, s.world.getChildIndex(s.free));
-    layer.rescale?.(s.world.scale.x);
+    layer.rescale?.(s.world.scale.x, live.current.selected);
     intelLayer.current = layer;
     return () => { intelLayer.current = null; layer.destroy({ children: true }); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -475,7 +473,9 @@ export function HexMap(props: HexMapProps) {
   // Auswahl
   useEffect(() => {
     const s = scene.current;
-    if (ready && s) drawSelection(s.selection, s.world.scale.x, selected, live.current.harbors);
+    if (!ready || !s) return;
+    drawSelection(s.selection, s.world.scale.x, selected, live.current.harbors);
+    intelLayer.current?.rescale?.(s.world.scale.x, selected); // Reichweiten nur für das Ausgewählte
   }, [ready, selected, harbors?.active?.col, harbors?.active?.row, harbors?.rangeKm, harbors?.multi]);
 
   const zoomBy = (f: number) => {
@@ -489,6 +489,11 @@ export function HexMap(props: HexMapProps) {
       <div ref={host} className="w-full h-full overflow-hidden select-none" data-planned-route={props.plannedRoute?.hexes.length ?? 0} />
       {/* Eine schmale Knopfleiste am rechten Rand (44 px): Zoom und die Knöpfe des Bildschirms (map/MapControls.tsx). */}
       <MapToolbar onZoom={zoomBy}>{props.controls}</MapToolbar>
+      <StackList pick={pick} onClose={() => setPick(null)} onPick={(e: StackEntry) => {
+        setPick(null);
+        if (e.missionId !== undefined) onMissionRef.current?.(e.missionId);
+        else if (e.hex) onSelectRef.current(e.hex());
+      }} />
     </div>
   );
 }

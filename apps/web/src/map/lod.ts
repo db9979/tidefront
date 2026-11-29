@@ -30,6 +30,8 @@ export interface Pinned {
   target?: number;
   /** Lokale Ausmaße (einmal gemessen). */
   box?: Bounds;
+  /** Ruhige Karte: Einheit (stack-layer.ts); `hidden` = hinter einem anderen Zeichen gestapelt. */
+  ent?: { hidden?: boolean };
 }
 
 /** Gegenskalierung: Symbole bleiben etwa gleich groß, wachsen beim Hineinzoomen nur leicht. */
@@ -70,7 +72,7 @@ export function layout(lists: Pinned[][], scale: number): void {
       if (p.base === undefined) p.base = p.obj.alpha;
       const s = p.fixed ? 1 / scale : p.floor !== undefined ? pinScale(scale, p.floor) : k;
       p.obj.scale.set(s);
-      const a = zoomAlpha(p, scale);
+      const a = p.ent?.hidden ? 0 : zoomAlpha(p, scale); // gestapelt: ausblenden
       p.target = a;
       if (p.prio === undefined || a < 0.05) continue;
       if (!p.box) p.box = p.obj.getLocalBounds().clone();

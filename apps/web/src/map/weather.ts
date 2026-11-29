@@ -12,7 +12,7 @@ import { stormShare, weatherAt, weatherFrontsAt, weatherSystemsAt, type Weather,
 import { COLS, HEX_SIZE_KM, ROWS, hexCenter, hexCenterXY, terrainAt } from "@tidefront/world";
 import { LOD_OVERVIEW, weatherAlpha } from "./lod.ts";
 import { INK, PAPER, SEE, SIEGEL } from "./symbols.ts";
-import { barbsOf, drawStormFlag, drawVane, isobars, toXY, windDir, type MapSystem } from "./weather-geo.ts";
+import { barbsOf, drawStormFlag, drawVane, isobars, toXY, vaneOnField, windDir, type MapSystem } from "./weather-geo.ts";
 import { FRONT_COLOR, drawFront } from "./weather-fronts.ts"; // Kalt-, Warmfront, Okklusion
 
 /** Abtastung der Übersicht: jedes STEP-te Feld in beide Richtungen. */
@@ -29,8 +29,11 @@ const LABEL_FROM = 0.35;
 const BUCKET = 1.5;
 /** Grunddeckkraft der Wetterschicht: Wetter ist Hintergrund, Zeichen und Ziele haben Vorrang. */
 const SUBTLE = 0.7;
-/** Windfahnen der Übersicht erst ab dieser Zoomstufe (darunter nur Isobaren, Wolken, Fronten). */
-const VANE_FROM = LOD_OVERVIEW;
+/** Windfahnen erst ab dieser Zoomstufe (darunter ganz aus: nur Isobaren, Wolken, Fronten). Ruhige Karte. */
+const VANE_FROM = LOD_OVERVIEW + 0.07;
+/** Ruhige Karte: gewöhnliche Windfahnen dünn und blass, starker Wind (Schiffe gebremst) und Sturm kräftig in Siegelrot. */
+const VANE_CALM = { alpha: 0.4, width: 1 } as const;
+const VANE_STRONG = { alpha: 0.9, width: 1.7 } as const;
 
 /** Nutzer wünscht weniger Bewegung: Überblendungen als harte Stufen. */
 function reducedMotion(): boolean {
@@ -72,6 +75,8 @@ interface Cell {
 interface FieldSample {
   x: number;
   y: number;
+  col: number;
+  row: number;
   w: Weather;
   share: number;
   dir: { x: number; y: number };
@@ -198,14 +203,17 @@ export function buildWeatherLayer(wb: WeatherBalance): WeatherLayer {
     }
     lines.stroke({ color: SEE, alpha: 0.6, ...HAIR });
 
-    // Windfahnen nur über See (jede zweite Zelle, damit es ruhig bleibt; Anker ggf. aufs nächste Seefeld versetzt).
-    for (const v of vanes) {
-      const w = weatherAt({ lat: v.lat, lon: v.lon }, ms, wb);
-      if (w.wind < 0.22) continue;
-      drawVane(vaneLines, vaneFlags, v.x, v.y, windDir(v.lat, v.lon, systems), half * 1.4, barbsOf(w.wind, wb));
+    // Windfahnen nur über See (jede zweite Zelle, damit es ruhig bleibt; Anker ggf. aufs nächste Seefeld versetzt);
+    // gewöhnlicher Wind blass, starker Wind und Sturm kräftig (eigener Strich).
+    const vaneWinds = vanes.map((v) => ({ v, w: weatherAt({ lat: v.lat, lon: v.lon }, ms, wb) }));
+    for (const strong of [false, true]) {
+      for (const { v, w } of vaneWinds) {
+        if (w.wind < 0.22 || (stormShare(w.wind, wb) > 0 || w.storm) !== strong) continue;
+        drawVane(vaneLines, vaneFlags, v.x, v.y, windDir(v.lat, v.lon, systems), half * 1.4, barbsOf(w.wind, wb));
+      }
+      vaneLines.stroke({ color: strong ? SIEGEL : INK, alpha: strong ? VANE_STRONG.alpha : VANE_CALM.alpha, ...HAIR });
+      vaneFlags.fill({ color: strong ? SIEGEL : INK, alpha: strong ? VANE_STRONG.alpha : VANE_CALM.alpha });
     }
-    vaneLines.stroke({ color: INK, alpha: 0.75, ...HAIR });
-    vaneFlags.fill({ color: INK, alpha: 0.8 });
 
     // Sturm: Sturmwimpel in jeder zweiten Sturmzelle; Nebel: gestrichelte Linien.
     samples.forEach(({ c, w }, i) => {
@@ -230,7 +238,7 @@ export function buildWeatherLayer(wb: WeatherBalance): WeatherLayer {
       const { lat, lon } = hexCenter(col, row);
       const w = weatherAt({ lat, lon }, ms, wb);
       const { x, y } = hexCenterXY(col, row);
-      return { x, y, w, share: stormShare(w.wind, wb), dir: windDir(lat, lon, systems) };
+      return { x, y, col, row, w, share: stormShare(w.wind, wb), dir: windDir(lat, lon, systems) };
     });
   }
 
@@ -249,11 +257,17 @@ export function buildWeatherLayer(wb: WeatherBalance): WeatherLayer {
       if (!f.w.storm && f.w.fog >= wb.fogScoutFrom) fields.poly(poly).fill({ color: SEE, alpha: 0.08 + 0.12 * f.w.fog });
       else if (!f.w.storm && f.share === 0 && f.w.clouds >= 0.5) fields.poly(poly).fill({ color: CLOUD, alpha: (f.w.clouds - 0.5) * 0.45 });
     }
-    for (const f of list) {
-      if (f.w.wind >= 0.15) drawVane(fieldLines, fieldFill, f.x, f.y, f.dir, R * 0.9, barbsOf(f.w.wind, wb));
+    // Ruhige Karte: Windfahnen nur auf jedem zweiten Feld (festes Raster), kürzer; gewöhnlicher Wind dünn und blass,
+    // starker Wind (Schiffe gebremst) und Sturm kräftig in Siegelrot.
+    for (const strong of [false, true]) {
+      const st = strong ? VANE_STRONG : VANE_CALM;
+      for (const f of list) {
+        if (f.w.wind < 0.15 || !vaneOnField(f.col, f.row) || (f.share > 0 || f.w.storm) !== strong) continue;
+        drawVane(fieldLines, fieldFill, f.x, f.y, f.dir, R * 0.75, barbsOf(f.w.wind, wb));
+      }
+      fieldLines.stroke({ color: strong ? SIEGEL : INK, width: st.width * px, alpha: st.alpha });
+      fieldFill.fill({ color: strong ? SIEGEL : INK, alpha: st.alpha });
     }
-    fieldLines.stroke({ color: INK, width: 1.5 * px, alpha: 0.75 });
-    fieldFill.fill({ color: INK, alpha: 0.85 });
     for (const f of list) {
       if (f.w.clouds < 0.72 || f.w.storm) continue;
       for (let k = -1; k <= 1; k++) fieldLines.moveTo(f.x + k * R * 0.3 + R * 0.08, f.y + R * 0.3).lineTo(f.x + k * R * 0.3 - R * 0.04, f.y + R * 0.6);

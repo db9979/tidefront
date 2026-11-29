@@ -10,6 +10,7 @@ import { routePosition } from "@tidefront/game-core";
 import { BRASS, INK, MUTED, PAPER, SIEGEL } from "./symbols.ts";
 import { xyOf } from "./terrain.ts";
 import { fmtDuration } from "../lib/time.ts";
+import { STACK_PRIO, attachPin, stackEntity, type StackEntity } from "./stack-layer.ts"; // Ruhige Karte: Stapel
 
 export interface MapWorldEvent {
   id: number;
@@ -148,18 +149,22 @@ function dashedPath(g: Graphics, pts: { x: number; y: number }[], dash: number):
 }
 
 /** Ebene aller Ereignisse; pinned: Zeichen in Bildschirmgröße (min = ab Zoomstufe sichtbar). */
-export function buildWorldEventLayer(events: MapWorldEvent[], now: number): { root: Container; pinned: { obj: Container; min?: number }[] } {
+export function buildWorldEventLayer(events: MapWorldEvent[], now: number): { root: Container; pinned: { obj: Container; min?: number; ent?: StackEntity }[] } {
   const root = new Container();
   const lines = new Graphics();
   root.addChild(lines);
-  const pinned: { obj: Container; min?: number }[] = [];
+  const pinned: { obj: Container; min?: number; ent?: StackEntity }[] = [];
+  // Ruhige Karte: Zeichen und Schild eines Ereignisses bilden eine Einheit (Stapel); Ringe um Häfen gehören zu keiner.
+  let ent: StackEntity | undefined;
+  const unit = (key: string, label: string, col: number, row: number) => { ent = stackEntity(key, STACK_PRIO.event, [{ label, hex: () => ({ col, row }) }]); };
   const pin = (obj: Container, x: number, y: number, min?: number) => {
     obj.position.set(x, y);
     root.addChild(obj);
-    pinned.push({ obj, min });
+    pinned.push(attachPin(ent, { obj, min }));
   };
   for (const e of events) {
     const ended = e.status === "ended";
+    ent = undefined;
     if (e.kind === "schatzschiff") {
       const centers = (e.path ?? []).map((h) => hexCenterXY(h.col, h.row));
       const pts = routePointsOnMap(centers); // Enden auf Handelshafen/Hafenzeichen
@@ -168,6 +173,7 @@ export function buildWorldEventLayer(events: MapWorldEvent[], now: number): { ro
         lines.stroke({ color: SIEGEL, width: 1, pixelLine: true, alpha: 0.9 });
       }
       const here = !ended && e.route && e.route.length > 0 ? (() => { const p = routePosition(e.route!, now); return pointOnMap(xyOf(p.lon, p.lat), centers, pts); })() : anchorXY(e.col, e.row);
+      unit(`ev:${e.id}`, "Schatzschiff", e.col, e.row);
       pin(treasureSymbol(ended), here.x, here.y);
       pin(label(ended ? (e.outcome === "defeated" ? "aufgebracht" : "entkommen") : `Schatzschiff · ${hours(e.endsAtMs - now)}`, ended ? INK : SIEGEL, 18), here.x, here.y, 0.12);
     } else if (e.kind === "grossflotte") {
@@ -181,6 +187,7 @@ export function buildWorldEventLayer(events: MapWorldEvent[], now: number): { ro
           lines.stroke({ color: SIEGEL, width: 1, pixelLine: true, alpha: 0.75 });
         }
       }
+      unit(`ev:${e.id}`, "Großflotte", e.col, e.row);
       if (!ended) pin(armadaSymbol(), at.x, at.y);
       const text = ended ? (e.outcome === "defeated" ? "zerschlagen" : "abgezogen")
         : e.status === "announced" ? `Großflotte läuft aus in ${hours(e.activeAtMs - now)}` : "Großflotte greift an";
@@ -193,10 +200,12 @@ export function buildWorldEventLayer(events: MapWorldEvent[], now: number): { ro
           const p = anchorXY(v.col, v.row);
           dashedPath(lines, [p, at], 7);
           lines.stroke({ color: SIEGEL, width: 1, pixelLine: true, alpha: 0.6 });
+          unit(`ev:${e.id}:${v.col},${v.row}`, `Vorhut ${v.name}`, v.col, v.row);
           pin(armadaSymbol(), p.x, p.y);
           pin(label("Vorhut", SIEGEL, 19), p.x, p.y, 0.12);
         }
       }
+      unit(`ev:${e.id}`, "Kartell-Armada (Saisonfinale)", e.col, e.row);
       pin(leviathanSymbol(ended), at.x, at.y);
       if (!ended && e.status === "active" && e.finale) pin(lifeBar(e.finale, 23), at.x, at.y);
       const text = ended ? (e.outcome === "defeated" ? "Leviathan versenkt" : "Armada entkommen")

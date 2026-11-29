@@ -5,11 +5,13 @@
 // durch HexMap, wie bei den Weltereignissen).
 import { Container, Graphics, Text } from "pixi.js";
 import { TEXT_RESOLUTION } from "./density.ts"; // Karte 2: Schrift in Gerätepixeldichte
-import { hexCenterXY, routePointsXY } from "@tidefront/world";
+import { hexAtXY, hexCenterXY, routePointsXY } from "@tidefront/world";
 import { anchorXY, pointOnMap, routePointsOnMap } from "./anchor.ts"; // Linien und Symbole an den Hafenzeichen
 import { convoyXY, type MapConvoy } from "../lib/convoy.ts";
 import { fmtDuration, serverNow } from "../lib/time.ts";
 import { ALLY, INK, PAPER, SIEGEL, SEE } from "./symbols.ts";
+import { convoyBundles } from "./stack.ts"; // Ruhige Karte: Konvois gleicher Strecke bündeln
+import { STACK_PRIO, attachPin, stackEntity, type StackEntity } from "./stack-layer.ts";
 
 type XY = { x: number; y: number };
 
@@ -90,24 +92,34 @@ function hours(ms: number): string {
   return fmtDuration(Math.max(1000, ms));
 }
 
-export function buildNavalLayer(n: MapNaval, now: number): { root: Container; pinned: { obj: Container; min?: number }[] } {
+/** Eintrag der Auswahlliste eines Konvois (Feld an der Position zum Zeitpunkt des Tippens). */
+function convoyEntry(c: MapConvoy, now: number) {
+  const who = c.own ? "Eigener Konvoi" : c.enemy ? "Feindlicher Konvoi" : `Konvoi (${c.size === "gross" ? "groß" : c.size})`;
+  const eta = c.arriveAtMs !== null ? ` · Ankunft in ${hours(c.arriveAtMs - now)}` : "";
+  return { label: `${who}${eta}`, convoy: true, hex: () => { const p = convoyXY(c, serverNow()); return hexAtXY(p.x, p.y); } };
+}
+
+export function buildNavalLayer(n: MapNaval, now: number): { root: Container; pinned: { obj: Container; min?: number; ent?: StackEntity }[] } {
   const root = new Container();
   const lines = new Graphics();
   root.addChild(lines);
-  const pinned: { obj: Container; min?: number }[] = [];
+  const pinned: { obj: Container; min?: number; ent?: StackEntity }[] = [];
+  let ent: StackEntity | undefined;
   const pin = (obj: Container, x: number, y: number, min?: number) => {
     obj.position.set(x, y);
     root.addChild(obj);
-    pinned.push({ obj, min });
+    pinned.push(attachPin(ent, { obj, min }));
   };
   const radius = n.rules?.mines?.fieldRadiusKm ?? 35;
   for (const f of n.minefields) {
     const p = anchorXY(f.col, f.row); // vor einem Hafen: am Hafenzeichen
     const color = f.own ? INK : f.allied ? ALLY : SIEGEL;
+    ent = stackEntity(`mine:${f.id}`, STACK_PRIO.mine, [{ label: f.own ? "Eigenes Minenfeld" : "Minenfeld", hex: () => ({ col: f.col, row: f.row }) }]);
     for (let i = 0; i < 20; i++) lines.arc(p.x, p.y, radius, (i * Math.PI) / 10, (i * Math.PI) / 10 + 0.18).moveTo(p.x, p.y);
     lines.stroke({ color, width: 1, pixelLine: true, alpha: 0.85 });
     pin(mineSymbol(f.own || f.allied ? PAPER : SIEGEL), p.x, p.y, 0.08);
   }
+  ent = undefined; // Blockade: Kettenring und Schild um das Hafenzeichen, ohne Stapel
   for (const b of n.blockades) {
     const p = anchorXY(b.col, b.row); // Kettenring um das Hafenzeichen
     const color = b.role === "own" ? INK : SIEGEL;
@@ -115,14 +127,19 @@ export function buildNavalLayer(n: MapNaval, now: number): { root: Container; pi
     pin(tag(`Blockade · ${hours(b.endsAtMs - now)}`, color, 30), p.x, p.y, 0.12);
   }
   const ships: { c: MapConvoy; obj: Container; centers: XY[]; drawn: XY[] }[] = [];
-  for (const c of n.convoys) {
+  // Ruhige Karte: Konvois mit gleichem Start und Ziel (gleiche Richtung) als ein Zeichen an der vordersten Position;
+  // die Strecke nur einmal, gedämpft. Tippen zeigt die Liste der Konvois des Bündels (stack-layer.ts, Chip „×n“).
+  const byId = new Map(n.convoys.map((c) => [c.id, c]));
+  for (const b of convoyBundles(n.convoys, now)) {
+    const c = byId.get(b.lead)!;
     const color = c.enemy ? SIEGEL : c.own ? SEE : INK;
+    ent = stackEntity(`konvoi:${Math.min(...b.ids)}`, STACK_PRIO.convoy, b.ids.map((id) => convoyEntry(byId.get(id)!, now)));
     // Linie über die Feldmitten (wie der Server), gezeichnet mit den Enden auf Handelshafen bzw. Hafenzeichen.
     const centers = c.route && c.route.length >= 2 ? routePointsXY({ hexes: c.route })
       : c.from && c.to ? [hexCenterXY(c.from.col, c.from.row), hexCenterXY(c.to.col, c.to.row)] : [];
     const drawn = routePointsOnMap(centers);
     if (drawn.length >= 2) dashedLine(lines, drawn, 7);
-    lines.stroke({ color, width: 1, pixelLine: true, alpha: 0.8 });
+    lines.stroke({ color, width: 1, pixelLine: true, alpha: 0.4 });
     const at = pointOnMap(convoyXY(c, now), centers, drawn);
     const ship = convoySymbol(c.escorted ? INK : c.own || c.enemy ? color : PAPER);
     pin(ship, at.x, at.y, 0.08);

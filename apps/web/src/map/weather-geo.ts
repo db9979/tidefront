@@ -107,6 +107,15 @@ export function windDir(lat: number, lon: number, systems: MapSystem[]): { x: nu
  * Fiedern nach den Regelschwellen: halber Strich ab leichter Brise, ein Strich frische Brise, zwei Striche ab
  * `shipSlowFrom` (Schiffe langsamer), drei Striche ab halbem Weg zum Sturm, Wimpel ab `stormFrom` (Sturm).
  */
+/**
+ * Ruhige Karte: Windfahnen der Feldansicht nur auf jedem zweiten Feld – fest am Feld (col/row), damit das Raster beim
+ * Verschieben stehen bleibt. Versetzte Reihen (jede zweite um ein halbes Feld): (col + row) gerade ergibt ein
+ * gleichmäßiges Zickzack, Nachbarn derselben Reihe sind nie beide besetzt.
+ */
+export function vaneOnField(col: number, row: number): boolean {
+  return (col + row) % 2 === 0;
+}
+
 export function barbsOf(wind: number, wb: WeatherBalance): { half: number; full: number; pennant: number } {
   if (wind >= wb.stormFrom) return { half: 0, full: wind >= wb.stormFrom + 0.1 ? 1 : 0, pennant: 1 };
   if (wind >= (wb.shipSlowFrom + wb.stormFrom) / 2) return { half: 0, full: 3, pennant: 0 };

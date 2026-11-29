@@ -234,6 +234,8 @@ Abweichungen (begründet):
 - **Fremde Blockaden** (weder eigene noch gegen die eigene Allianz) erscheinen nur in Sicht.
 - **Nebel aus:** Alles wie bis 0.17, also auch keine fremden Verbände auf der Karte (die gab es vorher nicht).
 - **Schicht „Sensoren“** ist ein Knopf an der Karte (gestrichelte Reichweiten an/aus); der Nebel bleibt immer an.
+  Seit der ruhigen Karte: Reichweiten zeigt die Karte nur für das gewählte Feld bzw. den gewählten Verband; der
+  Schalter heißt „Alle Reichweiten“ (Ebenen) und ist anfangs aus.
 - **KI-Spieler** nutzen dieselbe Kartenansicht. Nur der Freibeuter klärt unbekannte Nester und Felder mit der Mission
   „Aufklärung“ auf; Händler und Festung greifen nur an, was sie sehen oder kennen. Im 8-Tage-Testlauf nimmt die Festung
   deshalb kaum noch Nester und Felder (siehe Bericht zur Version).

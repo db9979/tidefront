@@ -77,8 +77,8 @@ export function MapScreen({ base, focus, onFocusUsed, onPlan, onSwitchBase, layo
   }, []);
   // Wetterschicht (v1.6): abschaltbar, Wahl bleibt im Gerät; standardmäßig aus (UI-05: Karte sonst überladen).
   const [showWeather, setShowWeather] = useState(() => localStorage.getItem("tf-wetter") === "an");
-  // Lagebild: Schicht „Sensoren“ (gestrichelte Reichweiten) an/aus, Wahl bleibt im Gerät.
-  const [showSensors, setShowSensors] = useState(() => localStorage.getItem("tf-sensoren") !== "aus");
+  // Lagebild: Reichweitenkreise sonst nur für das Ausgewählte (ruhige Karte); „Alle Reichweiten“ zeigt alle, Wahl bleibt im Gerät.
+  const [showSensors, setShowSensors] = useState(() => localStorage.getItem("tf-sensoren") === "an");
   const now = useNow();
   useEffect(() => {
     if (missionId === null) return;
@@ -267,7 +267,7 @@ export function MapScreen({ base, focus, onFocusUsed, onPlan, onSwitchBase, layo
       <Sheet open={layers} onClose={() => setLayers(false)} title="Ebenen und Legende" icon={<Icon id="karte-ebenen" size={32} />}>
         <div className="mb-3 divide-y divide-rule">
           <Switch label="Wetter" on={showWeather} onChange={(v) => { localStorage.setItem("tf-wetter", v ? "an" : "aus"); setShowWeather(v); }} />
-          {map.data.intel.sensors.length > 0 && <Switch label="Sensoren (Reichweiten)" on={showSensors} onChange={(v) => { localStorage.setItem("tf-sensoren", v ? "an" : "aus"); setShowSensors(v); }} />}
+          {map.data.intel.sensors.length > 0 && <Switch label="Alle Reichweiten (sonst nur Auswahl)" on={showSensors} onChange={(v) => { localStorage.setItem("tf-sensoren", v ? "an" : "aus"); setShowSensors(v); }} />}
         </div>
         <p className="text-xs text-ink2 mb-2">„?“-Raute = Piratennest, Stufe unbekannt – erst aufklären.</p>
         <LegendBody />

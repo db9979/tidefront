@@ -194,7 +194,7 @@ export async function until<T>(fn: () => Promise<T | null | undefined | false>, 
  * Feld auf der Pixi-Karte antippen. Die Karte zeichnet ins Canvas; Ziel ist deshalb eine Pixelposition. Start:
  * Kartenmitte = `center`, Maßstab geschätzt. Die Karte wird so verschoben, dass das Ziel in der freien Mitte liegt
  * (oben liegen Wetter- und Zoomknöpfe, unten das Infoblatt); danach anhand der angezeigten Feldnummer („Feld c/r“)
- * nachführen.
+ * nachführen. Öffnet das Tippen die Auswahlliste eines Stapels, wird dort das Ziel (bzw. das erste Feld) gewählt.
  */
 export async function tapHex(page: Page, center: { col: number; row: number }, target: { col: number; row: number }, opts: { scale?: number } = {}): Promise<void> {
   const canvas = page.locator("main canvas").first();
@@ -224,7 +224,14 @@ export async function tapHex(page: Page, center: { col: number; row: number }, t
     }
     await page.mouse.click(box.x + x, box.y + y);
     const line = page.getByText(/Feld \d+\/\d+/).first();
-    await expect(line).toBeVisible();
+    // Ruhige Karte: mehrere Zeichen dicht beieinander bilden einen Stapel – Tippen öffnet eine Auswahlliste.
+    const stack = page.getByTestId("map-stapel");
+    await expect(line.or(stack).first()).toBeVisible();
+    if (await stack.isVisible()) {
+      const exact = stack.locator(`button[data-hex="${target.col},${target.row}"]`);
+      await ((await exact.count()) > 0 ? exact.first() : stack.locator("button[data-hex]").first()).click();
+      await expect(line).toBeVisible();
+    }
     const m = /Feld (\d+)\/(\d+)/.exec((await line.textContent()) ?? "");
     if (!m) throw new Error("Feldnummer nicht lesbar");
     const got = { col: Number(m[1]), row: Number(m[2]) };

@@ -14,12 +14,13 @@ import { anchorXY } from "./anchor.ts"; // Sensorringe, Verbände und Posten an 
 import { ALLY, INK, PAPER, RELATION_COLOR, SEE, SIEGEL, type Relation } from "./symbols.ts";
 import { sensorRing } from "./sensor-ring.ts";
 import { fmtAt } from "../lib/time.ts";
+import { STACK_PRIO, attachPin, stackEntity, type StackEntity } from "./stack-layer.ts"; // Ruhige Karte: Stapel
 
 /**
  * Lagebild-Schicht; rescale zeichnet die Reichweitenkreise für die aktuelle Zoomstufe, moving spart den Nebel um die
  * aktuellen Positionen der eigenen bewegten Sensoren aus (Seewege/C: die Aufhellung wandert mit, movers.ts).
  */
-export type IntelLayer = Container & { rescale?: (sc: number) => void; moving?: (sights: readonly { x: number; y: number; km: number }[]) => void };
+export type IntelLayer = Container & { rescale?: (sc: number, sel?: { col: number; row: number } | null) => void; moving?: (sights: readonly { x: number; y: number; km: number }[]) => void };
 
 export interface MapIntel {
   fog: boolean;
@@ -72,11 +73,12 @@ function dashedV(g: Graphics, x: number, dash: number, gap: number): void {
 const clock = (ms: number) => fmtAt(ms); // einheitlich: „18:00“, „morgen 06:00“
 
 /**
- * Nebel und Sensorgrenzen in Weltkoordinaten (einmal je Datenstand gezeichnet). `followed`: Missionen, deren eigene
+ * Nebel und Sensorgrenzen in Weltkoordinaten (einmal je Datenstand gezeichnet). Ruhige Karte: Reichweitenkreise nur für
+ * das gewählte Feld (`allRings` = Schalter „Alle Reichweiten“ zeigt alle); Satellitenstreifen immer. `followed`: Missionen, deren eigene
  * Bordsicht/Patrouille die Karte mit der aktuellen Position nachführt (movers.ts) – deren Server-Kreise zählen für
  * den Nebel nicht, stattdessen spart moving() die aktuellen Kreise aus (nur die betroffenen Blöcke werden neu gezeichnet).
  */
-export function buildIntelLayer(intel: MapIntel, clip: () => Graphics, showSensors: boolean, followed: ReadonlySet<number> = new Set()): IntelLayer {
+export function buildIntelLayer(intel: MapIntel, clip: () => Graphics, allRings: boolean, followed: ReadonlySet<number> = new Set()): IntelLayer {
   const root = new Container() as IntelLayer;
   const fogRoot = new Container();
   const lines = new Graphics();
@@ -134,7 +136,7 @@ export function buildIntelLayer(intel: MapIntel, clip: () => Graphics, showSenso
     // Bis zum ersten Takt der Karte: die Server-Positionen der nachgeführten Sensoren.
     root.moving(intel.sensors.filter(isFollowed).map((s) => ({ ...hexCenterXY(s.col, s.row), km: s.km })));
   }
-  if (showSensors) {
+  {
     // Stufe 3: live Satellitenstreifen (durchgehend gestrichelt) und der nächste Überflug je Satellit (lang gestrichelt).
     for (const s of intel.sensors) {
       if (!s.strip) continue;
@@ -157,9 +159,10 @@ export function buildIntelLayer(intel: MapIntel, clip: () => Graphics, showSenso
     const rings = new Graphics();
     root.addChild(rings);
     const own = intel.sensors.filter((x) => !x.strip && !(x.own && MOVING.has(x.kind)));
-    root.rescale = (sc: number) => {
+    root.rescale = (sc: number, sel?: { col: number; row: number } | null) => {
       rings.clear();
       for (const s of own) {
+        if (!allRings && !(sel && sel.col === s.col && sel.row === s.row)) continue; // nur das Ausgewählte
         // Eigene Verbände auf See zeichnet movers.ts mit wanderndem Kreis; hier nur Häfen, Posten und Fremde der Allianz.
         const c = anchorXY(s.col, s.row); // Hafen am Ufer: Ring um das Hafenzeichen (Nebel rechnet weiter mit der Feldmitte)
         const radar = s.kind === "radar" || s.kind === "posten";
@@ -200,15 +203,18 @@ export function fleetArrow(f: MapFleetIn): Container {
 }
 
 /** Pfeile fremder Verbände als Kartenzeichen (Bildschirmgröße wie die übrigen Zeichen). */
-export function buildFleetLayer(fleets: MapFleetIn[]): { root: Container; pinned: { obj: Container; min?: number }[] } {
+const SIZE_TEXT = { klein: "klein", mittel: "mittel", gross: "groß" } as const;
+
+export function buildFleetLayer(fleets: MapFleetIn[]): { root: Container; pinned: { obj: Container; min?: number; ent?: StackEntity }[] } {
   const root = new Container();
-  const pinned: { obj: Container; min?: number }[] = [];
+  const pinned: { obj: Container; min?: number; ent?: StackEntity }[] = [];
   for (const f of fleets) {
     const p = anchorXY(f.col, f.row); // im Hafen: am Hafenzeichen
     const s = fleetArrow(f);
     s.position.set(p.x, p.y);
     root.addChild(s);
-    pinned.push({ obj: s, min: 0.12 });
+    const label = `Fremder Verband (${SIZE_TEXT[f.size] ?? f.size}${f.submerged ? ", getaucht" : ""})`;
+    pinned.push(attachPin(stackEntity(`flotte:${f.id}`, STACK_PRIO.fleet, [{ label, hex: () => ({ col: f.col, row: f.row }) }]), { obj: s, min: 0.12 }));
   }
   return { root, pinned };
 }
@@ -235,15 +241,16 @@ export function postSymbol(p: MapPostIn): Container {
   return c;
 }
 
-export function buildPostLayer(posts: MapPostIn[]): { root: Container; pinned: { obj: Container; min?: number }[] } {
+export function buildPostLayer(posts: MapPostIn[]): { root: Container; pinned: { obj: Container; min?: number; ent?: StackEntity }[] } {
   const root = new Container();
-  const pinned: { obj: Container; min?: number }[] = [];
+  const pinned: { obj: Container; min?: number; ent?: StackEntity }[] = [];
   for (const p of posts) {
     const xy = anchorXY(p.col, p.row);
     const s = postSymbol(p);
     s.position.set(xy.x, xy.y);
     root.addChild(s);
-    pinned.push({ obj: s, min: 0.12 });
+    const label = p.own ? "Eigener Radarposten" : "Fremder Radarposten";
+    pinned.push(attachPin(stackEntity(`posten:${p.id}`, STACK_PRIO.post, [{ label, hex: () => ({ col: p.col, row: p.row }) }]), { obj: s, min: 0.12 }));
   }
   return { root, pinned };
 }

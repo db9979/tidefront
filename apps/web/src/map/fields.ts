@@ -5,6 +5,7 @@ import { Container, Graphics } from "pixi.js";
 import { hexDistanceKm } from "@tidefront/world";
 import { anchorXY } from "./anchor.ts"; // Zeichenposition (Küstenfelder am Ufer)
 import { ALLY, INK, PAKT, PAPER, SEE, SIEGEL } from "./symbols.ts";
+import { STACK_PRIO, attachPin, stackEntity, type StackEntity } from "./stack-layer.ts"; // Ruhige Karte: Stapel
 
 export interface MapField {
   id: number;
@@ -62,11 +63,13 @@ export function fieldSymbol(f: { kind: string; tier: number; relation: string })
 }
 
 /** Ebene: Zonen (in Weltkoordinaten) und Feldzeichen (pinned, Bildschirmgröße). */
-export function buildFieldLayer(fields: MapField[], linkKm: number): { root: Container; pinned: { obj: Container; min?: number }[] } {
+const FIELD_TEXT: Record<string, string> = { oelfeld: "Ölfeld", erzbucht: "Erzbucht", fischgrund: "Fischgrund" };
+
+export function buildFieldLayer(fields: MapField[], linkKm: number): { root: Container; pinned: { obj: Container; min?: number; ent?: StackEntity }[] } {
   const root = new Container();
   const zones = new Graphics();
   root.addChild(zones);
-  const pinned: { obj: Container; min?: number }[] = [];
+  const pinned: { obj: Container; min?: number; ent?: StackEntity }[] = [];
   const byZone = new Map<number, MapField[]>();
   for (const f of fields) if (f.zone && f.zone.size >= 2) byZone.set(f.zone.id, [...(byZone.get(f.zone.id) ?? []), f]);
   for (const list of byZone.values()) {
@@ -92,7 +95,8 @@ export function buildFieldLayer(fields: MapField[], linkKm: number): { root: Con
     const s = fieldSymbol(f);
     s.position.set(p.x, p.y);
     root.addChild(s);
-    pinned.push({ obj: s, min: 0.08 });
+    const label = `Rohstofffeld: ${FIELD_TEXT[f.kind] ?? "Elektronik-Wrack"} (Stufe ${f.tier})`;
+    pinned.push(attachPin(stackEntity(`feld:${f.id}`, STACK_PRIO.field, [{ label, hex: () => ({ col: f.col, row: f.row }) }]), { obj: s, min: 0.08 }));
   }
   return { root, pinned };
 }

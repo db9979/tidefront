@@ -9,7 +9,9 @@ type ViewFn = (lon: number, lat: number, scale: number) => { scale: number; reso
 /** Prüfhilfe (E2E): Lage der Kartenzeichen und der Verbandssymbole in Weltkoordinaten (km). */
 export interface MapProbe {
   markers: () => { x: number; y: number; col: number; row: number }[];
-  ships: () => { key: number; x: number; y: number }[];
+  ships: () => { key: number; x: number; y: number; visible: boolean }[];
+  /** Ruhige Karte: Stapel (Anführer, Mitglieder, Zahl der Einträge, Lage, Chip sichtbar). */
+  stacks: () => { lead: string; keys: string[]; count: number; x: number; y: number; visible: boolean }[];
 }
 
 export function installViewHook(app: Application, world: Container, probe?: MapProbe): () => void {
