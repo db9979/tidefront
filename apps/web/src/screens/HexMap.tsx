@@ -13,7 +13,8 @@ import type { MapData } from "../lib/trpc.ts";
 import { MapToolbar } from "../map/MapControls.tsx";
 import { serverNow, useNow } from "../lib/time.ts";
 import { registerSnapshotSurface } from "../lib/screenshot.ts";
-import { buildTerrain, hexPoints, markerXY, xyOf } from "../map/terrain.ts";
+import { buildTerrain, hexPoints, xyOf } from "../map/terrain.ts";
+import { anchorXY } from "../map/anchor.ts"; // Zeichenposition (Ufer, Handelshafen); Linien schließen dort an
 import { Graticule } from "../map/graticule.ts";
 import { installViewHook } from "../map/view-hook.ts";
 import { chartFrame, mapClip, tappedHex } from "../map/frame.ts"; // Kartenrahmen, Maske, Tippen auf Zeichen
@@ -266,6 +267,7 @@ export function HexMap(props: HexMapProps) {
             intelLayer.current?.moving?.(mv.sights); // Nebel um die aktuellen Positionen der eigenen Verbände
             const hostEl = host.current;
             if (hostEl && hostEl.dataset.missionRoute !== String(mv.routePoints)) hostEl.dataset.missionRoute = String(mv.routePoints);
+            if (hostEl && hostEl.dataset.missionEnds !== mv.ends) hostEl.dataset.missionEnds = mv.ends; // Prüfhilfe: Enden der Linien
             const wl = weatherLayer.current;
             if (wl) wl.update(serverNow(), sc);
           }
@@ -293,7 +295,10 @@ export function HexMap(props: HexMapProps) {
           const h = tappedHex(s, x, y, radius);
           if (inGrid(h.col, h.row)) onSelectRef.current(h);
         }));
-        cleanups.push(installViewHook(app, world)); // nur Entwicklung/E2E: Karte per Skript ausrichten
+        cleanups.push(installViewHook(app, world, {
+          markers: () => s.markerHexes.map((m) => ({ ...m })),
+          ships: () => [...s.ships].map(([key, c]) => ({ key, x: c.x, y: c.y })),
+        })); // nur Entwicklung/E2E: Karte per Skript ausrichten, Zeichen und Verbände abfragen
         setReady(true);
       });
     return () => {
@@ -344,7 +349,7 @@ export function HexMap(props: HexMapProps) {
     s.pinnedMarkers = [];
     s.markerHexes = [];
     const add = (c: Container, col: number, row: number, pin: Omit<Pinned, "obj"> = {}) => {
-      const p = markerXY(col, row); // Karte 2: Küstenfelder am Ufer statt in der Feldmitte
+      const p = anchorXY(col, row); // Karte 2: Küstenfelder am Ufer statt in der Feldmitte
       s.markerHexes.push({ x: p.x, y: p.y, col, row });
       c.position.set(p.x, p.y);
       s.markerLayer.addChild(c);

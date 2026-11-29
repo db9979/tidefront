@@ -5,6 +5,7 @@
 import { Container, Graphics, Text } from "pixi.js";
 import { TEXT_RESOLUTION } from "./density.ts"; // Karte 2: Schrift in Gerätepixeldichte
 import { hexCenterXY } from "@tidefront/world";
+import { anchorXY, pointOnMap, routePointsOnMap } from "./anchor.ts"; // Linien und Zeichen an den Hafen-/Nestzeichen
 import { routePosition } from "@tidefront/game-core";
 import { BRASS, INK, MUTED, PAPER, SIEGEL } from "./symbols.ts";
 import { xyOf } from "./terrain.ts";
@@ -160,20 +161,21 @@ export function buildWorldEventLayer(events: MapWorldEvent[], now: number): { ro
   for (const e of events) {
     const ended = e.status === "ended";
     if (e.kind === "schatzschiff") {
-      const pts = (e.path ?? []).map((h) => hexCenterXY(h.col, h.row));
+      const centers = (e.path ?? []).map((h) => hexCenterXY(h.col, h.row));
+      const pts = routePointsOnMap(centers); // Enden auf Handelshafen/Hafenzeichen
       if (!ended && pts.length > 1) {
         dashedPath(lines, pts, 9);
         lines.stroke({ color: SIEGEL, width: 1, pixelLine: true, alpha: 0.9 });
       }
-      const here = !ended && e.route && e.route.length > 0 ? (() => { const p = routePosition(e.route!, now); return xyOf(p.lon, p.lat); })() : hexCenterXY(e.col, e.row);
+      const here = !ended && e.route && e.route.length > 0 ? (() => { const p = routePosition(e.route!, now); return pointOnMap(xyOf(p.lon, p.lat), centers, pts); })() : anchorXY(e.col, e.row);
       pin(treasureSymbol(ended), here.x, here.y);
       pin(label(ended ? (e.outcome === "defeated" ? "aufgebracht" : "entkommen") : `Schatzschiff · ${hours(e.endsAtMs - now)}`, ended ? INK : SIEGEL, 18), here.x, here.y, 0.12);
     } else if (e.kind === "grossflotte") {
-      const at = hexCenterXY(e.col, e.row);
+      const at = anchorXY(e.col, e.row);
       if (!ended && e.region) {
         const c = hexCenterXY(e.region.col, e.region.row);
         lines.circle(c.x, c.y, e.region.radiusKm).stroke({ color: SIEGEL, width: 1, pixelLine: true, alpha: 0.5 });
-        const pending = e.targets.filter((t) => t.status === "pending").map((t) => hexCenterXY(t.col, t.row));
+        const pending = e.targets.filter((t) => t.status === "pending").map((t) => anchorXY(t.col, t.row)); // Häfen: am Hafenzeichen
         if (pending.length > 0) {
           dashedPath(lines, [at, ...pending], 5);
           lines.stroke({ color: SIEGEL, width: 1, pixelLine: true, alpha: 0.75 });
@@ -184,11 +186,11 @@ export function buildWorldEventLayer(events: MapWorldEvent[], now: number): { ro
         : e.status === "announced" ? `Großflotte läuft aus in ${hours(e.activeAtMs - now)}` : "Großflotte greift an";
       pin(label(text, ended ? INK : SIEGEL, 19), at.x, at.y, 0.1);
     } else if (e.kind === "finale") {
-      const at = hexCenterXY(e.col, e.row);
+      const at = anchorXY(e.col, e.row);
       if (!ended) {
         for (const v of e.finale?.vanguards ?? []) {
           if (e.status === "active" && (e.finale?.boats ?? 0) <= 0) continue; // Vorhuten aufgelöst
-          const p = hexCenterXY(v.col, v.row);
+          const p = anchorXY(v.col, v.row);
           dashedPath(lines, [p, at], 7);
           lines.stroke({ color: SIEGEL, width: 1, pixelLine: true, alpha: 0.6 });
           pin(armadaSymbol(), p.x, p.y);
@@ -201,7 +203,7 @@ export function buildWorldEventLayer(events: MapWorldEvent[], now: number): { ro
         : e.status === "announced" ? `Saisonfinale · erscheint in ${hours(e.activeAtMs - now)}` : `Kartell-Armada · ${hours(e.endsAtMs - now)}`;
       pin(label(text, ended ? INK : SIEGEL, e.status === "active" && !ended ? 34 : 23), at.x, at.y, 0.08);
     } else if (e.kind === "belagerung") {
-      const at = hexCenterXY(e.col, e.row);
+      const at = anchorXY(e.col, e.row); // Ring um das Hafenzeichen
       if (!ended) {
         pin(siegeRing(), at.x, at.y);
         pin(label(`Belagerung · ${hours(e.endsAtMs - now)}`, SIEGEL, -44), at.x, at.y, 0.12);

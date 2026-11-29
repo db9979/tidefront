@@ -6,9 +6,12 @@
 import { Container, Graphics, Text } from "pixi.js";
 import { TEXT_RESOLUTION } from "./density.ts"; // Karte 2: Schrift in Gerätepixeldichte
 import { hexCenterXY, routePointsXY } from "@tidefront/world";
+import { anchorXY, pointOnMap, routePointsOnMap } from "./anchor.ts"; // Linien und Symbole an den Hafenzeichen
 import { convoyXY, type MapConvoy } from "../lib/convoy.ts";
 import { fmtDuration, serverNow } from "../lib/time.ts";
 import { ALLY, INK, PAPER, SIEGEL, SEE } from "./symbols.ts";
+
+type XY = { x: number; y: number };
 
 export interface MapNaval {
   minefields: { id: number; col: number; row: number; strength: number; own: boolean; allied: boolean }[];
@@ -99,28 +102,31 @@ export function buildNavalLayer(n: MapNaval, now: number): { root: Container; pi
   };
   const radius = n.rules?.mines?.fieldRadiusKm ?? 35;
   for (const f of n.minefields) {
-    const p = hexCenterXY(f.col, f.row);
+    const p = anchorXY(f.col, f.row); // vor einem Hafen: am Hafenzeichen
     const color = f.own ? INK : f.allied ? ALLY : SIEGEL;
     for (let i = 0; i < 20; i++) lines.arc(p.x, p.y, radius, (i * Math.PI) / 10, (i * Math.PI) / 10 + 0.18).moveTo(p.x, p.y);
     lines.stroke({ color, width: 1, pixelLine: true, alpha: 0.85 });
     pin(mineSymbol(f.own || f.allied ? PAPER : SIEGEL), p.x, p.y, 0.08);
   }
   for (const b of n.blockades) {
-    const p = hexCenterXY(b.col, b.row);
+    const p = anchorXY(b.col, b.row); // Kettenring um das Hafenzeichen
     const color = b.role === "own" ? INK : SIEGEL;
     pin(blockadeRing(color), p.x, p.y);
     pin(tag(`Blockade · ${hours(b.endsAtMs - now)}`, color, 30), p.x, p.y, 0.12);
   }
-  const ships: { c: MapConvoy; obj: Container }[] = [];
+  const ships: { c: MapConvoy; obj: Container; centers: XY[]; drawn: XY[] }[] = [];
   for (const c of n.convoys) {
     const color = c.enemy ? SIEGEL : c.own ? SEE : INK;
-    if (c.route && c.route.length >= 2) dashedLine(lines, routePointsXY({ hexes: c.route }), 7);
-    else if (c.from && c.to) dashedLine(lines, [hexCenterXY(c.from.col, c.from.row), hexCenterXY(c.to.col, c.to.row)], 7);
+    // Linie über die Feldmitten (wie der Server), gezeichnet mit den Enden auf Handelshafen bzw. Hafenzeichen.
+    const centers = c.route && c.route.length >= 2 ? routePointsXY({ hexes: c.route })
+      : c.from && c.to ? [hexCenterXY(c.from.col, c.from.row), hexCenterXY(c.to.col, c.to.row)] : [];
+    const drawn = routePointsOnMap(centers);
+    if (drawn.length >= 2) dashedLine(lines, drawn, 7);
     lines.stroke({ color, width: 1, pixelLine: true, alpha: 0.8 });
-    const at = convoyXY(c, now);
+    const at = pointOnMap(convoyXY(c, now), centers, drawn);
     const ship = convoySymbol(c.escorted ? INK : c.own || c.enemy ? color : PAPER);
     pin(ship, at.x, at.y, 0.08);
-    ships.push({ c, obj: ship });
+    ships.push({ c, obj: ship, centers, drawn });
     if (!c.own && !c.enemy) pin(tag(`Konvoi · ${c.size === "gross" ? "groß" : c.size}`, INK, 10), at.x, at.y, 0.12);
   }
   // Fahrt entlang der Route: alle 2 s neu setzen (gleiche Rechnung wie der Server); endet mit der Ebene.
@@ -128,7 +134,7 @@ export function buildNavalLayer(n: MapNaval, now: number): { root: Container; pi
   if (moving.length > 0) {
     const timer = setInterval(() => {
       const t = serverNow();
-      for (const s of moving) { const p = convoyXY(s.c, t); s.obj.position.set(p.x, p.y); }
+      for (const s of moving) { const p = pointOnMap(convoyXY(s.c, t), s.centers, s.drawn); s.obj.position.set(p.x, p.y); }
     }, 2000);
     root.once("destroyed", () => clearInterval(timer));
   }
