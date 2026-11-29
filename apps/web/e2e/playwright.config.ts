@@ -24,6 +24,12 @@ export default defineConfig({
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
+  // Leistungsmessungen (Blockade des Hauptthreads in ms) erst, wenn alle anderen Tests fertig sind: parallel laufende
+  // Worker auf derselben Maschine verfälschen sonst die Messung (ENTSCHEIDUNGEN-9, „Zuverlässige Tests“).
+  projects: [
+    { name: "e2e", grepInvert: /Leistung /, use: {} },
+    { name: "leistung", grep: /Leistung /, dependencies: ["e2e"], use: {} },
+  ],
   webServer: {
     command: "node apps/web/e2e/stack.ts",
     cwd: "../../..",

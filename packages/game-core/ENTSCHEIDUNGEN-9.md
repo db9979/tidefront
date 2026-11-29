@@ -242,6 +242,9 @@ der Testumgebung.
 - **Stapel (Ruhige Karte, von main):** Tippen auf dicht liegende Zeichen öffnet eine Auswahlliste; `tapHex` und
   26-navigation wählen dann den Zieleintrag bzw. den ersten. Neue Tests mit festem Spawnort neben einem Nachbarhafen:
   `spawnNear: "nachbar"` (erreichbares freies Küstenfeld in 170–260 km; 20-kopfgeld, 34-transport-geleit).
+- **Leistungsmessung** (32-karte-darstellung „Leistung …“, Blockade des Hauptthreads in ms) läuft als eigenes
+  Playwright-Projekt `leistung` erst nach allen anderen Tests (`dependencies`), nicht mehr neben drei parallelen
+  Workern; Grenzwerte unverändert. Einzeln: `npm run e2e -- --project leistung --no-deps`.
 - **Verbleibende Risiken:** Uhr nur in ganzen Stunden (Etc/GMT); ein Lauf länger als ~2 h kreuzt auch mit 12 Uhr eine
   Grenze. E2E-Stack ohne festen Seed (Würfe hängen von der Reihenfolge paralleler Worker ab) – Tests müssen Zustände wie
   Nest-Würfe weiter ausdrücklich setzen. Der erste Aufbau der großen Karte (1440 px) blockiert den Hauptfaden unter Last
