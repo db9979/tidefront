@@ -4,7 +4,7 @@ import { useState } from "react";
 import { trpc, trpcClient } from "../lib/trpc.ts";
 import { useCommand } from "../lib/command.ts";
 import { label } from "../lib/names.ts";
-import { fmtDuration, fmtTime, useNow } from "../lib/time.ts";
+import { fmtDuration, useNow } from "../lib/time.ts";
 import { Button, ErrorLine, Stepper, UnitChips, SmallButton } from "../ui.tsx";
 
 type Counts = Record<string, number>;
@@ -44,14 +44,11 @@ export function FieldEscortEditor({ fieldId, garrison, escort }: { fieldId: numb
   );
 }
 
-/** Erkannte Angriffe (Radar des Heimathafens) und eigene Verstärkungen unterwegs. */
-export function FieldIncomingLines({ incoming, reinforcements }: { incoming: { arriveAtMs: number }[]; reinforcements: { arriveAtMs: number; units: Counts }[] }) {
+/** Eigene Verstärkungen unterwegs. Erkannte Angriffe stehen im Block „Bedrohung“ (FieldThreats.tsx). */
+export function FieldReinforcementLines({ reinforcements }: { reinforcements: { arriveAtMs: number; units: Counts }[] }) {
   const now = useNow();
   return (
     <>
-      {incoming.map((a, i) => (
-        <div key={`a${i}`} className="text-xs font-semibold text-siegel">Angriff erkannt – Ankunft in {fmtDuration(Math.max(0, a.arriveAtMs - now))} ({fmtTime(a.arriveAtMs)})</div>
-      ))}
       {reinforcements.map((r, i) => (
         <div key={`r${i}`} className="text-xs text-moos">Verstärkung unterwegs, Ankunft in {fmtDuration(Math.max(0, r.arriveAtMs - now))}: <UnitChips counts={r.units} /></div>
       ))}

@@ -8,7 +8,7 @@ import { fmtDuration, fmtTime, useNow } from "../lib/time.ts";
 import { Button, Card, ErrorLine, SmallButton, UnitChips } from "../ui.tsx";
 import { Icon } from "../icons.tsx";
 import type { Target } from "../App.tsx";
-import { FieldEscortEditor, FieldIncomingLines } from "./FieldEscort.tsx"; // Felder 2: Geleit, Vorwarnung, Verstärkung
+import { FieldEscortEditor, FieldReinforcementLines } from "./FieldEscort.tsx"; // Felder 2: Geleit, Verstärkung
 import { IntelStand } from "./IntelStand.tsx"; // Lagebild
 import { FieldThreatBlock } from "./FieldThreats.tsx"; // Bedrohung eigener Felder (Kartell, erkannter Angriff)
 
@@ -73,7 +73,7 @@ export function FieldSheet({ data, sel, onPlan }: { data: FieldsData | null | un
         {f.relation !== "own" && <Button kind="secondary" className="flex-1" onClick={() => onPlan({ col: f.col, row: f.row, fieldId: f.id, fieldMission: "aufklaerung" })}>Aufklären</Button>}
         {canTake && <Button className="flex-1" onClick={() => onPlan({ col: f.col, row: f.row, fieldId: f.id, fieldMission: "besetzen" })}>{f.owner ? "Angreifen" : "Besetzen"}</Button>}
       </div>
-      {mine && <FieldIncomingLines incoming={mine.incoming} reinforcements={mine.reinforcements} />}
+      {mine && <FieldReinforcementLines reinforcements={mine.reinforcements} />}
       {mine && <Button kind="secondary" className="w-full mt-2" onClick={() => onPlan({ col: f.col, row: f.row, fieldId: f.id, fieldMission: "besetzen" })}>Verstärken (Schiffe zur Besatzung schicken)</Button>}
       {mine?.admiral && <AdmiralRecall fieldId={f.id} name={mine.admiral.name} />}
       {mine && <RecallButton fieldId={f.id} />}
@@ -137,7 +137,7 @@ export function MyFieldsPanel({ base, onShowOnMap }: { base: BaseData; onShowOnM
               <strong>{KIND_TEXT[m.kind]} · Stufe {m.tier}</strong> <span className="text-xs text-ink2 mono">Feld {m.col}/{m.row}</span>
               <div className="text-xs text-emerald-300">Ertrag {resLine(m.yieldPerHour)}/h ({Math.round(m.factor * 100)} %{m.zoneBonus ? ", Zonenbonus" : ""}) · Unterhalt {fmtNum(m.upkeepPerHour)} Proviant/h</div>
               <FieldThreatBlock threats={m.threats} />
-              <FieldIncomingLines incoming={m.incoming} reinforcements={m.reinforcements} />
+              <FieldReinforcementLines reinforcements={m.reinforcements} />
               <div className="text-xs">Besatzung: <UnitChips counts={m.garrison} />{Object.keys(m.escort).length > 0 && <span className="text-ink2"> – gegen Spieler verteidigt: <UnitChips counts={m.defenders} /> (gegen das Kartell alle)</span>}</div>
               <FieldEscortEditor key={JSON.stringify(m.escort)} fieldId={m.id} garrison={m.garrison} escort={m.escort} />
               <div className="text-xs text-ink2">Nächste Lieferung {d.nextDeliveryAtMs ? `in ${fmtDuration(d.nextDeliveryAtMs - now)}` : "bald"} per Konvoi nach {m.home ?? base.name}</div>
