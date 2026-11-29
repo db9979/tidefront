@@ -132,4 +132,4 @@ Tabellen `alliance_raid` und `alliance_raid_member` in `packages/db/src/schema/a
   Anfahrt gilt der normale Rückruf. Austritt, Ausschluss oder Auflösung der Allianz schicken die Truppen automatisch heim
   (in beide Richtungen).
 - Anzeige: Der Gastgeber sieht die stationierten Verbände unter Truppen („Verbündete im Hafen“), der Besitzer unter den
-  Missionen als „stationiert“.
+  Missionen als „stationiert“. Fremde sehen sie im Lagebild einer Aufklärung oder im Dossier (REGELN-LAGEBILD.md 7).

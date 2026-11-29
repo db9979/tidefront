@@ -5,7 +5,8 @@
 // die Lage am Ziel unbekannt, „Erst aufklären“.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { classifySuggestion, PLAN_SUGGEST_TARGET, type DefenderInput, type PlanSuggestion, type VictoryRule, type WeatherBalance } from "@tidefront/game-core";
+import { classifySuggestion, PLAN_SUGGEST_TARGET, withScoutGuests, type DefenderInput, type PlanSuggestion, type VictoryRule, type WeatherBalance } from "@tidefront/game-core";
+import { guestsProbeText } from "./ScoutGuests.tsx"; // stationierte Verbündete aus der Aufklärung
 import { arrivalCombatWeather } from "./NestStrength.tsx"; // Wetter am Ziel zur Ankunft (wie der Probekampf)
 import { reachFilter } from "../lib/plan-reach.ts"; // nur Einheiten, die das Ziel erreichen
 import { trpc, type Balance, type BaseData } from "../lib/trpc.ts";
@@ -79,7 +80,8 @@ export function PlanSuggest({ target, base, balance, seaOnly, autoApply, onApply
   auto.current = autoApply;
   const nav = useNav();
   const scoutQ = useQuery({ ...trpc.comfort.scout.queryOptions(target.kind === "base" ? { col: target.col, row: target.row } : { col: 0, row: 0 }), enabled: target.kind === "base" });
-  const scout = scoutQ.data ? { units: scoutQ.data.units, defenses: scoutQ.data.defenses, resources: scoutQ.data.resources, protectedPerResource: scoutQ.data.protectedPerResource } : scoutQ.isLoading ? undefined : null;
+  // Spielerhafen: letzte Aufklärung samt gemeldeter stationierter Verbündeter (kämpfen mit, wie beim Server).
+  const scout = scoutQ.data ? withScoutGuests({ units: scoutQ.data.units, defenses: scoutQ.data.defenses, resources: scoutQ.data.resources, protectedPerResource: scoutQ.data.protectedPerResource }, scoutQ.data.guests).defender : scoutQ.isLoading ? undefined : null;
   // Reichweite und Ankunft: Vorschau mit je einem Schiff jeder Art daheim – die langsamsten Schiffe bestimmen die späteste
   // Ankunft (sicher für jeden Vorschlag mit Schiffen), die Entfernung die Reichweite der Flugzeuge, dazu das Wetter.
   const probeUnits = useMemo(() => Object.fromEntries(base.units.filter((u) => u.home > 0 && balance.units[u.id]?.branch === "see" && !balance.units[u.id]?.covert).map((u) => [u.id, 1])), [base.units, balance]);
@@ -133,6 +135,7 @@ export function PlanSuggest({ target, base, balance, seaOnly, autoApply, onApply
           : r?.status === "bestand" ? (
           <div className="text-sm space-y-1">
             <p><strong className="text-moos">Kleinster siegreicher Verband aus deinem Bestand</strong> – {pct(r.winRate)} Siegchance im Probekampf (geprüft gegen 300 weitere Würfe{weather ? ", mit Wetter am Ziel" : ""}).</p>
+            {target.kind === "base" && guestsProbeText(scoutQ.data?.guests) && <p className="text-xs text-ink2" data-testid="plan-suggest-guests">{guestsProbeText(scoutQ.data?.guests)}</p>}
             {target.kind === "nest" && target.lagebild && <p className="text-xs text-ink2" data-testid="plan-suggest-ankunft">{arriveAtMs ? `Besatzung hochgerechnet auf die Ankunft ${fmtTime(arriveAtMs)} (sie erholt sich bis dahin).` : "Besatzung zum Stand jetzt – bis zur Ankunft erholt sie sich weiter."}</p>}
             <UnitChips counts={r.units} />
             <SmallButton onClick={() => onApply(r.units)}>Vorschlag einsetzen</SmallButton>

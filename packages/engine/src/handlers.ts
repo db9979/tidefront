@@ -19,7 +19,6 @@ import {
   resolveBattle,
   returnMission,
   salvageWreck,
-  scoutBase,
   settle,
   type AttackerInput,
   type BattleReport,
@@ -44,9 +43,9 @@ import { WORLD_EVENT_HANDLERS } from "./world-events-run.ts";
 import { modifiersFor, modsOf } from "./modifiers.ts";
 import { withAttackExperience } from "./veterans.ts";
 import { cartelStrength, scaledRaidBalance } from "./cartel-strength.ts"; // Verwaltung: Kartell-Stärke
-import { scoutWithDisinfo } from "./espionage.ts"; // Nachrichtendienst (Desinformation)
-import { battleWeather, fogAt } from "./weather.ts"; // Wetter am Kampfort und Nebel (v1.6)
+import { battleWeather } from "./weather.ts"; // Wetter am Kampfort und Nebel (v1.6)
 import { admiralsAfterBattle, defenseAdmiral, missionAdmiral } from "./admirals-battle.ts"; // Admirale
+import { baseScout } from "./scout-guests.ts"; // Aufklärung: Lagebild mit stationierten Verbündeten
 // Allianz-Ops: Stationierung (Ankunft, stationierte Verbündete verteidigen mit)
 import { STATION_TYPE, settleGuests, stationArrive, stationedGuests, withGuests } from "./alliance-ops-station.ts";
 import { holdDelivery, NAVAL_HANDLERS, navalArrive } from "./naval.ts"; // See: Minen/Blockade/Konvoi
@@ -221,8 +220,8 @@ const missionArrive: Handler = async (tx, ev, due) => {
         report: { cargo: plan.cargo, from: attackerName, to: target.name },
       });
     } else if (m.type === "aufklaerung") {
-      // Nebel (v1.6) und Nachrichtendienst: hinterlegte Desinformation des Ziels verfälscht dieses Lagebild (einmalig).
-      const { scout } = await scoutWithDisinfo(tx, target, m.playerId, scoutBase(target.state, due, balance, await modsOf(tx, target, due), fogAt(target.col, target.row, due)), due);
+      // Nebel (v1.6), Desinformation des Ziels (einmalig) und stationierte Verbündete je nach Sicht (scout-guests.ts).
+      const scout = await baseScout(tx, target, m.playerId!, due);
       reportId = await storeReport(tx, {
         kind: "aufklaerung", title: `Aufklärung: ${target.name}`, attackerPlayerId: m.playerId, defenderPlayerId: null,
         attackerBaseId: m.baseId, defenderBaseId: target.id, nestId: null, winner: null, seed: null, atMs: due,

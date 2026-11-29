@@ -54,6 +54,19 @@ export function unitValue(id: string): number {
   return NPC_UNIT_VALUE[id] ?? 0;
 }
 
+/**
+ * Endgültige Verluste: Verluste abzüglich der Rückkehrer aus Lazarett und Reparatur (Nutzerentscheid 29.11.2026: Kampfpunkte
+ * nur für echte Verluste, wie beim Kartell-Verlust cartel-loss.ts).
+ */
+export function netLosses(losses: Counts | null | undefined, returned: Counts | null | undefined): Counts {
+  const out: Counts = {};
+  for (const [id, n] of Object.entries(losses ?? {})) {
+    const left = (Number(n) || 0) - (Number(returned?.[id]) || 0);
+    if (left > 0) out[id] = left;
+  }
+  return out;
+}
+
 export function countsValue(c: Counts | null | undefined): number {
   let s = 0;
   for (const [id, n] of Object.entries(c ?? {})) s += unitValue(id) * (Number(n) || 0);
@@ -97,6 +110,9 @@ export interface ScoredReport {
   /** Verluste des Angreifers bzw. Verteidigers. */
   al: Counts | null;
   dl: Counts | null;
+  /** Rückkehrer aus Lazarett/Reparatur des Angreifers bzw. Verteidigers (zählen nicht als Kampfpunkte). */
+  ar?: Counts | null;
+  dr?: Counts | null;
   loot: ResourceMap | null;
   // PvP (docs/VORLAGE-PVP.md): nur für Kämpfe zwischen zwei Spielern gelesen.
   /** Bericht-ID und Zeitpunkt (Reihenfolge der Paarbremse). */
@@ -159,6 +175,7 @@ export function pvpFactors(reports: ScoredReport[]): Map<number, PvpFactors> {
  * Belagerungsring zählen voll). Saisonfinale × scoring.armadaFactor. v1.35 (Nutzerentscheid 3): Nestüberfälle zählen
  * Kampf und Beute × scoring.nestFactor; Schatzschiff, übrige Weltereignisse und Kämpfe zwischen Spielern zählen voll.
  * v1.38 (ST-16): Kampfpunkte beider Seiten eines Spielerkampfs × scoring.pvpFactor (Beute nicht).
+ * Seit 29.11.2026 zählen nur endgültige Verluste (netLosses): Rückkehrer aus Lazarett/Reparatur bringen keine Kampfpunkte.
  */
 export function reportScore(b: ScoredReport, pvp?: PvpFactors): { attacker: { kampf: number; beute: number } | null; defender: { kampf: number } | null } {
   const sc = balance.scoring;
@@ -170,8 +187,8 @@ export function reportScore(b: ScoredReport, pvp?: PvpFactors): { attacker: { ka
   const armada = b.kind === "weltereignis" && b.weKind === "finale" ? (sc?.armadaFactor ?? 1) : null;
   const nest = b.nest && b.defenderPlayerId === null ? (sc?.nestFactor ?? 1) : 1;
   return {
-    attacker: b.attackerPlayerId === null ? null : { kampf: countsValue(b.dl) * (armada ?? (npcEvent ? f : 1)) * nest * pf * p.kampf, beute: resValue(b.loot) * nest * p.beute },
-    defender: b.defenderPlayerId === null ? null : { kampf: countsValue(b.al) * (b.attackerPlayerId === null ? f : 1) * pf * p.defense },
+    attacker: b.attackerPlayerId === null ? null : { kampf: countsValue(netLosses(b.dl, b.dr)) * (armada ?? (npcEvent ? f : 1)) * nest * pf * p.kampf, beute: resValue(b.loot) * nest * p.beute },
+    defender: b.defenderPlayerId === null ? null : { kampf: countsValue(netLosses(b.al, b.ar)) * (b.attackerPlayerId === null ? f : 1) * pf * p.defense },
   };
 }
 
@@ -248,16 +265,16 @@ export async function computeStandings(db: DbOrTx, seasonStartMs: number, nowMs:
   const since = new Date(seasonStartMs).toISOString();
   const reportRows = await db.execute<{
     id: number; at: string | Date; kind: string; we_kind: string | null; attacker_player_id: number | null; defender_player_id: number | null; al: Counts | null; dl: Counts | null; loot: ResourceMap | null;
-    pvp: PvpStamp | null; pvp_excluded: boolean | null; participants: number[] | null; nest: boolean;
+    ar: Counts | null; dr: Counts | null; pvp: PvpStamp | null; pvp_excluded: boolean | null; participants: number[] | null; nest: boolean;
   }>(sql`
     select id, created_at as at, kind, nest_id is not null as nest, report->'worldEvent'->>'kind' as we_kind, attacker_player_id, defender_player_id,
       report->'battle'->'attacker'->'losses' as al, report->'battle'->'defender'->'losses' as dl, report->'battle'->'loot' as loot,
-      report->'pvp' as pvp, (report->>'pvpExcluded')::boolean as pvp_excluded,
+      report->'battle'->'attacker'->'returned' as ar, report->'battle'->'defender'->'returned' as dr, report->'pvp' as pvp, (report->>'pvpExcluded')::boolean as pvp_excluded,
       case when report ? 'allianceRaid' then jsonb_path_query_array(report, '$.allianceRaid.participants[*].playerId') end as participants
     from battle_report where report ? 'battle' and created_at >= ${since}::timestamptz`);
   const reports: ScoredReport[] = reportRows.map((b) => ({
     id: b.id, atMs: new Date(b.at).getTime(), kind: b.kind, weKind: b.we_kind, attackerPlayerId: b.attacker_player_id, defenderPlayerId: b.defender_player_id,
-    al: b.al, dl: b.dl, loot: b.loot, pvp: b.pvp, pvpExcluded: b.pvp_excluded, participants: b.participants, nest: b.nest,
+    al: b.al, dl: b.dl, ar: b.ar, dr: b.dr, loot: b.loot, pvp: b.pvp, pvpExcluded: b.pvp_excluded, participants: b.participants, nest: b.nest,
   }));
   const pvp = pvpFactors(reports); // PvP: Kopfgeld, Mutfaktor, Paarbremse
   const orders = await challengePoints(db, seasonStartMs);

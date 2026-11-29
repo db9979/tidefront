@@ -37,6 +37,7 @@ import { trackProgress } from "./challenges.ts";
 import { KIND_TEXT, openWorldEvents, systemMessage } from "./world-events.ts";
 import { clock } from "./names.ts";
 import { recordReportIntel } from "./intel-store.ts"; // Lagebild Stufe 2: Dossier als Lagebild
+import { scoutGuestsAt } from "./scout-guests.ts"; // Dossier meldet stationierte Verbündete
 
 const HOUR_MS = 3600000;
 
@@ -67,7 +68,9 @@ async function insertReport(tx: Tx, v: {
 async function scoutDossier(tx: Tx, target: BaseRow, viewer: number, senderLevel: number, due: number) {
   const mods = await modsOf(tx, target, due);
   const s = settle(target.state, due, balance, mods);
-  const { scout, falsified } = await scoutWithDisinfo(tx, target, viewer, scoutBase(target.state, due, balance, mods), due);
+  const disinfo = await scoutWithDisinfo(tx, target, viewer, scoutBase(target.state, due, balance, mods), due);
+  const { falsified } = disinfo;
+  const scout = { ...disinfo.scout, guests: await scoutGuestsAt(tx, target.id) }; // stationierte Verbündete, genau
   const research = s.research ? { levels: s.research.levels, order: s.research.order ? { techId: s.research.order.techId, name: TECH_NAMES[s.research.order.techId] ?? s.research.order.techId, targetLevel: s.research.order.targetLevel, finishesAt: s.research.order.finishesAt } : null } : null;
   let missions: unknown[] | null = null;
   if (senderLevel >= espionageOf(balance)!.missionsFromLevel) {

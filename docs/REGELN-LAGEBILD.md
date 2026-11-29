@@ -164,6 +164,13 @@ Größenklassen für Verbände: **klein** bis 10 Einheiten, **mittel** bis 40, *
 - **Nester:** Ohne Sicht ist die Stufe unbekannt. Ein Überfall auf ein unerkanntes Nest ist erlaubt, aber ein Risiko.
 - **Feldmissionen:** Die Besatzung eines fremden Felds wird nur mit Erkennung angezeigt (heute „erst aufklären“).
 - **Kampfberichte** enthalten wie bisher alles über den Gegner, mit dem man gekämpft hat. Das zählt als Lagebild.
+- **Stationierte Verbündete** (Nutzerentscheid 29.11.2026): Das Lagebild eines Spielerhafens aus der Aufklärung und das
+  Dossier „Erkunden“ nennen die dort stationierten Verbündeten (Gäste) mit Besitzer und Einheiten. Bei Nebel am Ziel
+  (`weather.fogScoutFrom`) sind ihre Einheiten wie die des Hafens gerundet, bei dichtem Nebel (`fogScoutHeavy`) ist nur die
+  Größenklasse (klein/mittel/groß) bekannt; das Dossier meldet immer genau. Probekampf, „Was fehlt zum Sieg?“, der
+  Vorschlag „kleinster Verband“ und „Im Kampfsimulator öffnen“ rechnen die gemeldeten Gäste mit (sie kämpfen unter den
+  Werten des Gastgebers); nur als Größenklasse bekannte stehen unter „Nicht berücksichtigt“. Berichte vor diesem Stand
+  kennen keine Gäste („dort stationierte Verbündete“ bleibt im Hinweis). Umsetzung: game-core `scout-guests.ts`.
 - **Spionage:** unverändert. Die Desinformation wirkt jetzt auch auf Sichtungen: Gemeldete Größenklassen dürfen um
   eine Stufe falsch sein.
 

@@ -168,7 +168,7 @@ export function FreeSim({ balance, base, preset, planAt }: { balance: Balance; b
         </select>
         {defPreset === "hafen" && (
           <div className="text-xs text-ink2 mb-2 space-y-1" data-testid="sim-hafen">
-            <p>Mit den Modifikatoren deines Hafens (Forschung, Veteranen){admiral ? <> und Hafenkommandant <strong>{admiral.rankName} {admiral.name}</strong>: {modLineText(admiral.defense) || "ohne Wirkung"}</> : " – kein Hafenkommandant bereit"}.</p>
+            <p>Mit den Modifikatoren deines Hafens (Forschung, Veteranen){admiral ? <> und Hafenkommandant <strong>{admiral.rankName} {admiral.name}</strong>: {modLineText(admiral.defense) || "ohne Wirkung"} – er verteidigt gegen jeden Angriff (Überfall, Sammelangriff, Kartell, Großflotte)</> : " – kein Hafenkommandant bereit"}.</p>
             {Object.keys(guests).length > 0 && (
               <label className="flex items-center gap-2 min-h-[44px] text-sm text-ink">
                 <input type="checkbox" className="h-5 w-5" checked={withGuests} onChange={(e) => toggleGuests(e.target.checked)} />

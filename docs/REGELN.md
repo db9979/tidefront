@@ -49,7 +49,9 @@ Vier Ressourcen: `stahl`, `treibstoff`, `elektronik`, `proviant`. Strom ist eine
   (KZ 7: 270, KZ 8: 330, KZ 9: 390, KZ 10: 450, KZ 12: 570 – vorher war KZ 8 die teuerste Stufe je Kommandopunkt).
 - Tiefbunker: schützt je Ressource `protectedBase * protectedGrowth^L` vor Plünderung.
 - Missionsplätze: `missionSlotsBase + floor(L / 2) * missionSlotsPerTwoLevels` (Hafenkommandantur).
-- Börse ab Hafenkommandantur Stufe `marketFromLevel`; Kasse (höchstens so viele Taler) `creditLimitPerLevel * L`.
+- Börse ab Hafenkommandantur Stufe `marketFromLevel`; Kasse `creditLimitPerLevel * L`: bis zu ihr lässt sich an der Börse verkaufen
+  und per Vertrag abschließen; keine harte Obergrenze des Kontos – Spielerhandel und Vertragserlöse werden auch darüber
+  gutgeschrieben (Nutzerentscheid 29.11.2026).
 
 ## Einheiten
 
@@ -221,9 +223,10 @@ Nach dem Kampf:
   ihre Überfälle, im Probekampf eingerechnet), Festung „Verteidigung“ als Hafenkommandant; Händler keinen.
 - Ein Admiral führt einen Verband (Auswahl in der Missionsplanung; wirkt nur auf diesen Verband, auch gegen
   Weltereignisse und Rohstofffelder – nach einer Feldeinnahme bleibt er bei der Besatzung, siehe REGELN-FELDER.md) oder ist
-  **Hafenkommandant** (höchstens einer): Er führt daheim die Verteidigung gegen Einzelüberfälle und das Kartell (nicht
-  gegen Sammelangriffe und die Großflotte – dort wirkt nur seine passive Hafenwirkung) und wirkt passiv auf den
-  Hafen (Quelle „Hafenkommandant“). Unterwegs, verwundet oder gefangen fehlt er daheim.
+  **Hafenkommandant** (höchstens einer): Er führt daheim **jede** Verteidigung – gegen Einzelüberfälle, Sammelangriffe,
+  das Kartell und die Großflotte (Kampfwerte, Erfahrung und Schicksal wie beim Überfall; seit 29.11.2026 auch beim
+  Sammelangriff und der Großflotte) – und wirkt passiv auf den Hafen (Quelle „Hafenkommandant“). Unterwegs, verwundet
+  oder gefangen fehlt er daheim.
 - Erfahrung nur bei Sieg: zerstörte gegnerische Lebenspunkte / 60, 5 bis 120 je Kampf.
 - Nach einer Niederlage mit über 70 % verlorenen Lebenspunkten W20 aus dem Kampf-Seed: 1 gefallen, 2–5 gefangen (48 h
   oder Lösegeld 1 500 Taler), 6–12 verwundet (12 h), sonst unversehrt. Bericht: eigener Admiral mit Einfluss, Erfahrung, Wurf; der Admiral eines Spieler-Gegners nur mit Name und Rang – sein
@@ -568,8 +571,10 @@ Fälligkeit an. Gegenpartei ist ein KI-Spieler oder ein anderer Spieler. Börse,
   - **Ausbau:** Kosten aller gebauten Gebäudestufen, dazu (v1.38, ST-15) `scoring.researchFactor` (0,5) × Kosten aller
     erforschten Stufen aller Häfen (`researchScoreValue`).
   - **Militär:** Einheiten und Anlagen des Stützpunkts einschließlich der Verbände unterwegs.
-  - **Kampf:** Kostenwert der gegnerischen Einheiten und Anlagen, die laut Kampfbericht der Saison vernichtet wurden
-    (als Angreifer und als Verteidiger, auch gegen Nester und Kartell). Schnellboot zählt 250, Piratenmiliz 40.
+  - **Kampf:** Kostenwert der gegnerischen Einheiten und Anlagen, die laut Kampfbericht der Saison endgültig vernichtet
+    wurden (als Angreifer und als Verteidiger, auch gegen Nester und Kartell): Verluste abzüglich der Rückkehrer aus
+    Lazarett und Reparatur (`netLosses`, Nutzerentscheid 29.11.2026, wie beim Kartell-Verlust; gilt rückwirkend für die
+    laufende Saison). Schnellboot zählt 250, Piratenmiliz 40.
     Abwehr ohne angreifenden Spieler (Kartell-Überfall, Großflotte, Konvoi, Feld) zählt nur `scoring.npcDefenseFactor`
     (v1.35: × 0,1, vorher 0,25). Eigene Angriffe auf Großflotte und Belagerungsring zählen voll (Nutzerentscheid 27.11.2026,
     `npcWorldEventKinds` leer), ebenso Schatzschiff und Spielerkämpfe. **Nester** (Bericht mit `nest_id`, auch Sammelangriffe)

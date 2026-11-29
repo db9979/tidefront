@@ -6,6 +6,7 @@ import { resolveBattle } from "./combat.ts";
 import { lootByRule, settleBattle, type LootRule, type VictoryRule } from "./battle-victory.ts";
 import type { AttackerInput, Balance, BattleReport, Counts, DefenderInput, PhaseReport, ResourceMap, Side } from "./types.ts";
 import type { CombatWeather } from "./weather.ts";
+import type { GuestKnowledge } from "./scout-guests.ts";
 
 export const SIM_RUNS = 50;
 
@@ -201,14 +202,19 @@ export function simulateBattle(attacker: AttackerInput, defender: DefenderInput 
  * Was der Simulator nicht berücksichtigt (nur Punkte, die für dieses Ziel wirklich fehlen): Abschlag für wiederholte
  * Angriffe und Schwachziel-Regel nur bei Beute aus dem Bestand, Wetter nur ohne Wetterangabe.
  */
-export function simNotConsidered(attacker: AttackerInput, defender: DefenderInput, weather: CombatWeather | undefined, rule: VictoryRule = "landung"): string[] {
+export function simNotConsidered(attacker: AttackerInput, defender: DefenderInput, weather: CombatWeather | undefined, rule: VictoryRule = "landung", guests: GuestKnowledge = "unknown"): string[] {
   const out: string[] = [];
   const share = rule === "landung" && !defender.fixedLoot && !!defender.resources;
   if (share && attacker.priorAttacksInWindow === undefined) out.push("Abschlag für wiederholte Angriffe");
   if (share && attacker.weakTarget === undefined) out.push("Schwachziel-Regel");
   // Spielerhafen aus der Aufklärung: Der Server kämpft mit Forschung/Veteranen und Hafenkommandant des Ziels und mit
-  // stationierten Verbündeten (handlers.ts withGuests) – die Aufklärung kennt beides nicht (Prüfbericht K-6).
-  if (share && !defender.modifiers) out.push("Forschung und Hafenkommandant des Ziels", "dort stationierte Verbündete");
+  // stationierten Verbündeten (handlers.ts withGuests). Forschung und Admiral kennt die Aufklärung nicht (Prüfbericht K-6);
+  // Gäste meldet sie seit 29.11.2026 (scout-guests.ts) – nur als Größenklasse bekannte bleiben ein Hinweis.
+  if (share && !defender.modifiers) {
+    out.push("Forschung und Hafenkommandant des Ziels");
+    if (guests === "partial") out.push("stationierte Verbündete, die nur als Größenklasse bekannt sind");
+    else if (guests === "unknown") out.push("dort stationierte Verbündete");
+  }
   if (!weather) out.push("Wetter am Kampfort");
   return out;
 }
