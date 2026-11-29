@@ -2,7 +2,8 @@
 // Ring in der Besitzerfarbe (eigene/Allianz/Pakt/Krieg/neutral wie die Häfen, Kartell rot gestrichelt, frei grau).
 // Allianz-Einflusszonen: Verbindungslinien und Hof um die Felder. Zeichen in Bildschirmgröße (HexMap skaliert gegen).
 import { Container, Graphics } from "pixi.js";
-import { hexCenterXY, hexDistanceKm } from "@tidefront/world";
+import { hexDistanceKm } from "@tidefront/world";
+import { anchorXY } from "./anchor.ts"; // Zeichenposition (Küstenfelder am Ufer)
 import { ALLY, INK, PAKT, PAPER, SEE, SIEGEL } from "./symbols.ts";
 
 export interface MapField {
@@ -72,12 +73,12 @@ export function buildFieldLayer(fields: MapField[], linkKm: number): { root: Con
     const color = FIELD_COLOR[list[0].relation] ?? SEE;
     const bonus = list[0].zone!.bonus;
     for (const f of list) {
-      const p = hexCenterXY(f.col, f.row);
+      const p = anchorXY(f.col, f.row);
       if (bonus) zones.circle(p.x, p.y, 70).fill({ color, alpha: 0.07 });
     }
     for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
       if (hexDistanceKm(list[i], list[j]) > linkKm) continue;
-      const a = hexCenterXY(list[i].col, list[i].row), b = hexCenterXY(list[j].col, list[j].row);
+      const a = anchorXY(list[i].col, list[i].row), b = anchorXY(list[j].col, list[j].row); // von Zeichen zu Zeichen
       const len = Math.hypot(b.x - a.x, b.y - a.y), k = Math.max(1, Math.floor(len / 16));
       for (let s = 0; s < k; s++) {
         const t0 = s / k, t1 = (s + 0.55) / k;
@@ -87,7 +88,7 @@ export function buildFieldLayer(fields: MapField[], linkKm: number): { root: Con
     zones.stroke({ color, width: 1.4, pixelLine: true, alpha: bonus ? 0.9 : 0.5 });
   }
   for (const f of fields) {
-    const p = hexCenterXY(f.col, f.row);
+    const p = anchorXY(f.col, f.row);
     const s = fieldSymbol(f);
     s.position.set(p.x, p.y);
     root.addChild(s);

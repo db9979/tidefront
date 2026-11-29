@@ -10,6 +10,7 @@ import { TEXT_RESOLUTION } from "./density.ts"; // Karte 2: Schrift in Gerätepi
 import { COLS, ROWS, HEX_SIZE_KM, hexAtXY, hexCenterXY } from "@tidefront/world";
 import { liveLevelAt, type SensorCircle, type SensorKind } from "@tidefront/game-core";
 import { hexPoints } from "./terrain.ts";
+import { anchorXY } from "./anchor.ts"; // Sensorringe, Verbände und Posten an den Zeichen (Ufer)
 import { ALLY, INK, PAPER, RELATION_COLOR, SEE, SIEGEL, type Relation } from "./symbols.ts";
 import { sensorRing } from "./sensor-ring.ts";
 import { fmtAt } from "../lib/time.ts";
@@ -160,7 +161,7 @@ export function buildIntelLayer(intel: MapIntel, clip: () => Graphics, showSenso
       rings.clear();
       for (const s of own) {
         // Eigene Verbände auf See zeichnet movers.ts mit wanderndem Kreis; hier nur Häfen, Posten und Fremde der Allianz.
-        const c = hexCenterXY(s.col, s.row);
+        const c = anchorXY(s.col, s.row); // Hafen am Ufer: Ring um das Hafenzeichen (Nebel rechnet weiter mit der Feldmitte)
         const radar = s.kind === "radar" || s.kind === "posten";
         const color = radar ? SEE : s.kind === "sonar" ? ALLY : INK;
         const faint = s.kind === "sonar" || s.kind === "flug" ? 0.7 : 1;
@@ -203,7 +204,7 @@ export function buildFleetLayer(fleets: MapFleetIn[]): { root: Container; pinned
   const root = new Container();
   const pinned: { obj: Container; min?: number }[] = [];
   for (const f of fleets) {
-    const p = hexCenterXY(f.col, f.row);
+    const p = anchorXY(f.col, f.row); // im Hafen: am Hafenzeichen
     const s = fleetArrow(f);
     s.position.set(p.x, p.y);
     root.addChild(s);
@@ -238,7 +239,7 @@ export function buildPostLayer(posts: MapPostIn[]): { root: Container; pinned: {
   const root = new Container();
   const pinned: { obj: Container; min?: number }[] = [];
   for (const p of posts) {
-    const xy = hexCenterXY(p.col, p.row);
+    const xy = anchorXY(p.col, p.row);
     const s = postSymbol(p);
     s.position.set(xy.x, xy.y);
     root.addChild(s);
@@ -255,7 +256,7 @@ export function buildMarkLayer(marks: { col: number; row: number }[], loop: bool
   const root = new Container();
   const g = new Graphics();
   root.addChild(g);
-  const pts = marks.map((m) => hexCenterXY(m.col, m.row));
+  const pts = marks.map((m) => anchorXY(m.col, m.row)); // Ziele (Häfen, Nester) am Zeichen
   if (pts.length > 1) {
     g.moveTo(pts[0].x, pts[0].y);
     for (const p of pts.slice(1)) g.lineTo(p.x, p.y);

@@ -3,6 +3,7 @@
 import type { Graphics } from "pixi.js";
 import { HEX_SIZE_KM, hexCenter, hexCenterXY } from "@tidefront/world";
 import { hexPoints, xyOf } from "./terrain.ts";
+import { anchorXY } from "./anchor.ts"; // Zeichenposition (Hafen am Ufer)
 import { BRASS as MESSING, INK, SIEGEL } from "./symbols.ts";
 
 export interface HarborOverlay {
@@ -34,7 +35,7 @@ function rangeRing(lat: number, lon: number, km: number, steps = 96): number[] {
 
 function drawHarbors(g: Graphics, sc: number, o: HarborOverlay): void {
   if (!o.active) return;
-  const { x, y } = hexCenterXY(o.active.col, o.active.row);
+  const { x, y } = anchorXY(o.active.col, o.active.row); // Doppelring um das Hafenzeichen
   if (o.rangeKm) {
     const c = hexCenter(o.active.col, o.active.row);
     const pts = rangeRing(c.lat, c.lon, o.rangeKm);
@@ -57,11 +58,12 @@ export function drawSelection(g: Graphics, sc: number, selected: { col: number; 
   g.clear();
   if (harbors) drawHarbors(g, sc, harbors);
   if (!selected) return;
-  const { x, y } = hexCenterXY(selected.col, selected.row);
+  const c = hexCenterXY(selected.col, selected.row); // Feldumriss in der Feldmitte
+  const { x, y } = anchorXY(selected.col, selected.row); // Zielwinkel und Punkt am Zeichen (Hafen am Ufer)
   // Zielmarke: Eckwinkel um das Feld, mindestens 22 px Halbmesser am Bildschirm
   const h = Math.max(HEX_SIZE_KM * 1.05, 22 / sc);
   const l = h * 0.42;
-  g.poly(hexPoints(x, y, HEX_SIZE_KM)).fill({ color: SIEGEL, alpha: 0.06 }).stroke({ color: SIEGEL, width: 1 / sc, alpha: 0.6 });
+  g.poly(hexPoints(c.x, c.y, HEX_SIZE_KM)).fill({ color: SIEGEL, alpha: 0.06 }).stroke({ color: SIEGEL, width: 1 / sc, alpha: 0.6 });
   for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
     g.moveTo(x + sx * h, y + sy * (h - l)).lineTo(x + sx * h, y + sy * h).lineTo(x + sx * (h - l), y + sy * h);
   }

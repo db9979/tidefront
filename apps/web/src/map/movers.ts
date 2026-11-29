@@ -3,6 +3,7 @@
 // Route, Rückruf, Patrouillenrunde, Kampagne). Läuft gedrosselt im Ticker der Hexkarte (HexMap.tsx).
 import { Container, Graphics } from "pixi.js";
 import { hexCenterXY, routePointsXY, routePrefixXY } from "@tidefront/world";
+import { anchorXY, pointOnMap, routeHexesOnMap, routePointsOnMap } from "./anchor.ts"; // Enden auf den Zeichen
 import { fleetPosition, patrolPoints, type MissionRoute, type PatrolPlan, type RoutedPlan, type SightTurn } from "@tidefront/game-core";
 import { serverNow } from "../lib/time.ts";
 import { HALO, INK, SIEGEL, alertRing, planeSymbol, shipSymbol } from "./symbols.ts";
@@ -73,8 +74,9 @@ function planOf(m: MapMission): RoutedPlan {
 }
 
 /**
- * Gezeichneter Weg: Route (Seewege) oder gerade Linie; Kampagne nach dem ersten Ziel ab dem letzten Ziel bzw.
- * Wendepunkt. Aufklärung auf Sicht: nur bis zum Wendepunkt (Route: Teilstück).
+ * Weg über die Feldmitten (wie der Server rechnet): Route (Seewege) oder gerade Linie; Kampagne nach dem ersten Ziel ab dem letzten Ziel bzw.
+ * Wendepunkt. Aufklärung auf Sicht: nur bis zum Wendepunkt (Route: Teilstück). Gezeichnet wird er mit den Enden auf
+ * den Zeichen (anchor.ts routePointsOnMap), das Schiff auf derselben Linie (pointOnMap).
  */
 function pathOf(m: MapMission, plan: RoutedPlan, home: XY, tgt: XY): XY[] {
   const c = m.campaign;
@@ -106,17 +108,23 @@ function polyline(g: Graphics, pts: XY[]): void {
   for (const p of pts.slice(1)) g.lineTo(p.x, p.y);
 }
 
+/** Prüfhilfe: Missions-ID mit erstem und letztem gezeichneten Punkt („7:x,y;x,y“, km auf zwei Stellen). */
+const endsOf = (id: number, path: XY[]) => `${id}:${[path[0], path[path.length - 1]].map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(";")}`;
+
 /**
- * Routen, Schiffe und Warnring; läuft gedrosselt im Ticker. Liefert die eigenen bewegten Sichtkreise (Nebel) und die
- * Zahl der gezeichneten Wegpunkte laufender Fahrten (Prüfhilfe der Oberflächentests, data-mission-route).
+ * Routen, Schiffe und Warnring; läuft gedrosselt im Ticker. Liefert die eigenen bewegten Sichtkreise (Nebel), die
+ * Zahl der gezeichneten Wegpunkte laufender Fahrten und deren Enden (Prüfhilfen der Oberflächentests,
+ * data-mission-route und data-mission-ends).
  */
-export function drawMovers(s: Scene, live: { home?: { col: number; row: number } | null; missions?: MapMission[]; alert?: boolean; focus?: number | null }): { sights: MovingSight[]; routePoints: number } {
+export function drawMovers(s: Scene, live: { home?: { col: number; row: number } | null; missions?: MapMission[]; alert?: boolean; focus?: number | null }): { sights: MovingSight[]; routePoints: number; ends: string } {
   const sc = s.world.scale.x;
   s.routes.clear();
   const seen = new Set<number>();
   const sights: MovingSight[] = [];
   let routePoints = 0;
+  const ends: string[] = [];
   const home = live.home ? hexCenterXY(live.home.col, live.home.row) : null;
+  const homeAt = live.home ? anchorXY(live.home.col, live.home.row) : null; // Hafenzeichen (Ufer)
   if (home) {
     const now = serverNow();
     for (const m of live.missions ?? []) {
@@ -138,26 +146,30 @@ export function drawMovers(s: Scene, live: { home?: { col: number; row: number }
       }
       if (m.status !== "outbound" && m.status !== "returning") continue;
       const tgt = hexCenterXY(m.target.col, m.target.row);
+      const tgtAt = anchorXY(m.target.col, m.target.row);
       const outbound = m.status === "outbound";
       const row = { status: m.status, arriveAt: new Date(m.arriveAtMs), returnAt: outbound ? null : new Date(m.returnAtMs), plan };
       // Vor der Abfahrt (Sammelangriff) liegt der Verband im Hafen.
       const fp = fleetPosition(row, home, tgt, now) ?? { at: outbound ? home : tgt, from: home, to: tgt };
-      const pos = fp.at;
+      // Gezeichnet: Enden auf Hafen- bzw. Zielzeichen; das Schiff auf demselben Anteil des Abschnitts.
+      const centers = pathOf(m, plan, home, tgt);
+      const path = routePointsOnMap(centers);
+      const pos = pointOnMap(fp.at, centers, path);
       if (m.sightKm) { sensorRing(s.routes, pos.x, pos.y, m.sightKm, sc, SIGHT); sights.push({ ...pos, km: m.sightKm }); } // Bordsicht
       const color = outbound ? SIEGEL : INK;
-      const path = pathOf(m, plan, home, tgt);
       routePoints += path.length;
+      ends.push(endsOf(m.id, path));
       polyline(s.routes, path);
       s.routes.stroke({ color: HALO, width: 5 / sc, alpha: 0.8, cap: "round", join: "round" });
       for (let i = 1; i < path.length; i++) dashed(s.routes, path[i - 1], path[i], 6 / sc);
       s.routes.stroke({ color, width: 1.8 / sc, alpha: 0.95 });
-      s.routes.moveTo(tgt.x - 8 / sc, tgt.y).lineTo(tgt.x + 8 / sc, tgt.y).moveTo(tgt.x, tgt.y - 8 / sc).lineTo(tgt.x, tgt.y + 8 / sc);
+      s.routes.moveTo(tgtAt.x - 8 / sc, tgtAt.y).lineTo(tgtAt.x + 8 / sc, tgtAt.y).moveTo(tgtAt.x, tgtAt.y - 8 / sc).lineTo(tgtAt.x, tgtAt.y + 8 / sc);
       s.routes.stroke({ color, width: 1.2 / sc });
       if (m.sightTurn) {
         // Aufklärung auf Sicht: Wendepunkt (Ring) und Sichtlinie zum Ziel (fein gepunktet).
         const t = m.sightTurn;
         s.routes.circle(t.x, t.y, 5 / sc).stroke({ color, width: 1.6 / sc, alpha: 0.95 });
-        dashed(s.routes, t, tgt, 2 / sc);
+        dashed(s.routes, t, tgtAt, 2 / sc);
         s.routes.stroke({ color, width: 0.9 / sc, alpha: 0.6 });
       }
       const key = m.id * 2 + (outbound ? 0 : 1);
@@ -185,19 +197,19 @@ export function drawMovers(s: Scene, live: { home?: { col: number; row: number }
       s.ships.delete(id);
     }
   }
-  if (live.alert && home) {
+  if (live.alert && homeAt) {
     if (!s.alert) {
       s.alert = alertRing();
       s.world.addChild(s.alert);
     }
-    s.alert.position.set(home.x, home.y);
+    s.alert.position.set(homeAt.x, homeAt.y);
     const pulse = 1 + 0.15 * Math.sin(performance.now() / 180);
     s.alert.scale.set(pinScale(sc) * pulse);
   } else if (s.alert) {
     s.alert.destroy();
     s.alert = null;
   }
-  return { sights, routePoints };
+  return { sights, routePoints, ends: ends.join(" ") };
 }
 
 /**
@@ -208,7 +220,7 @@ export function buildRouteLayer(hexes: readonly (readonly [number, number])[], c
   const root = new Container();
   const g = new Graphics();
   root.addChild(g);
-  const pts = routePointsXY({ hexes });
+  const pts = routeHexesOnMap(hexes); // Enden auf Hafen- und Zielzeichen
   if (pts.length >= 2) {
     polyline(g, pts);
     g.stroke({ color: HALO, width: 9, alpha: 0.8, cap: "round", join: "round" });
