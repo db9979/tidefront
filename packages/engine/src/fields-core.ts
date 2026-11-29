@@ -15,6 +15,7 @@ import { modifiersFor, modsOf } from "./modifiers.ts";
 import { maxHarborLevelOf } from "./player-wide.ts";
 import { relationsOf } from "./alliance-core.ts";
 import { fieldIncoming } from "./fields-radar.ts";
+import { fieldThreats, threatsByField } from "./fields-threats.ts"; // Bedrohungen eigener Felder (Karte, Feldblatt)
 import { fieldSight } from "./intel-query.ts"; // Lagebild
 import type { IntelTag, SightingInput } from "./intel-store.ts";
 
@@ -222,6 +223,7 @@ export async function fieldsView(engine: Engine, playerId: number, _baseId?: num
   const rank = new Map(mine.map((m, i) => [m.id, i]));
   const next = await nextTickMs(db);
   const incoming = await fieldIncoming(db, playerId, mine, nowMs);
+  const threats = threatsByField(await fieldThreats(db, playerId, mine, nowMs));
   const relationFor = (ownerId: number | null, isGuarded: boolean) => ownerId === null ? (isGuarded ? "kartell" : "frei")
     : ownerId === playerId ? "own" : relations.get(ownerId) ?? "neutral";
   // Lagebild: fremde Felder nur mit Sicht (live) oder aus gespeichertem Wissen; sonst nur Position, Art und Stufe.
@@ -249,7 +251,7 @@ export async function fieldsView(engine: Engine, playerId: number, _baseId?: num
         ownerId = d.ownerId;
         relation = relationFor(d.ownerId, d.guarded);
       } else {
-        return { ...base, relation: "unbekannt" as const, owner: null, garrison: null, guard: null, guardAtMs: null, intel: null, zone: null, seen: null };
+        return { ...base, relation: "unbekannt" as const, owner: null, garrison: null, guard: null, guardAtMs: null, intel: null, zone: null, seen: null, threats: [] };
       }
     }
     return {
@@ -262,6 +264,8 @@ export async function fieldsView(engine: Engine, playerId: number, _baseId?: num
       zone: z && (!seen || seen.age === "live") ? { id: z.zone, size: z.size, bonus: z.bonus } : null,
       /** Lagebild: Stand der Angabe (live, bekannt, veraltet) mit Quelle; null bei eigenen/verbündeten Feldern. */
       seen,
+      /** Bedrohungen des eigenen Felds (fields-threats.ts): Kartell gemeldet, Spielerangriff vom Radar erkannt. */
+      threats: current === "own" ? threats.get(r.id) ?? [] : [],
     };
   });
   await fs.persist(liveRows);
@@ -283,6 +287,7 @@ export async function fieldsView(engine: Engine, playerId: number, _baseId?: num
       /** Vom Radar erfasste Angriffe (Ankunft) und eigene Verstärkungen unterwegs. */
       incoming: incoming.attacks.get(m.id) ?? [],
       reinforcements: incoming.reinforcements.get(m.id) ?? [],
+      threats: threats.get(m.id) ?? [],
       factor: yieldFactor(i, balance), zoneBonus: !!z?.bonus,
       yieldPerHour: fieldYield(m.kind, m.tier, 1, i, !!z?.bonus, balance) as ResourceMap,
       upkeepPerHour: f.upkeepProviantPerHour[m.tier - 1] ?? 0,

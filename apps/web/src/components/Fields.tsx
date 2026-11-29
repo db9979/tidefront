@@ -10,6 +10,7 @@ import { Icon } from "../icons.tsx";
 import type { Target } from "../App.tsx";
 import { FieldEscortEditor, FieldIncomingLines } from "./FieldEscort.tsx"; // Felder 2: Geleit, Vorwarnung, Verstärkung
 import { IntelStand } from "./IntelStand.tsx"; // Lagebild
+import { FieldThreatBlock } from "./FieldThreats.tsx"; // Bedrohung eigener Felder (Kartell, erkannter Angriff)
 
 export type FieldsData = NonNullable<Outputs["fields"]["view"]>;
 type Field = FieldsData["fields"][number];
@@ -59,6 +60,7 @@ export function FieldSheet({ data, sel, onPlan }: { data: FieldsData | null | un
       </div>
       <div className="text-xs text-ink2">{KIND_HINT[f.kind]}</div>
       <div className={`text-xs font-semibold ${RELATION_CLASS[f.relation] ?? ""}`}>{RELATION_TEXT[f.relation]}{f.owner && f.relation !== "own" ? `: ${f.owner}` : ""}</div>
+      <FieldThreatBlock threats={f.threats} />
       <div className="text-xs text-emerald-300">Ertrag: {resLine(f.yieldPerHour)} je Stunde{mine ? ` · bei dir ${resLine(mine.yieldPerHour)}/h` : ""}</div>
       {f.garrison && <div className="text-xs">Besatzung: <UnitChips counts={f.garrison} /></div>}
       {f.guard && Object.keys(f.guard).length > 0 && <div className="text-xs">Kartell-Wache: <UnitChips counts={f.guard} /></div>}
@@ -134,6 +136,7 @@ export function MyFieldsPanel({ base, onShowOnMap }: { base: BaseData; onShowOnM
             <div className="flex-1 min-w-0">
               <strong>{KIND_TEXT[m.kind]} · Stufe {m.tier}</strong> <span className="text-xs text-ink2 mono">Feld {m.col}/{m.row}</span>
               <div className="text-xs text-emerald-300">Ertrag {resLine(m.yieldPerHour)}/h ({Math.round(m.factor * 100)} %{m.zoneBonus ? ", Zonenbonus" : ""}) · Unterhalt {fmtNum(m.upkeepPerHour)} Proviant/h</div>
+              <FieldThreatBlock threats={m.threats} />
               <FieldIncomingLines incoming={m.incoming} reinforcements={m.reinforcements} />
               <div className="text-xs">Besatzung: <UnitChips counts={m.garrison} />{Object.keys(m.escort).length > 0 && <span className="text-ink2"> – gegen Spieler verteidigt: <UnitChips counts={m.defenders} /> (gegen das Kartell alle)</span>}</div>
               <FieldEscortEditor key={JSON.stringify(m.escort)} fieldId={m.id} garrison={m.garrison} escort={m.escort} />
