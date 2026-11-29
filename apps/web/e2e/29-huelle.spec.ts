@@ -189,7 +189,8 @@ test.describe("Desktop 1440 px", () => {
     await expect(side).toHaveCount(0);
     expect((await map.boundingBox({ timeout: 30_000 }))!.width).toBeGreaterThan(1200);
     await shot(page, "d-karte-gross");
-    await big.click();
+    // Zurück: der erste Aufbau der großen Karte hält den Hauptfaden unter Last noch Sekunden fest (wie beim Öffnen).
+    await big.click({ timeout: 30_000 });
     await expect(page.getByRole("heading", { name: "Verwaltung", level: 1 })).toBeVisible();
     await expect(map).toBeHidden();
 
