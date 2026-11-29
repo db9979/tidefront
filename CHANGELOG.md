@@ -2,6 +2,12 @@
 
 Änderungen an TIDEFRONT, neueste zuerst. Die Version steht im Handbuch unten und auf dem Anmeldebildschirm.
 
+## 0.57.1 – 29.11.2026
+
+- Verträge: Kann ein Handelspartner eine Lieferung gerade nicht bezahlen (zu wenig Taler für die Treuhand), ist „Du lieferst …“ schon in der Angebotsliste ausgegraut, und die Vorschau nennt den Grund – statt „Das Kontingent reicht dafür nicht (bis 0)“.
+- Karte: Der Warnring eines bedrohten Felds bleibt immer sichtbar, auch wenn deine Besatzung dort den Kartenstapel anführt.
+- Feldblatt und Meine Felder: Erkannte Angriffe stehen nur noch im Block „Bedrohung“ (keine doppelte Zeile mehr).
+
 ## 0.57.0 – 29.11.2026
 
 - Neues Aussehen „Hafenpapier“: ruhige Logbuchseite mit feinen Linien statt Kästen, neue Schriften (Newsreader, Inter, JetBrains Mono), Rot nur noch für Alarm – hell als Hafenpapier, dunkel als Nachtpapier. Die Kopfleiste zeigt bei jeder Ressource den Lagerfüllstand (ab 85 % in Warnfarbe), Missionskarten einen deutlichen Zustandsstreifen mit Symbol und große Restzeit, die Ladung im Raster. Auch die E-Mails tragen den neuen Stil.
