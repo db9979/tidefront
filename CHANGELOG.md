@@ -2,6 +2,10 @@
 
 Änderungen an TIDEFRONT, neueste zuerst. Die Version steht im Handbuch unten und auf dem Anmeldebildschirm.
 
+## 0.56.1 – 29.11.2026
+
+- Karte: Zeichen, die genau übereinanderliegen – etwa ein Konvoi, der gerade aus deinem Hafen ausläuft, oder ein Verband direkt am Nest –, stehen jetzt auch nah herangezoomt als Stapel mit Zahl. Tippen zeigt die Liste. Vorher lag ein Zeichen halb verdeckt hinter dem anderen.
+
 ## 0.56.0 – 29.11.2026
 
 - Meldungen zu deinen Rohstofffeldern (Kartell im Anmarsch, Angriff erkannt, Kampfergebnis) nennen jetzt die Lage, z. B. „Feld 34/12, 180 km nordöstlich von Nordhafen“.

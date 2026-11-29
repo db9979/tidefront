@@ -2,13 +2,16 @@
 // Stapel: Zeichen, deren Abstand am Bildschirm unter einem Schwellwert liegt, bilden eine Gruppe; sichtbar bleibt das
 // wichtigste (kleinste Priorität), die übrigen verschwinden hinter einem Chip mit Zahl. Gerechnet über ein Gitter mit
 // Zellen in Schwellwertgröße (linear statt quadratisch), nur bei Zoom- oder Datenänderung bzw. gedrosselt für bewegte
-// Verbände. Ab STACK_UNTIL (hohe Zoomstufe) stehen alle Zeichen wieder einzeln.
+// Verbände. Ab STACK_UNTIL (hohe Zoomstufe) stapeln nur noch Zeichen, die sich wirklich überdecken (z. B. ein Konvoi,
+// der gerade aus dem Hafen ausläuft, oder ein Verband auf einem Nest) – die trennt kein Zoomen mehr.
 // Bündel: Konvois mit gleichem Start, gleichem Ziel und gleicher Art (eigen/feindlich/fremd) fahren dieselbe Strecke in
 // derselben Richtung – ein Zeichen an der vordersten Position mit „×n“ (analog zur Bündelung der Felderträge in
 // packages/engine/src/lage.ts).
 
-/** Ab dieser Zoomstufe keine Stapel mehr: jedes Zeichen einzeln. */
+/** Ab dieser Zoomstufe nur noch echte Überdeckung (OVERLAP_PX) statt Nähe. */
 export const STACK_UNTIL = 1.8;
+/** Abstand in Bildschirmpixeln, unter dem sich zwei Zeichen sichtbar überdecken (Zeichen etwa 28 px groß). */
+const OVERLAP_PX = 20;
 /** Unterhalb: Übersicht mit kleinen Punkten (kleinerer Schwellwert). */
 const OVERVIEW = 0.25;
 
@@ -35,6 +38,7 @@ export interface StackGroup {
  */
 export function stackThresholdPx(scale: number): number {
   if (scale < OVERVIEW) return 9;
+  if (scale >= STACK_UNTIL) return OVERLAP_PX;
   const grow = Math.max(0.75, Math.min(1.3, scale / 0.3 + 0.35));
   return 24 * grow;
 }
@@ -42,11 +46,11 @@ export function stackThresholdPx(scale: number): number {
 /**
  * Gruppen bilden: der Reihe nach (Priorität, dann Schlüssel – stabil) tritt jedes Zeichen der nächsten Gruppe bei,
  * deren Anführer näher als `px` Bildschirmpixel liegt, sonst gründet es eine neue. Zeichen mit `keep` gründen immer
- * eine eigene Gruppe. Ab STACK_UNTIL jedes Zeichen für sich. Ergebnis in der Reihenfolge der Anführer.
+ * eine eigene Gruppe. Ab STACK_UNTIL gilt der kleinere Überdeckungs-Schwellwert. Ergebnis in der Reihenfolge der Anführer.
  */
 export function stackGroups(points: readonly StackPoint[], scale: number, px = stackThresholdPx(scale)): StackGroup[] {
   const sorted = [...points].sort((a, b) => a.prio - b.prio || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
-  if (scale >= STACK_UNTIL || px <= 0) return sorted.map((p) => ({ lead: p.key, keys: [p.key] }));
+  if (px <= 0) return sorted.map((p) => ({ lead: p.key, keys: [p.key] }));
   const r = px / scale; // Weltmaß
   const cell = (v: number) => Math.floor(v / r);
   const grid = new Map<string, { p: StackPoint; g: StackGroup }[]>();

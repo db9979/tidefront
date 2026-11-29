@@ -17,10 +17,14 @@ test("Stapel: nahe Zeichen bilden eine Gruppe, das wichtigste führt", () => {
   assert.deepEqual(g.find((x) => x.lead === "fern")!.keys, ["fern"]);
 });
 
-test("Stapel: bei hoher Zoomstufe wieder einzeln", () => {
+test("Stapel: bei hoher Zoomstufe nur noch, was sich wirklich überdeckt", () => {
   const pts = [pt("a", 0, 0), pt("b", 1, 1), pt("c", 2, 0)];
   assert.equal(stackGroups(pts, 0.6).length, 1);
-  assert.equal(stackGroups(pts, STACK_UNTIL).length, 3);
+  // Gleiche Stelle (Konvoi läuft aus dem Hafen aus): auch ganz nah herangezoomt ein Stapel – Zoomen trennt sie nie.
+  assert.equal(stackGroups(pts, STACK_UNTIL).length, 1);
+  assert.equal(stackGroups(pts, 4).length, 1);
+  // Nur nah beieinander (20 km = 36 px bei 1,8): einzeln.
+  assert.equal(stackGroups([pt("a", 0, 0), pt("b", 20, 0)], STACK_UNTIL).length, 2);
   // Näher heranzoomen trennt: 40 km Abstand sind bei 0,4 ein Stapel, bei 1,5 (60 px) nicht mehr.
   const two = [pt("a", 0, 0), pt("b", 40, 0)];
   assert.equal(stackGroups(two, 0.4).length, 1);

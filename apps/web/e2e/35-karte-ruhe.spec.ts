@@ -165,7 +165,7 @@ async function screenOf(page: Page, x: number, y: number): Promise<{ x: number; 
 /** Stapel mit dem Bündel der eigenen Konvois (Schlüssel: kleinste ID). */
 const bundleOf = (pr: { stacks: StackProbe[] }, ids: number[]) => pr.stacks.find((g) => g.keys.includes(`konvoi:${Math.min(...ids)}`));
 
-test("Ruhige Karte: Nest mit Verbänden als Stapel, Konvois gebündelt, nah wieder einzeln", async ({ page, player, seed }) => {
+test("Ruhige Karte: Nest mit Verbänden als Stapel, Konvois gebündelt, nah nur echte Überdeckung", async ({ page, player, seed }) => {
   test.slow();
   const s = await scene(seed.sql, player);
   try {
@@ -215,11 +215,17 @@ test("Ruhige Karte: Nest mit Verbänden als Stapel, Konvois gebündelt, nah wied
     await expect(page.getByText(/Feld \d+\/\d+/).first()).toBeVisible();
     await page.locator("main").getByRole("button", { name: "Schließen", exact: true }).click();
 
-    // Nah herangezoomt: wieder einzeln.
+    // Nah herangezoomt: gestapelt bleibt nur, was sich wirklich überdeckt (unter 20 px vom Anführer), der Rest einzeln.
     await view(page, s.nest, 2.2);
-    await expect.poll(async () => (await probe(page)).stacks.filter((g) => g.keys.includes(nestKey)).length, { timeout: 10_000 }).toBe(0);
+    await page.waitForTimeout(1500);
     pr = await probe(page);
-    for (const k of s.missions) expect(pr.ships.find((x) => x.key === k * 2)?.visible, `Verband ${k} einzeln`).toBe(true);
+    const near = pr.stacks.find((g) => g.keys.includes(nestKey));
+    for (const k of s.missions) {
+      const ship = pr.ships.find((x) => x.key === k * 2)!;
+      const inStack = !!near?.keys.includes(`verband:${k * 2}`);
+      if (inStack) expect(Math.hypot(ship.x - near!.x, ship.y - near!.y) * 2.2, `Verband ${k} überdeckt den Anführer`).toBeLessThan(20);
+      else expect(ship.visible, `Verband ${k} einzeln`).toBe(true);
+    }
   } finally {
     await cleanup(seed.sql, player, s);
   }
