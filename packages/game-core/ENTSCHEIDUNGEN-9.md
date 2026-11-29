@@ -1,6 +1,7 @@
 # game-core – Entscheidungen, Teil 9
 
 Fortsetzung von `ENTSCHEIDUNGEN-8.md` (fast voll). Verbindlich bleibt `docs/REGELN.md`. Neue Abschnitte bitte hier anhängen.
+
 ## Kartenlinien am Hafenzeichen (Routen-Anker)
 
 Befund: Seit Karte 2 (0.52.0) stehen Hafen- und Nestzeichen auf Küstenfeldern am Ufer (`markerXY`), Handelshäfen an
