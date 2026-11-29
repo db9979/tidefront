@@ -81,7 +81,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
       { icon: <VaneIcon pennant={false} />, text: "Windfahne (auf jedem zweiten Feld, weit herausgezoomt aus): Pfeil zeigt, wohin der Wind weht; je Strich stärker, zwei Striche ab 6 Bft (Schiffe langsamer, dann rot)" },
       { icon: <VaneIcon pennant />, text: "Wimpel an der Windfahne: Sturm ab 9 Bft" },
       { icon: <StormFlag />, text: "Sturmwimpel: Schiffe langsamer, Flugzeuge schwächer, am eigenen Hafen bleiben sie am Boden; rötlicher Ton: Schiffe gebremst" },
-      { icon: <Hatch d="M2 14 L14 2 M7 16 L16 7 M0 9 L9 0" color="var(--tf-art-luft)" />, text: "Wolken, Striche darunter: Regen; Wolken schwächen den Luftschlag" },
+      { icon: <Hatch d="M2 14 L14 2 M7 16 L16 7 M0 9 L9 0" color="var(--tf-art-luft)" />, text: "Wolken, blasse Striche darunter (auf den Feldern ohne Windfahne): Regen; Wolken schwächen den Luftschlag" },
       { icon: <Hatch d="M1 6 H4 M7 6 H10 M13 6 H16 M1 11 H4 M7 11 H10 M13 11 H16" color="var(--tf-art-see)" />, text: "Nebel: Aufklärung ungenau, Radar am eigenen Hafen kürzer" },
     ],
   },

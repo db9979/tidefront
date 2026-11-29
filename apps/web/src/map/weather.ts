@@ -12,7 +12,7 @@ import { stormShare, weatherAt, weatherFrontsAt, weatherSystemsAt, type Weather,
 import { COLS, HEX_SIZE_KM, ROWS, hexCenter, hexCenterXY, terrainAt } from "@tidefront/world";
 import { LOD_OVERVIEW, weatherAlpha } from "./lod.ts";
 import { INK, PAPER, SEE, SIEGEL } from "./symbols.ts";
-import { barbsOf, drawStormFlag, drawVane, isobars, toXY, vaneOnField, windDir, type MapSystem } from "./weather-geo.ts";
+import { barbsOf, drawStormFlag, drawVane, isobars, rainOnField, toXY, vaneOnField, windDir, type MapSystem } from "./weather-geo.ts";
 import { FRONT_COLOR, drawFront } from "./weather-fronts.ts"; // Kalt-, Warmfront, Okklusion
 
 /** Abtastung der Übersicht: jedes STEP-te Feld in beide Richtungen. */
@@ -34,6 +34,8 @@ const VANE_FROM = LOD_OVERVIEW + 0.07;
 /** Ruhige Karte: gewöhnliche Windfahnen dünn und blass, starker Wind (Schiffe gebremst) und Sturm kräftig in Siegelrot. */
 const VANE_CALM = { alpha: 0.4, width: 1 } as const;
 const VANE_STRONG = { alpha: 0.9, width: 1.7 } as const;
+/** Ruhige Karte: Regenschraffur „///“ blass wie gewöhnlicher Wind (Sturm bleibt mit Wimpel und roter Fläche deutlich). */
+const RAIN = { alpha: 0.35, width: 1 } as const;
 
 /** Nutzer wünscht weniger Bewegung: Überblendungen als harte Stufen. */
 function reducedMotion(): boolean {
@@ -193,15 +195,15 @@ export function buildWeatherLayer(wb: WeatherBalance): WeatherLayer {
     }
     lines.stroke({ color: INK, alpha: 0.3, ...HAIR });
 
-    // Regen unter dichten Wolken.
-    for (const { c, w } of samples) {
-      if (w.clouds < 0.72 || w.storm) continue;
+    // Regen unter dichten Wolken: blass, nur in den Zellen ohne Windfahne (Windfahnen: gerade Zellen).
+    samples.forEach(({ c, w }, i) => {
+      if (w.clouds < 0.72 || w.storm || i % 2 === 0) return;
       for (let k = -1; k <= 1; k++) {
         const x0 = c.x + k * half * 0.4;
         lines.moveTo(x0, c.y + half * 0.15).lineTo(x0 - half * 0.15, c.y + half * 0.55);
       }
-    }
-    lines.stroke({ color: SEE, alpha: 0.6, ...HAIR });
+    });
+    lines.stroke({ color: SEE, alpha: RAIN.alpha, ...HAIR });
 
     // Windfahnen nur über See (jede zweite Zelle, damit es ruhig bleibt; Anker ggf. aufs nächste Seefeld versetzt);
     // gewöhnlicher Wind blass, starker Wind und Sturm kräftig (eigener Strich).
@@ -268,11 +270,12 @@ export function buildWeatherLayer(wb: WeatherBalance): WeatherLayer {
       fieldLines.stroke({ color: strong ? SIEGEL : INK, width: st.width * px, alpha: st.alpha });
       fieldFill.fill({ color: strong ? SIEGEL : INK, alpha: st.alpha });
     }
+    // Ruhige Karte: Regenschraffur blass und nur auf den Feldern ohne Windfahne (versetztes Raster, kein Häufen).
     for (const f of list) {
-      if (f.w.clouds < 0.72 || f.w.storm) continue;
+      if (f.w.clouds < 0.72 || f.w.storm || !rainOnField(f.col, f.row)) continue;
       for (let k = -1; k <= 1; k++) fieldLines.moveTo(f.x + k * R * 0.3 + R * 0.08, f.y + R * 0.3).lineTo(f.x + k * R * 0.3 - R * 0.04, f.y + R * 0.6);
     }
-    fieldLines.stroke({ color: SEE, width: 1.5 * px, alpha: 0.8 });
+    fieldLines.stroke({ color: SEE, width: RAIN.width * px, alpha: RAIN.alpha });
     for (const f of list) {
       if (f.w.fog < wb.fogScoutFrom) continue;
       const rows = f.w.fog >= wb.fogScoutHeavy ? [-0.35, 0.05, 0.45] : [-0.35, 0.45];

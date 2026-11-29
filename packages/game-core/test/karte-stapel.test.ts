@@ -2,8 +2,8 @@
 // derselben Strecke.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { vaneOnField } from "../../../apps/web/src/map/weather-geo.ts";
-import { STACK_UNTIL, convoyBundles, stackChipText, stackGroups, stackThresholdPx, type BundleConvoy, type StackPoint } from "../../../apps/web/src/map/stack.ts";
+import { rainOnField, vaneOnField } from "../../../apps/web/src/map/weather-geo.ts";
+import { CHIP_SIDES, STACK_UNTIL, chipSide, convoyBundles, stackChipText, stackGroups, stackThresholdPx, type BundleConvoy, type StackPoint } from "../../../apps/web/src/map/stack.ts";
 
 const pt = (key: string, x: number, y: number, prio = 5, keep = false): StackPoint => ({ key, x, y, prio, keep });
 
@@ -97,4 +97,19 @@ test("Windfahnen: jedes zweite Feld, festes Raster ohne Nachbarn in derselben Re
     assert.equal(vaneOnField(col + 2, row), true);
   }
   assert.equal(on, 200);
+});
+
+test("Regen: auf den Feldern ohne Windfahne (versetztes Raster)", () => {
+  for (let row = 0; row < 10; row++) for (let col = 0; col < 10; col++) assert.notEqual(rainOnField(col, row), vaneOnField(col, row));
+});
+
+test("Chip weicht aus: frei rechts oben, sonst die nächste freie Seite", () => {
+  assert.deepEqual(chipSide([], 8, 8), CHIP_SIDES[0]);
+  // Eigener Hafen rechts oben neben dem Zeichen: Chip nach links oben.
+  assert.deepEqual(chipSide([{ x0: 2, y0: -30, x1: 40, y1: 0 }], 8, 8), [-12, -11]);
+  // Oben alles belegt (Namensschild darüber): unten rechts.
+  assert.deepEqual(chipSide([{ x0: -60, y0: -40, x1: 60, y1: -1 }], 8, 8), [12, 11]);
+  // Ringsum belegt: kleinste Überdeckung.
+  const s = chipSide([{ x0: -100, y0: -100, x1: 100, y1: 100 }], 8, 8);
+  assert.ok(CHIP_SIDES.includes(s));
 });

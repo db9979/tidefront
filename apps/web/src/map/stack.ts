@@ -118,6 +118,31 @@ export function convoyBundles(list: readonly BundleConvoy[], now: number): Convo
   });
 }
 
+/** Rechteck am Bildschirm (Pixel, relativ zum Anführer). */
+export interface Rect { x0: number; y0: number; x1: number; y1: number }
+
+/** Lagen des Stapel-Chips (Mitte, Pixel relativ zum Zeichen): rechts oben zuerst, dann links oben, unten, seitlich. */
+export const CHIP_SIDES: readonly (readonly [number, number])[] = [[12, -11], [-12, -11], [12, 11], [-12, 11], [20, 0], [-20, 0]];
+
+/**
+ * Lage des Chips: die erste Seite, deren Rechteck (halbe Breite `hw`, halbe Höhe `hh`) kein Nachbarzeichen bzw.
+ * Namensschild (`obstacles`) überdeckt; sonst die mit der kleinsten Überdeckung.
+ */
+export function chipSide(obstacles: readonly Rect[], hw: number, hh: number): readonly [number, number] {
+  let best: { s: readonly [number, number]; a: number } | null = null;
+  for (const s of CHIP_SIDES) {
+    let a = 0;
+    for (const o of obstacles) {
+      const w = Math.min(s[0] + hw, o.x1) - Math.max(s[0] - hw, o.x0);
+      const h = Math.min(s[1] + hh, o.y1) - Math.max(s[1] - hh, o.y0);
+      if (w > 0 && h > 0) a += w * h;
+    }
+    if (a === 0) return s;
+    if (!best || a < best.a) best = { s, a };
+  }
+  return best!.s;
+}
+
 /** Text des Chips: Bündel gleicher Konvois „×n“, gemischter Stapel nur die Zahl. */
 export function stackChipText(count: number, onlyConvoys: boolean): string {
   return onlyConvoys ? `×${count}` : String(count);

@@ -148,3 +148,21 @@ Liste → Infoblatt, nah wieder einzeln, Schalter aus; mit `TF_RUHE_SHOTS` Bilds
 
 Bewusst nicht: Auffächern der Zeichen auf der Karte (stattdessen Auswahlliste, barrierearm und testbar); Bündel über
 verschiedene Strecken; Linien von Weltereignissen und Feldzonen unverändert.
+
+### Nachtrag: Regen, Hafennamen, Chip-Lage (Nutzerentscheid nach Durchsicht der Fotos)
+
+- Bestätigt: Schalter „Alle Reichweiten“ für alle anfangs aus; Satellitenstreifen immer sichtbar; Stapel-Tipp als Liste.
+- **Regenschraffur „///“ dezent** (`weather.ts`, `weather-geo.ts rainOnField`): blass wie gewöhnlicher Wind (1 px,
+  Deckkraft 0,35) und nur auf den Feldern ohne Windfahne (`rainOnField` = nicht `vaneOnField`, versetztes Raster: Wind
+  und Regen nie auf demselben Feld); in der Übersicht nur in den Zellen ohne Windfahne. Sturm bleibt deutlich (Wimpel,
+  rote Fläche und Rand).
+- **Hafennamen weichen aus** (`lod.ts`, Feld `solid`): Hafenzeichen (Handelshäfen, fremde Häfen, auch ihre
+  Übersichtspunkte) belegen in der Kollisionsprüfung zuerst Platz, ohne selbst ausgeblendet zu werden. Namensschilder,
+  die ein fremdes Hafenzeichen überdecken, spiegeln nach oben oder werden ausgeblendet; das eigene Namensschild
+  (immer sichtbar) spiegelt nach oben, wenn dort frei ist. Schild und Zeichen desselben Hafens stören sich nicht.
+- **Stapel-Chip weicht aus** (`stack.ts chipSide`, `stack-layer.ts`): Der Chip sitzt rechts oben; überdeckt er dort ein
+  sichtbares Nachbarzeichen, ein Namensschild (auch das eigene Hafenschild) oder ein Handelshafenzeichen, nimmt er die
+  erste freie Seite (links oben, unten rechts/links, seitlich), sonst die mit der kleinsten Überdeckung. Gerechnet in
+  `compute()` (Zoom-/Datenänderung, höchstens einmal je Sekunde), nicht je Takt.
+- Tests: `karte-stapel.test.ts` (Regenraster, chipSide), E2E `35-karte-ruhe` „Hafen neben einem Handelshafen –
+  Namensschilder überlappen nicht“ (Bildschirmrechtecke der sichtbaren Schilder bei drei Zoomstufen).

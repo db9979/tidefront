@@ -116,6 +116,11 @@ export function vaneOnField(col: number, row: number): boolean {
   return (col + row) % 2 === 0;
 }
 
+/** Regenschraffur auf den übrigen Feldern (versetzt zum Windraster): Wind und Regen nie auf demselben Feld. */
+export function rainOnField(col: number, row: number): boolean {
+  return !vaneOnField(col, row);
+}
+
 export function barbsOf(wind: number, wb: WeatherBalance): { half: number; full: number; pennant: number } {
   if (wind >= wb.stormFrom) return { half: 0, full: wind >= wb.stormFrom + 0.1 ? 1 : 0, pennant: 1 };
   if (wind >= (wb.shipSlowFrom + wb.stormFrom) / 2) return { half: 0, full: 3, pennant: 0 };

@@ -120,7 +120,22 @@ test.describe("Bildschirmfotos 390 px", () => {
           await page.waitForTimeout(1500);
           await page.screenshot({ path: `${DIR}/${SHOTS}-${theme}-auswahl.png` });
         }
+        // Hafen direkt neben einem Handelshafen: Namensschilder weichen aus, Chip verdeckt den Hafen nicht.
+        const taken = await busy(seed.sql);
+        let spot: Hex | null = null;
+        for (let dr = -1; dr <= 1 && !spot; dr++) for (let dc = -1; dc <= 1 && !spot; dc++) {
+          const h = { col: port.col + dc, row: port.row + dr };
+          if ((dc || dr) && terrainAt(h.col, h.row) === "coast" && !taken.has(`${h.col},${h.row}`) && !isTradePortHex(h.col, h.row)) spot = h;
+        }
+        if (spot) {
+          await seed.sql`update base set col = ${spot.col}, row = ${spot.row} where id = ${player.baseId}`;
+          await page.goto("/?tab=karte");
+          await view(page, spot, 0.8);
+          await view(page, spot, 0.8); // nach dem Zentrieren der Karte auf den Hafen erneut
+          await page.screenshot({ path: `${DIR}/${SHOTS}-${theme}-handelshafen.png` });
+        }
       } finally {
+        await seed.sql`update base set col = ${player.col}, row = ${player.row} where id = ${player.baseId}`;
         await cleanup(seed.sql, player, s);
       }
     });
@@ -216,4 +231,44 @@ test("Ruhige Karte: Schalter „Alle Reichweiten“ standardmäßig aus", async 
   await page.getByTestId("map-ebenen").click();
   const sw = page.getByRole("switch", { name: "Alle Reichweiten (sonst nur Auswahl)" });
   if (await sw.count()) await expect(sw).toHaveAttribute("aria-checked", "false");
+});
+
+test("Ruhige Karte: Hafen neben einem Handelshafen – Namensschilder überlappen nicht, eigenes bleibt sichtbar", async ({ page, player, seed }) => {
+  const port = nearestTradePortBySea(player);
+  const taken = await busy(seed.sql);
+  let spot: Hex | null = null;
+  for (let dr = -1; dr <= 1 && !spot; dr++) for (let dc = -1; dc <= 1 && !spot; dc++) {
+    const h = { col: port.col + dc, row: port.row + dr };
+    if ((dc || dr) && terrainAt(h.col, h.row) === "coast" && !taken.has(`${h.col},${h.row}`) && !isTradePortHex(h.col, h.row)) spot = h;
+  }
+  test.skip(!spot, "kein freies Küstenfeld neben dem Handelshafen");
+  const [b] = await seed.sql`select name from base where id = ${player.baseId}`;
+  await seed.sql`update base set col = ${spot!.col}, row = ${spot!.row} where id = ${player.baseId}`;
+  try {
+    await page.goto("/?tab=karte");
+    for (const scale of [0.6, 0.9, 1.3]) {
+      await view(page, spot!, scale);
+      const tags = await page.evaluate((own) => {
+        type Node = { children?: Node[]; text?: string; parent: Node; visible: boolean; alpha: number; getBounds: () => { x: number; y: number; width: number; height: number } };
+        const app = (window as unknown as { __tfMapApp: { stage: Node } }).__tfMapApp;
+        const out: { text: string; x0: number; y0: number; x1: number; y1: number }[] = [];
+        const shown = (n: Node | null): boolean => !n || (n.visible && n.alpha > 0.05 && shown(n.parent));
+        const walk = (n: Node) => {
+          if (typeof n.text === "string" && /^[A-ZÄÖÜ0-9 ]{4,}$/.test(n.text) && n.parent && shown(n.parent)) {
+            const r = n.parent.getBounds();
+            if (r.width > 0 && r.width < 400) out.push({ text: n.text, x0: r.x, y0: r.y, x1: r.x + r.width, y1: r.y + r.height });
+          }
+          for (const c of n.children ?? []) walk(c);
+        };
+        walk(app.stage);
+        return { own: out.find((t) => t.text === own.toUpperCase()) ?? null, all: out };
+      }, b.name as string);
+      expect(tags.own, `eigenes Namensschild sichtbar (${scale})`).toBeTruthy();
+      const o = tags.own!;
+      const hit = tags.all.filter((t) => t !== o && t.text !== o.text && t.x0 < o.x1 - 1 && t.x1 > o.x0 + 1 && t.y0 < o.y1 - 1 && t.y1 > o.y0 + 1);
+      expect(hit.map((t) => t.text), `kein Schild über dem eigenen (${scale})`).toEqual([]);
+    }
+  } finally {
+    await seed.sql`update base set col = ${player.col}, row = ${player.row} where id = ${player.baseId}`;
+  }
 });

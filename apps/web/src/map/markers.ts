@@ -58,8 +58,8 @@ export function buildMarkers(s: Scene, data: MapData): StackEntity[] {
     }
     const e = unit(`hafen:${b.id}`, STACK_PRIO.base, `Hafen ${b.name} · ${b.owner}`, b.col, b.row);
     // Übersicht: Punkt in der Farbe des Verhältnisses; Kriegsgegner etwas größer.
-    add(dotSymbol(RELATION_COLOR[rel], rel === "krieg" ? 3.6 : 3, 0.95), b.col, b.row, { max: LOD_OVERVIEW, fixed: true }, e);
-    add(otherBaseSymbol(b.protection !== null, rel), b.col, b.row, { min: LOD_OVERVIEW }, e);
+    add(dotSymbol(RELATION_COLOR[rel], rel === "krieg" ? 3.6 : 3, 0.95), b.col, b.row, { max: LOD_OVERVIEW, fixed: true, solid: true }, e);
+    add(otherBaseSymbol(b.protection !== null, rel), b.col, b.row, { min: LOD_OVERVIEW, solid: true }, e); // Schilder weichen aus
     if ((b as { jammer?: boolean }).jammer) add(jammerMark(), b.col, b.row, { min: LOD_OVERVIEW }, e); // Stufe 3: Störsender erkannt
     add(tag, b.col, b.row, { min: LOD_NAMES, fixed: true, prio: PRIO.base }, e);
   }

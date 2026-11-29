@@ -108,7 +108,7 @@ export interface Scene {
 /** Sichtbarkeit und Größe aller Zeichen bei Zoom- oder Datenänderung neu bestimmen (zuerst die Stapel). */
 function relayout(s: Scene): void {
   const sc = s.world.scale.x;
-  s.stacks.compute([...s.ents.markers, ...s.ents.events, ...s.ents.ships], sc);
+  s.stacks.compute([...s.ents.markers, ...s.ents.events, ...s.ents.ships], sc, s.pinnedStatic);
   layout([s.pinnedStatic, s.pinnedMarkers], sc);
   s.stacks.place(sc);
 }
@@ -209,8 +209,8 @@ export function HexMap(props: HexMapProps) {
             pinnedStatic.push({ obj, ...pin });
           };
           // Übersicht: kleiner Ring; danach Ankerzeichen, Name erst näher und nur ohne Überlappung
-          at(dotSymbol(INK, 2.6, 0.8, true), { max: LOD_OVERVIEW, fixed: true });
-          at(portSymbol(), { min: LOD_OVERVIEW });
+          at(dotSymbol(INK, 2.6, 0.8, true), { max: LOD_OVERVIEW, fixed: true, solid: true }); // solid: Schilder weichen aus
+          at(portSymbol(), { min: LOD_OVERVIEW, solid: true });
           at(nameTag(name, INK, 11), { min: LOD_NAMES, fixed: true, prio: PRIO.port });
         }
         app.stage.addChild(graticule.labels);
@@ -277,7 +277,7 @@ export function HexMap(props: HexMapProps) {
               // Ruhige Karte: Stapel höchstens einmal je Sekunde neu (bewegte Verbände); nur bei Änderung neu layouten.
               lastStack = now;
               s.ents.ships = shipEntities(s, live.current.missions, live.current.focus);
-              if (s.stacks.compute([...s.ents.markers, ...s.ents.events, ...s.ents.ships], sc)) {
+              if (s.stacks.compute([...s.ents.markers, ...s.ents.events, ...s.ents.ships], sc, s.pinnedStatic)) {
                 layout([s.pinnedStatic, s.pinnedMarkers], sc);
                 fading = true;
               }
