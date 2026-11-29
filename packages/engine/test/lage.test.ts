@@ -104,6 +104,25 @@ test("Feldertrag nennt das Rohstofffeld als Herkunft, nicht einen Handelshafen",
   assert.doesNotMatch(r.sub ?? "", /Handelshafen/);
 });
 
+test("Felderträge desselben Felds stehen gebündelt: eine Zeile unter Unterwegs, nur die nächste unter Als Nächstes", async () => {
+  const a = await newPlayer("Feldbuendel", coastByPort(150, 600));
+  const ids: number[] = [];
+  for (let i = 0; i < 3; i++) {
+    const d = await buyStahl(a.playerId, 100 + i * 50);
+    await db.update(tables.convoy).set({ kind: "feld", fromCol: 21, fromRow: 30, arriveAt: new Date(Date.now() + (i + 1) * 3_600_000) }).where(eq(tables.convoy.deliveryId, d.id));
+    const [cv] = await db.select({ id: tables.convoy.id }).from(tables.convoy).where(eq(tables.convoy.deliveryId, d.id));
+    ids.push(cv.id);
+  }
+  const v = await lageView(engine, a.playerId);
+  const ways = v.underway.filter((r) => r.key.startsWith("feld-weg:"));
+  assert.equal(ways.length, 1, "eine Zeile je Feld");
+  assert.match(ways[0].sub ?? "", /^von Rohstofffeld 21\/30 · 3 Lieferungen unterwegs, zusammen 450 Stahl/);
+  assert.match(ways[0].text, /^Feldertrag: 100 Stahl/, "nächste Lieferung zuerst");
+  const soonField = v.soon.filter((r) => /^Feldertrag trifft ein/.test(r.text));
+  assert.deepEqual(soonField.map((r) => r.key), [`konvoi:${ids[0]}`], "nur die nächste Lieferung");
+  assert.equal(v.underway.some((r) => ids.some((id) => r.key === `konvoi-weg:${id}`)), false);
+});
+
 test("lage.get bündelt Angriff, Bau, Ausbildung, Mission, Konvoi, Vertrag; brief zählt nur Dringendes", async () => {
   const a = await newPlayer("Lagechef", coastByPort(150, 600));
   const foe = await newPlayer("Angreifer", coastByPort(150, 1200));
