@@ -7,6 +7,9 @@ import { E2E } from "./env.ts";
 import { awayFromEdge, expect, expectNoHorizontalOverflow, tapHex, test, uniqueName } from "./fixtures.ts";
 import { setBuildings, setResources, setUnits } from "./game.ts";
 
+// Heimathafen mit freiem, erreichbarem Küstenfeld in der Nähe (fixtures.ts, spawnNear "nachbar"; sonst je nach Startplatz kein Ziel).
+test.use({ spawnNear: "nachbar" });
+
 test("Transport: Geleit-Empfehlung übernehmen setzt die Korvetten, der Konvoi fährt mit Geleit", async ({ page, player, seed }) => {
   test.slow();
   await setBuildings(seed.sql, player.baseId, { werft: 3, kommandozentrale: 5, hafenkommandantur: 4, lagerkomplex: 6 });

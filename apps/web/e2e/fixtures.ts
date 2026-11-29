@@ -7,7 +7,7 @@ import Valkey from "iovalkey";
 import { createDb } from "@tidefront/db";
 import { chooseBase, register, type Engine } from "@tidefront/engine";
 import { hexSteps } from "@tidefront/game-core";
-import { COLS, ROWS, hexAtLonLat, hexCenter, hexDistanceKm, hexIndex, nearestTradePort, terrainMap } from "@tidefront/world";
+import { COLS, ROWS, hexAtLonLat, hexCenter, hexDistanceKm, hexIndex, isCoast, nearestTradePort, seaRoute, terrainMap } from "@tidefront/world";
 import { E2E } from "./env.ts";
 import { foundingSpot } from "./game.ts";
 
@@ -68,7 +68,8 @@ const SPOTS: [number, number][] = [
 let spot = 0;
 
 /** "founding": wie "spot", aber nur Hafenlagen, neben denen noch ein freies Gründungsfeld liegt (Außenposten, Radarposten, Seekabel). */
-export type SpawnNear = "spot" | "nest" | "field" | "founding";
+/** "nachbar": wie "spot", aber mit einem freien Küstenfeld in 170–260 km, per Schiff erreichbar (Zielhafen eines zweiten Spielers). */
+export type SpawnNear = "spot" | "nest" | "field" | "founding" | "nachbar";
 
 /** Abseits des Kartenrands (dort lässt sich die Karte nicht weit genug verschieben, um ein Feld frei anzutippen). */
 export function awayFromEdge(h: { col: number; row: number }): boolean {
@@ -117,6 +118,7 @@ async function claimSpawn(seed: Seed, playerId: number, name: string, near: Spaw
     for (const pt of points) {
       for (const h of (await freeCoastNear(q, pt.lon, pt.lat)).filter(free).slice(0, 40)) {
         if (near === "founding" && !(await foundingSpot(q, h).then(() => true, () => false))) continue;
+        if (near === "nachbar" && !(await neighborCoast(q, h))) continue;
         const res = await chooseBase(seed.engine, playerId, `e2e-${name}-${h.col}-${h.row}`, {
           col: h.col, row: h.row, name: `Hafen ${name.slice(4)}`, nightShieldStartHour: null, tzOffsetMinutes: E2E.tzOffsetMinutes,
         });
@@ -134,6 +136,20 @@ async function claimSpawn(seed: Seed, playerId: number, name: string, near: Spaw
     }
     throw new Error(`kein freies Küstenfeld gefunden (${near}, ${homes.length} laufende Tests)`);
   }) as Promise<{ home: { col: number; row: number }; nest: { id: number; col: number; row: number } | null; reservations: number[] }>;
+}
+
+/** Freies Küstenfeld 170–260 km von `h`, abseits des Kartenrands und der Handelshäfen, per Seeweg ganz erreichbar? */
+async function neighborCoast(sql: Sql, h: { col: number; row: number }): Promise<boolean> {
+  const taken = new Set((await sql`select col, row from base union all select col, row from nest union all select col, row from resource_field`).map((r) => `${r.col},${r.row}`));
+  const t = terrainMap();
+  for (let row = Math.max(0, h.row - 6); row <= Math.min(ROWS - 1, h.row + 6); row++) for (let col = Math.max(0, h.col - 6); col <= Math.min(COLS - 1, h.col + 6); col++) {
+    const c = { col, row };
+    if (t[hexIndex(col, row)] !== "coast" || !isCoast(col, row) || taken.has(`${col},${row}`) || !awayFromEdge(c)) continue;
+    const d = hexDistanceKm(h, c);
+    if (d < 170 || d > 260 || nearestTradePort(c).distanceKm < 1) continue;
+    if (!seaRoute(h, c).partial) return true;
+  }
+  return false;
 }
 
 function shuffle<T>(a: T[]): T[] {

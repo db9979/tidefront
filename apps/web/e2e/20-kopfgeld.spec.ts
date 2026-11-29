@@ -6,6 +6,9 @@ import { E2E } from "./env.ts";
 import { awayFromEdge, expect, expectNoHorizontalOverflow, tapHex, test, uniqueName } from "./fixtures.ts";
 import { setUnits, updateState } from "./game.ts";
 
+// Heimathafen mit freiem, erreichbarem Küstenfeld in der Nähe (fixtures.ts, spawnNear "nachbar"; sonst je nach Startplatz kein Ziel).
+test.use({ spawnNear: "nachbar" });
+
 test("Kopfgeld auf die Spitze: Rangliste, Kartenblatt und Missionsplanung", async ({ page, player, seed }) => {
   // Zielspieler in der Nähe, mit großer Flotte klar auf Rang 1, ohne Anfängerschutz.
   const taken = new Set((await seed.sql`select col, row from base union all select col, row from nest union all select col, row from resource_field`).map((r) => `${r.col},${r.row}`));
