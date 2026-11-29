@@ -2,6 +2,11 @@
 
 Änderungen an TIDEFRONT, neueste zuerst. Die Version steht im Handbuch unten und auf dem Anmeldebildschirm.
 
+## 0.56.0 – 29.11.2026
+
+- Meldungen zu deinen Rohstofffeldern (Kartell im Anmarsch, Angriff erkannt, Kampfergebnis) nennen jetzt die Lage, z. B. „Feld 34/12, 180 km nordöstlich von Nordhafen“.
+- „Auf der Karte zeigen“ in Systemmeldungen mit Feldangabe; die Push-Nachricht zu einem Feldangriff öffnet die Karte direkt auf dem Feld.
+
 ## 0.55.0 – 29.11.2026
 
 - Verlässlichere Prüfung vor jeder Version: Die automatischen Tests laufen mit steuerbarer Uhr, festem Testwetter und festen Zufallswerten, und jeder Test bekommt einen eigenen Startplatz. Fehlalarme um Mitternacht, bei echtem Wetter oder unter Last fallen weg. Am Spiel selbst ändert sich nichts.
