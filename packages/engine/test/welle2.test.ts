@@ -4,6 +4,7 @@
 // Nutzungszähler, Schrittdauer, Admin-Karten, Börse und Tagesbefehle der KI über einen echten Zug.
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
+import { localTimeMs } from "./zone.ts";
 import { eq, sql } from "drizzle-orm";
 import { createDb, migrateDb, tables } from "@tidefront/db";
 import { nestDefenders, type BaseState } from "@tidefront/game-core";
@@ -151,7 +152,8 @@ after(async () => {
 });
 
 test("Tagesschnappschuss: eine Zeile je Hafen und Tag, Taler im Heimathafen; Nutzungszähler je abgeschlossenem Tag", async () => {
-  const now = Date.now();
+  // Fester Zeitpunkt heute 12 Uhr Spielzeit: „einmal je Tag“ (now + 1 min) darf nicht über Mitternacht fallen (ENTSCHEIDUNGEN-9).
+  const now = localTimeMs(12);
   const n = await snapshotBases(db, now);
   const bases = await db.select({ id: tables.base.id }).from(tables.base);
   assert.equal(n, bases.length);
@@ -176,7 +178,7 @@ test("Tagesschnappschuss: eine Zeile je Hafen und Tag, Taler im Heimathafen; Nut
 });
 
 test("Schrittdauer: aufaddiert je Tag und Schritt; Admin-Karten Rohstoffbilanz, Zuflüsse, Welt & Worker, Nutzung", async () => {
-  const now = Date.now();
+  const now = localTimeMs(12); // derselbe Spieltag wie der Schnappschuss oben
   const st = new StepStats();
   st.record(dayKey(now), "audit", 10);
   st.record(dayKey(now), "audit", 3000);

@@ -167,6 +167,9 @@ der Testumgebung.
   einträge bekamen ihren Zeitstempel von der Datenbankuhr (Docker-VM), die Leser (`buildSummary`, `lageSince`) filtern bis
   `Date.now()` der Prozessuhr – geht die Datenbank vor, fällt ein eben geschriebener Eintrag aus dem Fenster.
   `recordSummaryEntry` schreibt `created_at` jetzt aus der Prozessuhr (dieselbe Uhr wie die Leser; für Spieler gleich).
+- **Lauf mit Uhr 23:55** fand zwei echte Mitternachtsabhängigkeiten in `welle2.test.ts` (Tagesschnappschuss „einmal je
+  Tag“ mit `now + 1 min`, Admin-Bilanz mit dem Tag des Schnappschusses): beide rechnen jetzt mit heute 12 Uhr Spielzeit
+  (`localTimeMs(12)`) statt `Date.now()`.
 - **Caches**: `MAP_CACHE_MS=0`, `ADMIN_CACHE_MS=0` waren im Stack schon gesetzt; nichts weiter nötig.
 - Keine Wiederholungen (`retries: 0` bleibt), keine Prüfung abgeschwächt; zwei `test.skip` wegen echten Wetters sind
   jetzt harte Erwartungen (22-nester, 31-weltpolitik2).
