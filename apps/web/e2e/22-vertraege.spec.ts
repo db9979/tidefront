@@ -14,6 +14,8 @@ test("Verträge: Angebot der Reederei annehmen, Liste mit Status, Kündigung", a
   const { playerId: botId, name } = bot as { playerId: number; name: string };
   try {
     await seed.sql`update player set bot_state = jsonb_set(bot_state, '{nextActAt}', '99999999999999'::jsonb) where id = ${botId}`;
+    // „Du lieferst“: die KI zahlt in Treuhand – ohne Taler wäre ihr Kontingent 0 (H-7).
+    await seed.sql`update player set trader = jsonb_set(trader, '{credits}', '100000'::jsonb) where id = ${botId}`;
     const [kb] = await seed.sql`select id from base where player_id = ${botId}`;
     await updateState(seed.sql, kb.id as number, (s) => {
       s.buildings.lagerkomplex = 8;

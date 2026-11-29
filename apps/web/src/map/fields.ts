@@ -101,11 +101,12 @@ export function buildFieldLayer(fields: MapField[], linkKm: number): { root: Con
     const label = `Rohstofffeld: ${FIELD_TEXT[f.kind] ?? "Elektronik-Wrack"} (Stufe ${f.tier})`;
     const threats = f.threats ?? [];
     const hex = () => ({ col: f.col, row: f.row });
-    // Bedrohtes Feld führt seinen Stapel (wie ein Weltereignis), damit Ring und Schild nie darunter verschwinden.
+    // Bedrohtes Feld führt seinen Stapel (wie ein Weltereignis). Der Warnring hängt an keinem Stapel: führt ein eigenes
+    // Zeichen (z. B. die Besatzung am Feld) den Stapel, bliebe er sonst unsichtbar. Das Schild reiht sich ein (Liste: „Bedrohung: …“).
     const ent = stackEntity(`feld:${f.id}`, threats.length > 0 ? STACK_PRIO.event : STACK_PRIO.field,
       [{ label, hex }, ...threats.map((t) => ({ label: `Bedrohung: ${threatText(t)}`, hex }))]);
     pinned.push(attachPin(ent, { obj: s, min: 0.08 }));
-    for (const t of threatPins(threats, p, zones)) { root.addChild(t.obj); pinned.push(attachPin(ent, t)); }
+    for (const t of threatPins(threats, p, zones)) { root.addChild(t.obj); pinned.push(t.obj.label === "feld-bedrohung" ? t : attachPin(ent, t)); }
   }
   return { root, pinned };
 }
