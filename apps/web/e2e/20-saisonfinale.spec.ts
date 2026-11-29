@@ -8,8 +8,9 @@ import { setBuildings, setResources, setUnits } from "./game.ts";
 /** Seefeld 120–300 km vom Hafen (Sammelpunkt in Sichtweite). */
 function seaNear(h: { col: number; row: number }): { col: number; row: number } {
   let best: { col: number; row: number; d: number } | null = null;
-  for (let row = Math.max(8, h.row - 5); row <= Math.min(ROWS - 9, h.row + 5); row++) {
-    for (let col = Math.max(8, h.col - 5); col <= Math.min(COLS - 9, h.col + 5); col++) {
+  // Weites Fenster: die reservierten Startplätze liegen auch am Kartenrand oder tief in einer Bucht.
+  for (let row = Math.max(2, h.row - 12); row <= Math.min(ROWS - 3, h.row + 12); row++) {
+    for (let col = Math.max(2, h.col - 12); col <= Math.min(COLS - 3, h.col + 12); col++) {
       if (terrainAt(col, row) !== "sea") continue;
       const d = hexDistanceKm(h, { col, row });
       if (d >= 120 && d <= 300 && (!best || d < best.d)) best = { col, row, d };
