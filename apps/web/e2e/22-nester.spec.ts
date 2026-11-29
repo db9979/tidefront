@@ -71,8 +71,8 @@ test("Aufklärung auf Sicht: Drohne kehrt 200 km vor dem Ziel um, Lagebild genau
   await setResources(seed.sql, player.baseId, { treibstoff: 5000 });
   const spot = freeAround(player, 330, 430, await taken(seed.sql));
   test.skip(!spot, "kein freies Feld in 330–430 km");
-  // Echtes Wetter: Bei Sturm am Hafen starten reine Luftmissionen nicht (Regel, kein Fehler) – dann nichts zu prüfen.
-  test.skip(weatherAt(hexCenter(player.col, player.row), Date.now(), balance.weather!).storm, "Sturm am Heimathafen: Drohnen starten nicht");
+  // Bei Sturm am Hafen starten reine Luftmissionen nicht (Regel); das Testwetter ist ruhig (env.ts, TF_TEST_WEATHER).
+  expect(weatherAt(hexCenter(player.col, player.row), Date.now(), balance.weather!).storm, "Testwetter: kein Sturm am Heimathafen").toBe(false);
   const [n] = await seed.sql`insert into nest (col, row, level) values (${spot!.col}, ${spot!.row}, 3) returning id`;
   try {
     await openMapAt(page, player, spot!);

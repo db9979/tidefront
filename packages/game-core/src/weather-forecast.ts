@@ -107,7 +107,7 @@ function errorNoise(wb: WeatherBalance, issued: number, k: number, point: GeoPoi
 export function forecastWeatherAt(point: GeoPoint, ms: number, nowMs: number, wb: WeatherBalance, factor = 1): Weather {
   const leadH = (ms - nowMs) / HOUR_MS;
   const s = forecastSpread(leadH, wb, factor);
-  if (!wb.forecast || leadH <= 0 || factor <= 0) return weatherAt(point, ms, wb);
+  if (!wb.forecast || wb.fixed || leadH <= 0 || factor <= 0) return weatherAt(point, ms, wb); // Testwetter: exakt
   const issued = forecastIssuedAt(nowMs, wb);
   const shifted = weatherAt(point, ms + errorNoise(wb, issued, 1, point, ms) * s.shiftH * HOUR_MS, wb);
   const wind = clamp01(shifted.wind * (1 + errorNoise(wb, issued, 2, point, ms) * s.wind));
@@ -122,6 +122,11 @@ export function forecastWeatherAt(point: GeoPoint, ms: number, nowMs: number, wb
  * Der tatsächliche Wert liegt bei 0,8 in etwa 4 von 5 Fällen darin (Simulation: 79–89 %, mit dem Vorlauf steigend).
  */
 export function forecastRange(point: GeoPoint, ms: number, nowMs: number, wb: WeatherBalance, factor = 1): ForecastRange {
+  if (wb.fixed) {
+    // Testwetter: bekannt, keine Spannbreite.
+    const w = weatherAt(point, ms, wb);
+    return { wind: [w.wind, w.wind], clouds: [w.clouds, w.clouds], fog: [w.fog, w.fog], stormPossible: w.storm, stormCertain: w.storm };
+  }
   const s = forecastSpread((ms - nowMs) / HOUR_MS, wb, factor * (wb.forecast?.bandShare ?? 1));
   const pts = s.shiftH > 0 ? [ms - s.shiftH * HOUR_MS, ms, ms + s.shiftH * HOUR_MS] : [ms];
   const ws = pts.map((t) => forecastWeatherAt(point, Math.max(nowMs, t), nowMs, wb, factor));

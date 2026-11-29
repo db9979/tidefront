@@ -1,11 +1,12 @@
 // Verwaltung → Statistik, Balance live (Welle 2): Rohstoffbilanz aus dem Tagesschnappschuss, Zuflüsse, Welt & Worker mit
 // Schrittdauer des Workers, Nutzung je System und Meilensteine mit Soll und Nenner.
 import { expect, expectNoHorizontalOverflow, test } from "./fixtures.ts";
+import { E2E } from "./env.ts";
 
 test("Verwaltung: Rohstoffbilanz, Zuflüsse, Welt & Worker, Nutzung je System, Meilensteine mit Soll", async ({ page, player, seed }) => {
   await seed.sql`update player set is_admin = true where id = ${player.id}`;
   // Ein langsamer Lauf eines erdachten Schritts (heute), damit die Schrittdauer sichtbar ist.
-  const day = new Intl.DateTimeFormat("en-CA", { timeZone: process.env.TZ && !process.env.TZ.startsWith(":") ? process.env.TZ : "Europe/Berlin" }).format(new Date());
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: E2E.timeZone }).format(new Date());
   await seed.sql`insert into worker_step_day (day, step, runs, total_ms, max_ms, slow, errors) values (${day}, 'e2e probe', 2, 2600, 2500, 1, 0)
     on conflict (day, step) do update set runs = 2, total_ms = 2600, max_ms = 2500, slow = 1`;
   // Tagesschnappschuss des eigenen Hafens (der Worker schreibt ihn nur in der ersten Wartungsrunde des Tages).

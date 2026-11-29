@@ -44,7 +44,24 @@ export interface WeatherBalance {
   fogScoutHeavy: number;
   /** Vorhersage (v1.18): Unsicherheit wächst mit dem Vorlauf (weather-forecast.ts); fehlt der Block, ist sie exakt. */
   forecast?: ForecastBalance;
+  /**
+   * Nur Testumgebung (nie in balance.json, nie in Produktion): festes Wetter überall und jederzeit statt des
+   * Wetterfelds (keine Systeme, keine Fronten, exakte Vorhersage). Gesetzt von engine/test-mode.ts; reist mit der
+   * Balance über meta in den Browser, damit Karte und Server dasselbe rechnen.
+   */
+  fixed?: FixedWeather;
 }
+
+/** Festes Testwetter (alle Größen 0–1); ohne daylight gilt das echte Tageslicht aus dem Sonnenstand. */
+export interface FixedWeather {
+  wind: number;
+  clouds: number;
+  fog: number;
+  daylight?: number;
+}
+
+/** „Ruhiges, klares Wetter“ der Testumgebung: schwacher Wind, kaum Wolken, kein Nebel, heller Tag. */
+export const CALM_CLEAR_WEATHER: Readonly<FixedWeather> = Object.freeze({ wind: 0.2, clouds: 0.1, fog: 0, daylight: 0.8 });
 
 /** Wetter an einem Ort zu einem Zeitpunkt; alle Größen 0–1. */
 export interface Weather {
@@ -296,6 +313,10 @@ function computeWeather(lat: number, lon: number, ms: number, wb: WeatherBalance
  * damit Fortschreibung, Vorhersage und Karte dieselben Felder nicht mehrfach rechnen.
  */
 export function weatherAt(point: GeoPoint, ms: number, wb: WeatherBalance): Weather {
+  if (wb.fixed) {
+    const f = wb.fixed;
+    return { wind: f.wind, clouds: f.clouds, fog: f.fog, daylight: f.daylight ?? daylightAt(point.lat, point.lon, ms), storm: f.wind >= stormFromAt(wb, ms) };
+  }
   const key = `${wb.seed},${Math.round(point.lat * 100)},${Math.round(point.lon * 100)},${Math.floor(ms / 60000)}${stormKey(ms)}`;
   const hit = cache.get(key);
   if (hit) return hit;
@@ -421,6 +442,7 @@ export function fogRadarFactor(fog: number, wb: WeatherBalance): number {
 
 /** Für die Kartendarstellung: aktive Tiefs (sign +1) und Hochs (−1) zur Zeit `ms` mit Mittelpunkt und wirksamer Stärke. */
 export function weatherSystemsAt(ms: number, wb: WeatherBalance): { lat: number; lon: number; radiusKm: number; sign: number; strength: number }[] {
+  if (wb.fixed) return []; // Testwetter: keine ziehenden Systeme
   const h = ms / 3600000;
   return activeSystems(h, wb).map(({ sys, env }) => {
     const age = h - sys.bornH;
@@ -435,6 +457,7 @@ export interface WeatherFront {
 }
 
 export function weatherFrontsAt(ms: number, wb: WeatherBalance, minStrength = 0.35): WeatherFront[] {
+  if (wb.fixed) return [];
   const h = ms / HOUR_MS;
   const out: WeatherFront[] = [];
   for (const { sys, env } of activeSystems(h, wb)) {

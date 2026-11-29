@@ -1,4 +1,5 @@
 export * from "./context.ts";
+export { applyTestMode, parseTestWeather, setTestWeather, testModeActive, testWeather } from "./test-mode.ts"; // Testumgebung: festes Wetter, fester Zufall (nie Produktion)
 export * from "./events.ts";
 export * from "./commands.ts";
 export * from "./views.ts";

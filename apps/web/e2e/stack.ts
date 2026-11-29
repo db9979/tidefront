@@ -38,12 +38,14 @@ const env = {
   ADMIN_NAMES: E2E.adminName,
   COOKIE_SECURE: "false",
   LOG_LEVEL: "warn",
-  TZ: "Europe/Berlin",
+  TZ: E2E.timeZone, // steuerbare Uhr (env.ts); TF_TEST_MODE/TF_TEST_WEATHER kommen aus env.ts über process.env
   PUBLIC_URL: E2E.webUrl,
   // Tests legen Häfen direkt über die Engine an (ohne Live-Meldung) – der 5-s-Kartenzwischenspeicher würde sie verbergen.
   MAP_CACHE_MS: "0",
   ADMIN_CACHE_MS: "0", // Verwaltung → Balance live: Tests tragen Schnappschüsse direkt ein
 };
+
+console.log(`[stack] Testumgebung: Uhr ${new Intl.DateTimeFormat("de-DE", { timeZone: E2E.timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(Date.now())} (${E2E.timeZone}), Wetter ${process.env.TF_TEST_WEATHER}`);
 
 function run(name: string, cmd: string, args: string[], extra: Record<string, string> = {}, cwd = root) {
   const c = spawn(cmd, args, { cwd, env: { ...env, ...extra }, stdio: ["ignore", "pipe", "pipe"] });

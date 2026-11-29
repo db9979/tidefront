@@ -19,7 +19,7 @@ export default defineConfig({
     browserName: "chromium",
     baseURL: E2E.webUrl,
     locale: "de-DE",
-    timezoneId: "Europe/Berlin",
+    timezoneId: E2E.timeZone, // steuerbare Uhr (env.ts), dieselbe Zeitzone wie der Stack
     actionTimeout: 10_000,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",

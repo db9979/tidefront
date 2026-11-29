@@ -6,7 +6,8 @@ import postgres from "postgres";
 import Valkey from "iovalkey";
 import { createDb } from "@tidefront/db";
 import { chooseBase, register, type Engine } from "@tidefront/engine";
-import { COLS, ROWS, hexAtLonLat, hexCenter, hexCenterXY, hexDistanceKm, hexIndex, nearestTradePort, terrainMap } from "@tidefront/world";
+import { hexSteps } from "@tidefront/game-core";
+import { COLS, ROWS, hexAtLonLat, hexCenter, hexDistanceKm, hexIndex, nearestTradePort, terrainMap } from "@tidefront/world";
 import { E2E } from "./env.ts";
 import { foundingSpot } from "./game.ts";
 
@@ -26,6 +27,8 @@ export interface Player {
   baseId: number;
   col: number;
   row: number;
+  /** Bei spawnNear "nest": das für diesen Test reservierte Nest der Stufe 1 neben dem Heimathafen. */
+  nest: { id: number; col: number; row: number } | null;
 }
 
 /** Konsolenmeldungen, die kein Fehler der App sind (Grafiktreiber im kopflosen Chromium). */
@@ -72,22 +75,71 @@ export function awayFromEdge(h: { col: number; row: number }): boolean {
   return h.col >= 8 && h.col < COLS - 8 && h.row >= 8 && h.row < ROWS - 8;
 }
 
-/** Wunschort: Spot-Liste oder neben einem zufälligen, unbesiegten Nest bzw. freien Rohstofffeld der Stufe 1. */
-async function spawnPoint(sql: Sql, near: SpawnNear): Promise<[number, number]> {
-  if (near !== "spot") {
-    const rows = near === "nest"
-      ? await sql`select col, row from nest where level = 1 and defeated_at is null`
-      : await until(async () => {
-        const r = await sql`select col, row from resource_field where tier = 1 and player_id is null`;
+/** Mindestabstand (Feldschritte) zwischen den Heimathäfen gleichzeitig laufender Tests: Gründungsfelder (3–7 Schritte),
+ * Abstand zu fremden Häfen (4) und Spielraum – ein Test findet sein Umfeld so vor, wie er es angelegt hat. */
+export const SPAWN_ZONE_STEPS = 12;
+
+/**
+ * Heimathafen atomar wählen und reservieren (ENTSCHEIDUNGEN-9, „Testplätze reservieren statt suchen“): unter
+ * pg_advisory_xact_lock; der Hafen hält SPAWN_ZONE_STEPS Abstand zu den Häfen aller laufenden Tests, bei "nest" wird
+ * das Nest für diesen Test reserviert (kein anderer laufender Test bekommt es), bei "founding" liegt ein freies
+ * Gründungsfeld daneben. Reservierungen sind Missionszeilen ohne Spieler (Status e2e-reserviert, wie reserveField) und
+ * werden nach dem Test gelöscht.
+ */
+async function claimSpawn(seed: Seed, playerId: number, name: string, near: SpawnNear): Promise<{ home: { col: number; row: number }; nest: { id: number; col: number; row: number } | null; reservations: number[] }> {
+  return seed.sql.begin(async (tx) => {
+    const q = tx as unknown as Sql;
+    await tx`select pg_advisory_xact_lock(hashtext('e2e-spawn'))`;
+    const busy = (await tx`select target_kind, target_col, target_row from mission where status = 'e2e-reserviert' and type = 'e2e' and target_kind in ('spawn', 'nest')`)
+      .map((r) => ({ kind: r.target_kind as string, col: r.target_col as number, row: r.target_row as number }));
+    const homes = busy.filter((b) => b.kind === "spawn");
+    const free = (h: { col: number; row: number }) => homes.every((b) => hexSteps(b, h) >= SPAWN_ZONE_STEPS);
+    const points: { lon: number; lat: number; nest?: { id: number; col: number; row: number } }[] = [];
+    if (near === "nest") {
+      const nests = (await tx`select id, col, row from nest where level = 1 and defeated_at is null`)
+        .map((n) => ({ id: n.id as number, col: n.col as number, row: n.row as number }))
+        .filter((n) => awayFromEdge(n) && free(n) && !busy.some((b) => b.kind === "nest" && b.col === n.col && b.row === n.row));
+      for (const n of shuffle(nests).slice(0, 6)) { const c = hexCenter(n.col, n.row); points.push({ lon: c.lon, lat: c.lat, nest: n }); }
+    } else if (near === "field") {
+      const rows = await until(async () => {
+        const r = await q`select col, row from resource_field where tier = 1 and player_id is null`;
         return r.length > 0 ? r : null;
       }, "Rohstofffelder angelegt");
-    const inner = rows.filter((r) => awayFromEdge({ col: r.col as number, row: r.row as number }));
-    const n = inner[Math.floor(Math.random() * inner.length)];
-    const c = hexCenter(n.col as number, n.row as number);
-    return [c.lon, c.lat];
-  }
-  const spots = SPOTS.filter(([lon, lat]) => awayFromEdge(hexAtLonLat(lon, lat)));
-  return spots[(spot++ + Math.floor(Math.random() * spots.length)) % spots.length];
+      for (const f of shuffle(rows.map((r) => ({ col: r.col as number, row: r.row as number })).filter((f) => awayFromEdge(f) && free(f))).slice(0, 6)) {
+        const c = hexCenter(f.col, f.row);
+        points.push({ lon: c.lon, lat: c.lat });
+      }
+    } else {
+      const spots = SPOTS.filter(([lon, lat]) => awayFromEdge(hexAtLonLat(lon, lat)));
+      const first = spot++ + Math.floor(Math.random() * spots.length);
+      for (let i = 0; i < spots.length; i++) { const [lon, lat] = spots[(first + i) % spots.length]; points.push({ lon, lat }); }
+    }
+    for (const pt of points) {
+      for (const h of (await freeCoastNear(q, pt.lon, pt.lat)).filter(free).slice(0, 40)) {
+        if (near === "founding" && !(await foundingSpot(q, h).then(() => true, () => false))) continue;
+        const res = await chooseBase(seed.engine, playerId, `e2e-${name}-${h.col}-${h.row}`, {
+          col: h.col, row: h.row, name: `Hafen ${name.slice(4)}`, nightShieldStartHour: null, tzOffsetMinutes: E2E.tzOffsetMinutes,
+        });
+        if (!res.ok) continue;
+        const ids: number[] = [];
+        const reserve = async (kind: string, at: { col: number; row: number }) => {
+          const [m] = await tx`insert into mission (player_id, base_id, type, target_kind, target_col, target_row, plan, status, arrive_at)
+            values (null, null, 'e2e', ${kind}, ${at.col}, ${at.row}, '{}'::jsonb, 'e2e-reserviert', now() + interval '1 day') returning id`;
+          ids.push(m.id as number);
+        };
+        await reserve("spawn", h);
+        if (pt.nest) await reserve("nest", pt.nest);
+        return { home: { col: h.col, row: h.row }, nest: pt.nest ?? null, reservations: ids };
+      }
+    }
+    throw new Error(`kein freies Küstenfeld gefunden (${near}, ${homes.length} laufende Tests)`);
+  }) as Promise<{ home: { col: number; row: number }; nest: { id: number; col: number; row: number } | null; reservations: number[] }>;
+}
+
+function shuffle<T>(a: T[]): T[] {
+  const out = [...a];
+  for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
+  return out;
 }
 
 export const test = base.extend<{ player: Player; consoleErrors: string[]; spawnNear: SpawnNear }, { seed: Seed }>({
@@ -122,23 +174,13 @@ export const test = base.extend<{ player: Player; consoleErrors: string[]; spawn
     const name = uniqueName("Kpt");
     const password = "e2e-geheim-123";
     const r = await register(seed.engine.db, { inviteCode: E2E.invite, name, password });
-    let chosen: { col: number; row: number } | null = null;
-    for (let attempt = 0; attempt < (spawnNear === "founding" ? 8 : 1) && !chosen; attempt++) {
-    const [lon, lat] = await spawnPoint(seed.sql, spawnNear === "founding" ? "spot" : spawnNear);
-    for (const h of (await freeCoastNear(seed.sql, lon, lat)).slice(0, 40)) {
-      if (spawnNear === "founding" && !(await foundingSpot(seed.sql, h).then(() => true, () => false))) continue;
-      const res = await chooseBase(seed.engine, r.playerId, `e2e-${name}-${h.col}-${h.row}`, {
-        col: h.col, row: h.row, name: `Hafen ${name.slice(4)}`, nightShieldStartHour: null, tzOffsetMinutes: 60,
-      });
-      if (res.ok) { chosen = h; break; }
-    }
-    }
-    if (!chosen) throw new Error("kein freies Küstenfeld gefunden");
+    const claim = await claimSpawn(seed, r.playerId, name, spawnNear);
     const [b] = await seed.sql`select id from base where player_id = ${r.playerId} and is_home`;
     await context.addCookies([{ name: "tf_session", value: r.token, url: E2E.webUrl }]);
     // Push-Frage nach dem ersten Bau (UX 0.43) gilt als gestellt; der eigene Test entfernt die Marke wieder.
     await context.addInitScript(() => { localStorage.setItem("tf-welcome-v1", "1"); localStorage.setItem("tf-push-asked", "e2e"); });
-    await use({ id: r.playerId, name, password, baseId: b.id as number, ...chosen });
+    await use({ id: r.playerId, name, password, baseId: b.id as number, ...claim.home, nest: claim.nest });
+    await seed.sql`delete from mission where id in ${seed.sql(claim.reservations)}`;
   },
 });
 
@@ -191,50 +233,39 @@ export async function until<T>(fn: () => Promise<T | null | undefined | false>, 
 }
 
 /**
- * Feld auf der Pixi-Karte antippen. Die Karte zeichnet ins Canvas; Ziel ist deshalb eine Pixelposition. Start:
- * Kartenmitte = `center`, Maßstab geschätzt. Die Karte wird so verschoben, dass das Ziel in der freien Mitte liegt
- * (oben liegen Wetter- und Zoomknöpfe, unten das Infoblatt); danach anhand der angezeigten Feldnummer („Feld c/r“)
- * nachführen.
+ * Feld auf der Pixi-Karte antippen. Die Karte zeichnet ins Canvas; Ziel ist deshalb eine Pixelposition. Die Karte ist
+ * bereit, sobald ihr Entwicklungs-Haken (map/view-hook.ts, nur vite dev/E2E) steht; er schiebt das Feld in die freie
+ * Mitte (oben liegen Wetter- und Zoomknöpfe, unten das Infoblatt) und nennt seine Bildschirmposition – kein Ziehen,
+ * kein Schätzen des Maßstabs, keine festen Wartezeiten. Geprüft wird über die angezeigte Feldnummer („Feld c/r“).
+ * `center` und `opts` bleiben für ältere Aufrufer (früher Startpunkt der Schätzung).
  */
 export async function tapHex(page: Page, center: { col: number; row: number }, target: { col: number; row: number }, opts: { scale?: number } = {}): Promise<void> {
+  void center; void opts;
   const canvas = page.locator("main canvas").first();
   await expect(canvas).toBeVisible();
-  await page.waitForTimeout(500); // Pixi-Szene zentriert sich nach dem ersten Bild
-  const box = (await canvas.boundingBox())!;
-  const t = hexCenterXY(target.col, target.row);
-  const c0 = hexCenterXY(center.col, center.row);
-  const scale = opts.scale ?? 0.35;
-  const aim = { x: box.width / 2, y: box.height * 0.4 };
-  let x = box.width / 2 + (t.x - c0.x) * scale;
-  let y = box.height / 2 + (t.y - c0.y) * scale;
-  for (let i = 0; i < 6; i++) {
-    // Ziel in die freie Mitte schieben (Ziehen in der Mitte des Canvas).
-    const dx = aim.x - x;
-    const dy = aim.y - y;
-    if (Math.abs(dx) > 30 || Math.abs(dy) > 30) {
-      const sx = box.x + box.width / 2;
-      const sy = box.y + box.height / 2;
-      await page.mouse.move(sx, sy);
-      await page.mouse.down();
-      await page.mouse.move(sx + dx, sy + dy, { steps: 8 });
-      await page.mouse.up();
-      x += dx;
-      y += dy;
-      await page.waitForTimeout(150);
-    }
-    await page.mouse.click(box.x + x, box.y + y);
+  await page.waitForFunction(() => typeof (window as unknown as { __tfMapAim?: unknown }).__tfMapAim === "function");
+  const want = `Feld ${target.col}/${target.row}`;
+  let last = "";
+  for (let i = 0; i < 4; i++) {
+    const box = (await canvas.boundingBox())!;
+    // Erst rechts unten, dann andere Stellen: ein Schiffssymbol oder Etikett über dem Feld fängt den Tipp sonst ab.
+    const [fx, fy] = [[0.5, 0.4], [0.4, 0.35], [0.6, 0.45], [0.5, 0.3]][i];
+    const at = await page.evaluate(([c, r, x, y]) => (window as unknown as { __tfMapAim: (c: number, r: number, x: number, y: number) => { x: number; y: number } }).__tfMapAim(c, r, x, y), [target.col, target.row, fx, fy] as const);
+    await page.mouse.click(box.x + at.x, box.y + at.y);
     const line = page.getByText(/Feld \d+\/\d+/).first();
-    await expect(line).toBeVisible();
-    const m = /Feld (\d+)\/(\d+)/.exec((await line.textContent()) ?? "");
-    if (!m) throw new Error("Feldnummer nicht lesbar");
-    const got = { col: Number(m[1]), row: Number(m[2]) };
-    if (got.col === target.col && got.row === target.row) return;
-    const g = hexCenterXY(got.col, got.row);
-    x += (t.x - g.x) * scale;
-    y += (t.y - g.y) * scale;
-    await page.locator("main").getByRole("button", { name: "Schließen", exact: true }).click();
+    try {
+      await expect(line).toHaveText(new RegExp(`${want}(?!\\d)`), { timeout: 3000 });
+      return;
+    } catch {
+      last = (await line.textContent().catch(() => null)) ?? "(kein Feldblatt)";
+    }
+    const close = page.locator("main").getByRole("button", { name: "Schließen", exact: true });
+    if (await close.isVisible()) {
+      await close.click();
+      await expect(close).toBeHidden();
+    }
   }
-  throw new Error(`Feld ${target.col}/${target.row} nicht getroffen`);
+  throw new Error(`${want} nicht getroffen (zuletzt: ${last})`);
 }
 
 /** Navigationsumbau: Gebäude, Bauhof und Hafen-Kopf liegen unter Basis → Hafen (Startseite ist Basis → Lage). */

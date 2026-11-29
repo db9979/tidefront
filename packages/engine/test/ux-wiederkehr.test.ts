@@ -3,6 +3,7 @@
 // Sieg (Auftrag „ausfahrt“, Zeit- und Kostenrahmen 24 h); soziale Lagezeile „Noch ohne Allianz“.
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
+import { localTimeMs } from "./zone.ts";
 import { eq, sql } from "drizzle-orm";
 import { createDb, migrateDb, tables } from "@tidefront/db";
 import { COLS, ROWS, isCoast, isTradePortHex, nestSites } from "@tidefront/world";
@@ -20,8 +21,8 @@ const engine: Engine = { db, notify: () => {}, log: () => {}, push: () => {} };
 const bal = balance as unknown as Balance;
 let keyN = 0;
 const key = () => `uxw-${++keyN}-${Date.now()}`;
-/** Feste Tageszeit für „einmal am Tag“-Tests: morgen 12:00 UTC (nicht über Mitternacht, nicht in der Ruhezeit 23–7 Uhr). */
-const noonTomorrow = () => { const d = new Date(); d.setUTCDate(d.getUTCDate() + 1); d.setUTCHours(12, 0, 0, 0); return d.getTime(); };
+/** Feste Tageszeit für „einmal am Tag“-Tests: morgen 12:00 Ortszeit der Spielzeitzone (nicht über Mitternacht, nicht in der Ruhezeit 23–7 Uhr). */
+const noonTomorrow = () => localTimeMs(12, 1);
 const used = new Set<string>();
 const sent: { endpoint: string; payload: { title: string; body: string; kind: string } }[] = [];
 

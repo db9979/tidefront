@@ -168,13 +168,15 @@ function BuildYard({ base, now, onResearch }: { base: BaseData; now: number; onR
                 </div>
                 <Button
                   kind="secondary"
-                  disabled={cancel.busy || o.finishesAt <= now}
+                  // Rückfrage nur aus vollständigen Daten: ohne Balance (meta) fehlten Verlust und mitgestrichene Aufträge.
+                  disabled={cancel.busy || o.finishesAt <= now || !meta.data}
                   onClick={() => {
-                    const cost = meta.data ? levelCost(meta.data.balance, o.buildingId, o.targetLevel - 1) : {};
+                    if (!meta.data) return;
+                    const cost = levelCost(meta.data.balance, o.buildingId, o.targetLevel - 1);
                     const loss = cancelLoss(cost, o.startedAt, o.finishesAt, Date.now());
                     // Wie der Server: spätere Stufen und Aufträge über dem Deckel der Kommandozentrale fallen mit weg.
-                    const b = meta.data?.balance.building;
-                    const also = b ? cancelAlsoRemoves(queue, i, Object.fromEntries(base.buildings.map((x) => [x.id, x.level])), b) : [];
+                    const b = meta.data.balance.building;
+                    const also = cancelAlsoRemoves(queue, i, Object.fromEntries(base.buildings.map((x) => [x.id, x.level])), b);
                     const q = cancelQuestion(`Ausbau ${label(o.buildingId)} auf Stufe ${o.targetLevel}`, loss)
                       + (also.length ? ` Mit weg fallen (voll erstattet): ${also.map((x) => `${label(x.buildingId)} Stufe ${x.targetLevel}`).join(", ")}.` : "");
                     if (confirm(q)) void cancel.run({ buildingId: o.buildingId, targetLevel: o.targetLevel });

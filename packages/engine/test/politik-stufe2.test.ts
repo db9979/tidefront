@@ -257,6 +257,10 @@ test("Sturmzeit: Fenster wirkt im Wetterfeld (Schwelle 0,7) und in der Aufschlü
   const p = { lat: 48, lon: -15 };
   const x = weatherAt(p, now, eff.weather!);
   assert.equal(x.storm, x.wind >= 0.7);
+  // Festes Wetter mit Wind 0,75 (ENTSCHEIDUNGEN-9): im Fenster Sturm (Schwelle 0,7), danach nicht (Grundschwelle 0,8).
+  const gale = { ...eff.weather!, fixed: { wind: 0.75, clouds: 0.1, fog: 0 } };
+  assert.equal(weatherAt(p, now, gale).storm, true);
+  assert.equal(weatherAt(p, now + 72 * HOUR, gale).storm, false);
   const ov = await politikOverview(engine, A.playerId);
   assert.ok(ov.lines.some((l) => l.key === "storm" && /Sturm schon ab/.test(l.text)), JSON.stringify(ov.lines));
   assert.ok(ov.windows.some((v) => v.id === w.id && v.name === "Sturmzeit" && v.active));

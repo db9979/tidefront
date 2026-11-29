@@ -2,13 +2,17 @@
 // der Kartendarstellung (apps/web/e2e/32-karte-darstellung.spec.ts). Im gebauten Spiel nicht vorhanden.
 import type { Application, Container } from "pixi.js";
 import { clampView, zoomAround } from "./gestures.ts";
+import { hexCenterXY } from "@tidefront/world";
 import { xyOf } from "./terrain.ts";
 
 type ViewFn = (lon: number, lat: number, scale: number) => { scale: number; resolution: number };
+/** Feld (col/row) an den Bruchteil (fx, fy) der Kartenfläche schieben (Maßstab bleibt); liefert die Bildschirmposition
+ * der Feldmitte relativ zur Kartenfläche (nach dem Begrenzen am Kartenrand). E2E: tapHex trifft so ohne Ziehen und Raten. */
+type AimFn = (col: number, row: number, fx: number, fy: number) => { x: number; y: number };
 
 export function installViewHook(app: Application, world: Container): () => void {
   if (!import.meta.env.DEV) return () => {};
-  const w = window as unknown as { __tfMapView?: ViewFn; __tfMapApp?: Application };
+  const w = window as unknown as { __tfMapView?: ViewFn; __tfMapAim?: AimFn; __tfMapApp?: Application };
   w.__tfMapApp = app; // Leistungsmessung (E2E)
   w.__tfMapView = (lon, lat, scale) => {
     const { width, height } = app.screen;
@@ -19,5 +23,14 @@ export function installViewHook(app: Application, world: Container): () => void 
     clampView(world, width, height);
     return { scale: world.scale.x, resolution: app.renderer.resolution };
   };
-  return () => { delete w.__tfMapView; delete w.__tfMapApp; };
+  w.__tfMapAim = (col, row, fx, fy) => {
+    const { width, height } = app.screen;
+    const p = hexCenterXY(col, row);
+    const s = world.scale.x;
+    world.position.set(width * fx - p.x * s, height * fy - p.y * s);
+    clampView(world, width, height);
+    app.render();
+    return { x: world.position.x + p.x * s, y: world.position.y + p.y * s };
+  };
+  return () => { delete w.__tfMapView; delete w.__tfMapAim; delete w.__tfMapApp; };
 }

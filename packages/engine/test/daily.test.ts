@@ -2,6 +2,7 @@
 // Ereignissen und Befehlen, Abholen, neu würfeln, Serie, Rangliste und Saisonende.
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
+import { useGameZone } from "./zone.ts";
 import { and, asc, eq, sql } from "drizzle-orm";
 import { createDb, migrateDb, tables } from "@tidefront/db";
 import { nestSites, isCoast, COLS, ROWS } from "@tidefront/world";
@@ -111,7 +112,8 @@ after(async () => {
   await client.end();
 });
 
-test("Spieltag: Tageswechsel 0:00 Uhr Europe/Berlin, auch an Tagen mit Zeitumstellung", () => {
+test("Spieltag: Tageswechsel 0:00 Uhr Europe/Berlin, auch an Tagen mit Zeitumstellung", (t) => {
+  useGameZone(t, "Europe/Berlin"); // Produktionszeitzone ausdrücklich (sonst feste Etc/GMT-Zone der Testuhr, setup.ts)
   assert.equal(new Date(dayStartMs("2026-11-26")).toISOString(), "2026-11-25T23:00:00.000Z");
   assert.equal(new Date(dayStartMs("2026-07-01")).toISOString(), "2026-06-30T22:00:00.000Z");
   for (const d of ["2026-03-29", "2026-10-25"]) {

@@ -2,6 +2,7 @@
 // PostgreSQL (wird geleert): Zähler, Freischaltung, Belohnung genau einmal, Berichte, Wochenwechsel, Bonus.
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
+import { useGameZone } from "./zone.ts";
 import { and, eq, sql } from "drizzle-orm";
 import { createDb, migrateDb, tables } from "@tidefront/db";
 import { nestSites, isCoast, COLS, ROWS } from "@tidefront/world";
@@ -44,7 +45,8 @@ const key = () => `a${++keyN}-${Date.now()}`;
 
 // ---------------------------------------------------------------- rein
 
-test("Spielwoche: Montag 0:00 Uhr Europe/Berlin, auch über die Zeitumstellung", () => {
+test("Spielwoche: Montag 0:00 Uhr Europe/Berlin, auch über die Zeitumstellung", (t) => {
+  useGameZone(t, "Europe/Berlin"); // Produktionszeitzone ausdrücklich (sonst feste Etc/GMT-Zone der Testuhr, setup.ts)
   // Donnerstag 26.11.2026 → Woche ab Montag 23.11.
   assert.equal(weekKey(Date.parse("2026-11-26T12:00:00Z")), "2026-11-23");
   assert.equal(new Date(weekStartMs("2026-11-23")).toISOString(), "2026-11-22T23:00:00.000Z");

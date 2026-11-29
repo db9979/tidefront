@@ -4,10 +4,10 @@
 // Mit TF_UXR_SHOTS=1 entstehen Bildschirmfotos unter /tmp/tf-uxr/ (390 und 1440 px).
 import { mkdirSync, readFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
-import { hexDistanceKm } from "@tidefront/world";
-import { register } from "@tidefront/engine";
+import { midRoll } from "@tidefront/game-core";
+import { balance, register } from "@tidefront/engine";
 import { E2E } from "./env.ts";
-import { awayFromEdge, expect, expectNoHorizontalOverflow, tapHex, test, uniqueName, type Player, type Seed } from "./fixtures.ts";
+import { expect, expectNoHorizontalOverflow, tapHex, test, uniqueName, type Player, type Seed } from "./fixtures.ts";
 import { setBuildings, setUnits, updateState } from "./game.ts";
 
 const HOUR = 3600_000;
@@ -29,12 +29,11 @@ async function buildRunning(seed: Seed, player: Player): Promise<void> {
 
 /** Nächstes sichtbares Nest (Radar) und die Planung von der Karte aus öffnen. */
 async function planFromNest(page: Page, seed: Seed, player: Player): Promise<void> {
-  const nests = await seed.sql`select id, col, row from nest where defeated_at is null`;
-  const nest = nests.map((n) => ({ id: n.id as number, col: n.col as number, row: n.row as number, d: hexDistanceKm(player, { col: n.col as number, row: n.row as number }) }))
-    .filter(awayFromEdge).sort((a, b) => a.d - b.d)[0];
-  // Lebende Nester wachsen (und parallele Tests ändern sie): Stufe 1 mit frischer Besatzung festlegen, sonst hängt der
-  // Vorschlag vom Zufall ab („unerreichbar“ gegen ein hochgewachsenes Nest).
-  await seed.sql`update nest set level = 1, garrison = null, garrison_at = null where id = ${nest.id}`;
+  // Das für diesen Test reservierte Nest (spawnNear "nest": kein paralleler Test greift es an).
+  const nest = player.nest!;
+  // Lebende Nester tragen einen geheimen Zufallswurf (Besatzung ×Faktor, Anlagen ±1): Stufe 1 mit dem mittleren Wurf und
+  // voller Besatzung festlegen, sonst hängt der Vorschlag vom Würfel ab („bestand“ gegen „fehlt“).
+  await seed.sql`update nest set level = 1, roll = ${JSON.stringify(midRoll(1, balance))}::jsonb, garrison = null, garrison_at = null, defeated_at = null where id = ${nest.id}`;
   await page.getByRole("navigation").getByRole("button", { name: "Karte" }).click();
   await tapHex(page, player, nest);
   await expect(page.getByText(/Piratennest Stufe \d/)).toBeVisible();

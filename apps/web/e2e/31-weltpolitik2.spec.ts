@@ -59,7 +59,8 @@ test("Optischer Satellit: Überflug zeigt einen getauchten U-Boot-Verband unter 
     best = Math.min(best, c);
     if (c < 0.45) spot = { col, row };
   }
-  test.skip(!spot, `kein klares Feld im Streifen (Wetter zur Laufzeit, geringste Bewölkung ${best.toFixed(2)}, x0 ${sat.x0})`);
+  // Testwetter ist ruhig und klar (env.ts, TF_TEST_WEATHER): ein klares Feld im Streifen gibt es immer.
+  expect(spot, `klares Feld im Streifen (geringste Bewölkung ${best.toFixed(2)}, x0 ${sat.x0})`).toBeTruthy();
   const bot = await addBot(seed.engine, "freibeuter");
   expect(bot.ok, JSON.stringify(bot)).toBe(true);
   const botId = (bot as { playerId: number }).playerId;

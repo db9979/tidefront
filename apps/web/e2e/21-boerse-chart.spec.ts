@@ -1,6 +1,7 @@
 // Börse v1.30: Saisonchart (Stundenschlusskurse, Zeitraum 7 Tage / Saison) und gleitendes Tageslimit mit „frei ab“.
 import { expect, expectNoHorizontalOverflow, test } from "./fixtures.ts";
 import { setBuildings, setResources } from "./game.ts";
+import { E2E } from "./env.ts";
 
 const HOUR = 3_600_000;
 
@@ -48,7 +49,7 @@ test("Börse: Tageslimit gleitend – „wieder frei ab“ statt Mitternacht", a
   const h = Math.floor(Date.now() / HOUR);
   const tradeHours = [{ h: h - 3, q: { treibstoff: 100 } }, { h, q: { stahl: 1_000_000 } }];
   await seed.sql`update player set trader = jsonb_set(trader - 'dailyVolume' - 'dailyDayIndex', '{tradeHours}', ${JSON.stringify(tradeHours)}::jsonb) where id = ${player.id}`;
-  const free = new Date((h + 24) * HOUR).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" });
+  const free = new Date((h + 24) * HOUR).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", timeZone: E2E.timeZone });
 
   await page.goto("/");
   await page.getByRole("navigation").getByRole("button", { name: "Börse" }).click();

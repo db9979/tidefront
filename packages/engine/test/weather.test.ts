@@ -18,6 +18,10 @@ import {
   weatherModifiers,
   type Engine,
 } from "../src/index.ts";
+import { setTestWeather } from "../src/test-mode.ts";
+
+// Diese Datei prüft das echte Wetterfeld: Testwetter (setup.ts, sonst ruhig und klar) für alle Tests hier aus.
+setTestWeather(null);
 
 const url = process.env.TEST_DATABASE_URL;
 const { db, client } = createDb(url ?? "postgres://invalid", 10);

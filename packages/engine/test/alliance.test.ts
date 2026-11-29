@@ -328,6 +328,12 @@ test("Handel: Treuhand, Annahme, Lieferung mit Reisezeit, Rückzug, Prüflauf ok
   assert.equal((await auditLedger(engine)).ok, true);
   assert.deepEqual(await acceptOffer(engine, F.playerId, key(), offerId), { ok: false, code: "offer_gone" });
   const stahlF = (await stateOf(F.baseId)).resources.stahl;
+  // Die Lieferung reist als Konvoi; ob das Kartell ihn abfängt, ist ein Zufallswurf beim Anlegen (mit wechselndem Seed
+  // gelegentlich ein Treffer – dann käme weniger an und die Folgetests bauten auf einem halben Lauf auf). Hier geht es um
+  // Treuhand und Lieferung: Abfangen ausdrücklich aus (ENTSCHEIDUNGEN-9).
+  await db.execute(sql`delete from game_event where type = 'convoy_raid' and status = 'pending'
+    and (payload->>'convoyId')::int in (select id from convoy where delivery_id like ${`po-${offerId}-%`})`);
+  await db.execute(sql`update convoy set cartel_at = null where delivery_id like ${`po-${offerId}-%`}`);
   await processDue(engine, toF.arriveAt.getTime() + 1);
   assert.ok((await stateOf(F.baseId)).resources.stahl >= stahlF + 980);
   assert.equal((await auditLedger(engine)).ok, true);

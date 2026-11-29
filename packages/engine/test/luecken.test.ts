@@ -16,6 +16,8 @@ import {
   spawnWorldEvent, spyLaunch, upgrade, type Engine, type NoticeJob,
 } from "../src/index.ts";
 import { setRandomSeedSource } from "../src/store.ts";
+import { setTestWeather } from "../src/test-mode.ts";
+import { CALM_CLEAR_WEATHER } from "@tidefront/game-core";
 
 const url = process.env.TEST_DATABASE_URL;
 const HOUR = 3600000;
@@ -268,7 +270,11 @@ test("Tagesbefehle: Strom, Wetter und Nachrichtendienst nur mit Gebäude; Sturmf
   assert.ok(v.challenges.find((c) => c.kind === "speicherwerk")!.progress >= 2, "Speicherwerk aus dem Zustand");
 });
 
-test("Tagesbefehle: Wind und Sonne – Ausbau nur mit Kraftwerk, Ökostrom nur mit Windpark oder Solarfeld, Stand aus dem Zustand", async () => {
+test("Tagesbefehle: Wind und Sonne – Ausbau nur mit Kraftwerk, Ökostrom nur mit Windpark oder Solarfeld, Stand aus dem Zustand", async (t) => {
+  // Wetter ausdrücklich (setup.ts, ENTSCHEIDUNGEN-9): „Ökostrom“ wird nur gezogen, solange Wind und Sonne jetzt unter 40 %
+  // der Spitze liefern – nachts, bedeckt, schwacher Wind (der immer etwas liefert).
+  setTestWeather({ wind: 0.2, clouds: 0.9, fog: 0, daylight: 0 });
+  t.after(() => setTestWeather(CALM_CLEAR_WEATHER));
   for (const k of ["windsolar", "oekostrom"]) assert.ok(CHALLENGE_KINDS[k], k);
   const base = (buildings: Record<string, number>): BaseState => ({
     resources: { stahl: 1000, treibstoff: 1000, elektronik: 500, proviant: 1000 }, resUpdatedAt: 0, buildings, units: {},
