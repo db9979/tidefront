@@ -52,6 +52,9 @@ test("Börse: verkaufen und kaufen", async ({ page, player, seed }) => {
   await page.getByRole("tab", { name: "Marktlage" }).click();
   await expect(page.getByRole("heading", { name: "Marktlage" })).toBeVisible();
   await expectNoHorizontalOverflow(page, "Börse · Marktlage");
+  // Richtwerte als Liste: eine Zeile je Rohstoff.
+  await expect(page.getByTestId("market-refs").locator("li")).toHaveCount(4);
+  if (process.env.TF_SHOT) await page.screenshot({ path: process.env.TF_SHOT });
   // UX 0.43 (B-1): außerhalb von „Handel“ ist der Kopf eine Zeile mit dem Talerkonto (ohne Klappknopf).
   await expect(page.getByText(/^Konto [\d.,]+ Taler$/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Kopf einklappen" })).toHaveCount(0);

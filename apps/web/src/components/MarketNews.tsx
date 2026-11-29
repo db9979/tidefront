@@ -31,8 +31,12 @@ export function fmtPct(pct: number): string {
   return `${pct < 0 ? "−" : "+"}${Number.isInteger(p) ? p : p.toLocaleString("de-DE")} %`;
 }
 
-/** Restdauer: volle Wirkung bis …, danach abklingend bis …; beendet: vor wie langer Zeit. */
+/** Laufend bewertete Anlässe: Der Worker verlängert sie alle 10 Minuten, solange die Lage gleich bleibt – ein Countdown wäre irreführend. */
+const ROLLING = new Set(["kriegslage", "handelsbilanz"]);
+
+/** Restdauer: volle Wirkung bis …, danach abklingend bis …; beendet: vor wie langer Zeit. Laufende Anlässe: „laufend“. */
 function timeLine(n: MarketNewsItem, now: number): string {
+  if (ROLLING.has(n.source) && now < n.endsAtMs) return "laufend";
   if (now < n.startsAtMs) return `ab in ${fmtDuration(n.startsAtMs - now)}`;
   if (now < n.endsAtMs) return `noch ${fmtDuration(n.endsAtMs - now)}`;
   if (now < n.fadeEndsAtMs) return `klingt ab, noch ${fmtDuration(n.fadeEndsAtMs - now)}`;
@@ -76,21 +80,27 @@ export function MarketNewsList({ data, limit, showRefs = false }: { data: Market
               <div className="text-[11px] text-ink2 text-right shrink-0">
                 <div className="uppercase tracking-[0.08em]">{SOURCE[n.source] ?? n.source}</div>
                 <div>{timeLine(n, now)}</div>
+                {ROLLING.has(n.source) && n.active && now < n.endsAtMs && <div className="text-[10px]">alle 10 min neu bewertet</div>}
               </div>
             </li>
           );
         })}
       </ul>
       {showRefs && (
-        <div className="mt-2 text-xs text-ink2 grid grid-cols-2 gap-x-3">
-          {data.refs.map((r) => (
-            <div key={r.id} className="flex justify-between">
-              <span>Richtwert {label(r.id)}</span>
-              <span className={r.offset > 0 ? "text-siegel" : r.offset < 0 ? "text-moos" : ""}>
-                {r.effective.toLocaleString("de-DE", { maximumFractionDigits: 3 })}{r.offset !== 0 ? ` (${fmtPct(r.offset)})` : ""}
-              </span>
-            </div>
-          ))}
+        <div className="mt-2 pt-2 border-t border-ink2/20 text-xs text-ink2" data-testid="market-refs">
+          <div className="uppercase tracking-[0.08em] text-[11px] mb-1">Richtwerte</div>
+          <ul className="divide-y divide-ink2/10">
+            {data.refs.map((r) => (
+              <li key={r.id} className="py-1 flex items-center gap-2">
+                <Icon id={r.id} size={14} className="shrink-0" />
+                <span className="flex-1 min-w-0 truncate">{label(r.id)}</span>
+                <span className="tabular-nums text-ink">{r.effective.toLocaleString("de-DE", { maximumFractionDigits: 3 })}</span>
+                <span className={`tabular-nums w-14 text-right ${Math.round(r.offset * 1000) > 0 ? "text-siegel" : Math.round(r.offset * 1000) < 0 ? "text-moos" : ""}`}>
+                  {Math.round(r.offset * 1000) !== 0 ? fmtPct(r.offset) : "±0 %"}
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </div>
