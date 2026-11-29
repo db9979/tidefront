@@ -4,12 +4,14 @@
 // Vektor-Landfläche maskiert – scharfe Küste bei jedem Zoom und jeder Pixeldichte.
 import { CanvasSource, Container, Graphics, Matrix, Rectangle, Sprite, Texture, type FillInput } from "pixi.js";
 import { MAP_BOUNDS } from "./gestures.ts";
-import { COLS, HEX_SIZE_KM, ROWS, hexCenterXY, terrainAt } from "@tidefront/world";
-import { coastGeometry, nearestShore, xyOf, type XY } from "./coastline.ts";
+import { COLS, HEX_SIZE_KM, ROWS, hexCenterXY } from "@tidefront/world";
+import { coastGeometry, xyOf } from "./coastline.ts";
 import { ScreenLines, clipPaths, clipPolygon } from "./linework.ts";
 import { COLORS, H, KM_PX, W, X0, Y0, terrainRaster } from "./terrain-raster.ts";
 
 export { xyOf };
+/** Zeichenposition auf Küstenfeldern (map/anchor.ts, ohne Pixi). */
+export { markerXY } from "./anchor.ts";
 
 export function hexPoints(cx: number, cy: number, size: number): number[] {
   const pts: number[] = [];
@@ -18,21 +20,6 @@ export function hexPoints(cx: number, cy: number, size: number): number[] {
     pts.push(cx + size * Math.cos(a), cy + size * Math.sin(a));
   }
   return pts;
-}
-
-/**
- * Lage eines Zeichens auf einem Feld: Küstenfelder (Häfen, Nester) auf dem nächsten Punkt der gezeichneten Küste
- * innerhalb des Felds, sonst die Feldmitte. So steht ein Hafen am Ufer statt bis zu 50 km im Binnenland.
- */
-export function markerXY(col: number, row: number): XY {
-  const c = hexCenterXY(col, row);
-  if (terrainAt(col, row) !== "coast") return c;
-  const s = nearestShore(c, HEX_SIZE_KM * 0.8);
-  if (!s) return c;
-  // ein Stück landeinwärts (2 km), damit das Zeichen nicht halb im Wasser steht
-  const d = Math.hypot(c.x - s.x, c.y - s.y) || 1;
-  const k = Math.min(1, 2 / d);
-  return { x: s.x + (c.x - s.x) * k, y: s.y + (c.y - s.y) * k };
 }
 
 export interface TerrainLayers {

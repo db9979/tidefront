@@ -122,3 +122,26 @@ test("Neuberechnung: alte Berichte (v1.23) zählen sofort nach den neuen Regeln,
   assert.equal(l.beute, Math.floor((1000 * price.elektronik) / 100));
   assert.equal(k.total, k.ausbau + k.militaer + k.kampf + k.beute + k.befehle);
 });
+
+test("Kampfpunkte nur für echte Verluste: Rückkehrer aus Lazarett/Reparatur zählen nicht (Nutzerentscheid 29.11.2026)", async () => {
+  // Rein: Verluste minus Rückkehrer, beide Seiten.
+  const pf = balance.scoring?.pvpFactor ?? 1;
+  const r = reportScore({ kind: "ueberfall", attackerPlayerId: 1, defenderPlayerId: 2, al: { korvette: 2 }, ar: { korvette: 1 }, dl: { korvette: 5, schuetzen: 10 }, dr: { korvette: 2, schuetzen: 10 }, loot: null });
+  assert.ok(Math.abs(r.attacker!.kampf - 3 * unitValue("korvette") * pf) < 1e-9, "3 Korvetten endgültig verloren");
+  assert.ok(Math.abs(r.defender!.kampf - unitValue("korvette") * pf) < 1e-9);
+  const k = reportScore({ kind: "kartell", attackerPlayerId: null, defenderPlayerId: 2, al: { schnellboot: 4 }, ar: { schnellboot: 9 }, dl: {}, loot: null });
+  assert.equal(k.defender!.kampf, 0, "mehr Rückkehrer als Verluste: nie negativ");
+  // Wertung aus den Berichten liest returned mit (Weltereignis Schatzschiff: Faktor 1, keine Paarbremse).
+  const season = (await runningSeason(db))!;
+  const lea = ids[1];
+  const before = (await computeStandings(db, season.startsAt.getTime(), Date.now())).find((x) => x.playerId === lea)!.kampf;
+  await db.insert(tables.battleReport).values({
+    kind: "weltereignis", title: "Rückkehrer", attackerPlayerId: lea, defenderPlayerId: null, winner: "attacker", balanceVersion: balance.version,
+    report: { battle: { attacker: { losses: {}, returned: {} }, defender: { losses: { korvette: 40 }, returned: { korvette: 30 } }, loot: {} }, worldEvent: { kind: "schatzschiff" } },
+    createdAt: new Date(),
+  });
+  const after = (await computeStandings(db, season.startsAt.getTime(), Date.now())).find((x) => x.playerId === lea)!.kampf;
+  // Vorher-Wert ist abgerundet: Abweichung höchstens ein Punkt durch das Abrunden der Summe.
+  const want = Math.floor((10 * unitValue("korvette")) / 100);
+  assert.ok(Math.abs(after - before - want) <= 1, `nur 10 Korvetten zählen: ${before} → ${after} (erwartet +${want})`);
+});

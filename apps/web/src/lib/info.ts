@@ -41,7 +41,7 @@ export const BUILDING_TEXT: Record<string, { kurz: string; lang: string }> = {
     kurz: "Spione und Gegenspionage",
     lang: "Bildet Spione aus (je Stufe {spyCap} mehr) und schickt sie auf Spionageeinsätze: Erkunden, Desinformation (ab Stufe 2), Kartell-Aufklärung (ab Stufe 2), Sabotage (ab Stufe 3). Jede Stufe gibt +1 auf den Erfolgswert deiner Spione und +1 Abwehr gegen fremde.",
   },
-  hafenkommandantur: { kurz: "Missionsplätze und Börse", lang: "Jede zweite Stufe gibt einen weiteren Missionsplatz. Ab Stufe {market} öffnet die Börse; die Kasse – wie viele Taler du höchstens besitzen kannst – wächst mit jeder Stufe." },
+  hafenkommandantur: { kurz: "Missionsplätze und Börse", lang: "Jede zweite Stufe gibt einen weiteren Missionsplatz. Ab Stufe {market} öffnet die Börse; die Kasse – bis zu wie vielen Talern du an der Börse verkaufen kannst – wächst mit jeder Stufe." },
 };
 
 export const UNIT_TEXT: Record<string, string> = {

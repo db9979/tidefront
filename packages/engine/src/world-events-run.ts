@@ -7,6 +7,7 @@ import {
   applyDefenseResult,
   applySiegePenalty,
   armadaAttacker,
+  combineModifiers,
   defenderFromBase,
   productionRates,
   raidBlocked,
@@ -30,6 +31,7 @@ import { FINALE_HANDLERS } from "./finale-run.ts";
 import { modsOf } from "./modifiers.ts";
 import { nOf } from "./names.ts";
 import { battleWeather } from "./weather.ts"; // Wetter am Kampfort wie bei normalen Kämpfen (v1.6)
+import { admiralsAfterBattle, defenseAdmiral } from "./admirals-battle.ts"; // Hafenkommandant verteidigt immer
 
 const HOUR_MS = 3600000;
 const none = (): HandlerResult => ({ notify: [] });
@@ -96,14 +98,16 @@ const worldEventAttack: Handler = async (tx, ev, due) => {
       await systemMessage(tx, [b.playerId], "Großflotte zieht vorbei", `Die Großflotte des Kartells zieht an ${b.name} vorbei – dein Hafen steht unter Schutz.`, due);
       notify.push([[b.playerId], "messages"]);
     } else {
-      // Modifikatoren des Verteidigers (Forschung, Veteranen) wie bei Kartell-Überfällen.
+      // Modifikatoren des Verteidigers (Forschung, Veteranen, Hafenkommandant) wie bei Kartell-Überfällen.
       const mods = await modsOf(tx, b, due);
       const state = settle(b.state, due, balance, mods);
       const attacker = armadaAttacker(units, balance);
       const seed = randomSeed();
-      const res = resolveBattle(attacker, defenderFromBase(state, balance, mods), balance, seed, battleWeather(b.col, b.row, due));
+      const admD = await defenseAdmiral(tx, b.playerId, b.id, due);
+      const res = resolveBattle(attacker, defenderFromBase(state, balance, combineModifiers(mods, admD?.mods)), balance, seed, battleWeather(b.col, b.row, due));
       if (!res.ok) throw new Error(`battle: ${res.code}`);
       const report = res.report;
+      const admirals = await admiralsAfterBattle(tx, report, seed, null, admD, due); // Erfahrung, Schicksal
       await saveBase(tx, b.id, applyDefenseResult(state, report, due, balance, mods));
       if ((report.wreck.stahl ?? 0) + (report.wreck.elektronik ?? 0) > 0) {
         await tx.insert(tables.wreck).values({ col: b.col, row: b.row, stahl: report.wreck.stahl ?? 0, elektronik: report.wreck.elektronik ?? 0, createdAt: new Date(due) });
@@ -113,7 +117,7 @@ const worldEventAttack: Handler = async (tx, ev, due) => {
         kind: "weltereignis", title: `Großflotte greift ${b.name} an`, attackerPlayerId: null, defenderPlayerId: b.playerId,
         attackerBaseId: null, defenderBaseId: b.id, nestId: null, winner: report.winner, seed, balanceVersion: balance.version,
         createdAt: new Date(due),
-        report: { battle: report, attackerName: "Großflotte des Kartells", defenderName: p?.name ?? "?", targetName: b.name, attacker, worldEvent: { id: e.id, kind: e.kind } },
+        report: { battle: report, attackerName: "Großflotte des Kartells", defenderName: p?.name ?? "?", targetName: b.name, attacker, worldEvent: { id: e.id, kind: e.kind }, admirals },
       }).returning({ id: tables.battleReport.id });
       units = activeUnits(report.attacker.final);
       pool = addRes(pool, report.loot);

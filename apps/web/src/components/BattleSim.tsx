@@ -3,7 +3,8 @@
 // wie der Server, Sicht der eigenen Seite); Einheiten kommen generisch aus der Balance.
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import type { AttackerInput, CombatWeather, DefenderInput } from "@tidefront/game-core";
+import { withScoutGuests, type AttackerInput, type CombatWeather, type DefenderInput, type GuestKnowledge } from "@tidefront/game-core";
+import { guestsProbeText } from "./ScoutGuests.tsx"; // stationierte Verbündete aus der Aufklärung
 import { trpc, type Balance, type BaseData } from "../lib/trpc.ts";
 import { fmtTime } from "../lib/time.ts";
 import { nestDefenderOf, nestRangeRates } from "../lib/sim-nest.ts"; // Lebendige Nester
@@ -35,9 +36,12 @@ export function ProbeKampf({ balance, base, units, versorgungsmangel, modifiers,
   const defenders = useMemo<DefenderInput[] | null>(() => {
     // Lagebild: Besatzung zur Ankunft (Erholung 5 %/h, Anlagen nach 12 h zurück), nicht zum Zeitpunkt jetzt.
     if (target.kind === "nest") return nestProbeDefenders(target.level, target.lagebild, target.atMs ?? Date.now(), balance);
+    // Spielerhafen: letzte Aufklärung samt gemeldeter stationierter Verbündeter (kämpfen mit, wie beim Server).
     const s = scout.data;
-    return s ? [{ units: s.units, defenses: s.defenses, resources: s.resources, protectedPerResource: s.protectedPerResource }] : null;
+    return s ? [withScoutGuests({ units: s.units, defenses: s.defenses, resources: s.resources, protectedPerResource: s.protectedPerResource }, s.guests).defender] : null;
   }, [target, scout.data, balance]);
+  const guests: GuestKnowledge | undefined = target.kind === "base" && scout.data ? withScoutGuests({ units: {}, defenses: {} }, scout.data.guests).guests : undefined;
+  const guestsText = target.kind === "base" ? guestsProbeText(scout.data?.guests) : null;
   // Ohne Lagebild gegen die Mitte (wie im Handbuch), mit Lagebild genau; „Was fehlt“ rechnet über die ganze Spanne.
   const defender = useMemo<DefenderInput | null>(() => (target.kind === "nest" && !target.lagebild ? nestDefenderOf(target.level, "mid", balance) : defenders?.[0] ?? null), [target, defenders, balance]);
 
@@ -59,13 +63,13 @@ export function ProbeKampf({ balance, base, units, versorgungsmangel, modifiers,
   return (
     <div>
       {target.kind === "base" && scout.data && (
-        <p className="text-xs text-ink2 mb-2">Lagebild mit Stand {fmtTime(scout.data.atMs)}. Der Hafen kann sich seither verändert haben.</p>
+        <p className="text-xs text-ink2 mb-2">Lagebild mit Stand {fmtTime(scout.data.atMs)}. Der Hafen kann sich seither verändert haben.{guestsText ? <span className="block" data-testid="probe-guests">{guestsText}</span> : null}</p>
       )}
       {target.kind === "nest" && target.lagebild && <p className="text-xs text-ink2 mb-2" data-testid="probe-lagebild">Genau gegen das Lagebild mit Stand {fmtTime(target.lagebild.atMs)} – Erholung und Beute hochgerechnet {target.atMs ? `auf die Ankunft ${fmtTime(target.atMs)}` : "auf jetzt (Ankunft noch unbekannt – bis dahin erholt sich die Besatzung weiter)"}.</p>}
       {target.kind === "nest" && !target.lagebild && <NestRangeLine level={target.level} attacker={attacker} balance={balance} weather={weather} onScout={onScout} />}
       {weather && <p className="text-xs text-ink2 mb-2" data-testid="probe-wetter">Wetter am Ziel zur Ankunft (Vorhersage, Mitte der Spanne): {weatherText(weather)}.</p>}
       <Outcome attacker={attacker} defender={defender} balance={balance} weather={weather} />
-      <SimNote attacker={attacker} defender={defender} weather={weather} extra={versorgungsmangel ? "Dein Versorgungsmangel ist eingerechnet." : undefined} />
+      <SimNote attacker={attacker} defender={defender} weather={weather} guests={guests} extra={versorgungsmangel ? "Dein Versorgungsmangel ist eingerechnet." : undefined} />
       <div className="mt-3">
         {win
           ? <WinSearch target={{ attacker: conditions, defenders, ...(weather ? { weather } : {}) }} base={base} balance={balance} planAt={planAt} autoStart />

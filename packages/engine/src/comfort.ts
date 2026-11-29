@@ -1,7 +1,7 @@
 // Komfort: Verbandsvorlagen, „Wiederholen“ eigener Missionen, letzte Aufklärung eines Hafens,
 // Einstellungen des Morgenberichts. Reine Lesezugriffe und kleine Schreibvorgänge, keine Spielregeln.
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
-import type { Counts, Mission } from "@tidefront/game-core";
+import type { Counts, Mission, ScoutGuest } from "@tidefront/game-core";
 import { tables, type Db, type DbOrTx } from "@tidefront/db";
 import { balance, GameError, type Engine, type Notice } from "./context.ts";
 import { ownBase, type BaseRow } from "./store.ts";
@@ -217,6 +217,8 @@ export async function lastScout(db: DbOrTx, playerId: number, col: number, row: 
     defenses: (scout.defenses ?? {}) as Counts,
     resources: (scout.resources ?? {}) as Counts,
     protectedPerResource: Number(scout.protectedPerResource ?? 0),
+    /** Stationierte Verbündete (seit 29.11.2026; fehlt in älteren Berichten). */
+    guests: scout.guests as ScoutGuest[] | undefined,
   };
 }
 

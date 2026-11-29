@@ -44,6 +44,7 @@ export * from "./catch-up.ts"; // Aufholhilfe: Baugutschrift für kleine Häfen 
 export * from "./battle-setup.ts"; // Kampfbedingungen im Bericht
 export * from "./report-sim.ts"; // Bericht → Kampfsimulator
 export * from "./battle-victory.ts"; // Sieger und Beute nach Kampfart (Server und Simulator)
+export * from "./scout-guests.ts"; // Aufklärung: stationierte Verbündete im Lagebild, Probekampf mit Gästen
 export * from "./battle-sim.ts"; // Kampfsimulator: Läufe zusammenfassen, Sicht der eigenen Seite, Phasen
 export * from "./win-search.ts"; // „Was fehlt zum Sieg?“: günstigster Verband zur Zielsicherheit
 export * from "./plan-suggest.ts"; // UX-0.43 U-2: Planen vom Ziel her (kleinster siegreicher Verband aus dem Bestand)

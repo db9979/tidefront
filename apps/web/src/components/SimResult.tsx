@@ -1,7 +1,7 @@
 // Ergebnis des Kampfsimulators (Simulator-Chunk): Siegchance der eigenen Seite, Verteilung, Phasen, Verluste, Beute.
 // Alles aus Sicht der eigenen Seite (stats.mine): bei der Kartell-Abwehr ist „Sieg“ die gehaltene Verteidigung.
 import { useMemo } from "react";
-import { beaufort, simNotConsidered, type AttackerInput, type CombatWeather, type DefenderInput, type LootRule, type Side, type VictoryRule } from "@tidefront/game-core";
+import { beaufort, simNotConsidered, type AttackerInput, type CombatWeather, type DefenderInput, type LootRule, type Side, type VictoryRule, type GuestKnowledge } from "@tidefront/game-core";
 import type { Balance } from "../lib/trpc.ts";
 import { errorText, fmtNum, label } from "../lib/names.ts";
 import { simulate, type PhaseStat, type Range, type SimStats } from "../lib/sim.ts";
@@ -103,8 +103,8 @@ export function SimResult({ stats, ownTitle = "Eigene Verluste", enemyTitle = "V
 const RUNS_NOTE = "Je 50 Durchläufe mit fest vorgegebenen Würfen.";
 
 /** Hinweis unter dem Ergebnis: Durchläufe und – nur wenn zutreffend – was nicht berücksichtigt ist. */
-export function SimNote({ attacker, defender, weather, rule, extra }: { attacker: AttackerInput; defender: DefenderInput; weather?: CombatWeather; rule?: VictoryRule; extra?: string }) {
-  const missing = simNotConsidered(attacker, defender, weather, rule);
+export function SimNote({ attacker, defender, weather, rule, extra, guests }: { attacker: AttackerInput; defender: DefenderInput; weather?: CombatWeather; rule?: VictoryRule; extra?: string; /** Spielerhafen: Gäste aus der Aufklärung */ guests?: GuestKnowledge }) {
+  const missing = simNotConsidered(attacker, defender, weather, rule, guests);
   return <p className="text-xs text-ink2 mt-2" data-testid="sim-note">{RUNS_NOTE}{missing.length > 0 ? ` Nicht berücksichtigt: ${missing.join(", ")}.` : ""}{extra ? ` ${extra}` : ""}</p>;
 }
 

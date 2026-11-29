@@ -10,10 +10,17 @@ type ViewFn = (lon: number, lat: number, scale: number) => { scale: number; reso
  * der Feldmitte relativ zur Kartenfläche (nach dem Begrenzen am Kartenrand). E2E: tapHex trifft so ohne Ziehen und Raten. */
 type AimFn = (col: number, row: number, fx: number, fy: number) => { x: number; y: number };
 
-export function installViewHook(app: Application, world: Container): () => void {
+/** Prüfhilfe (E2E): Lage der Kartenzeichen und der Verbandssymbole in Weltkoordinaten (km). */
+export interface MapProbe {
+  markers: () => { x: number; y: number; col: number; row: number }[];
+  ships: () => { key: number; x: number; y: number }[];
+}
+
+export function installViewHook(app: Application, world: Container, probe?: MapProbe): () => void {
   if (!import.meta.env.DEV) return () => {};
-  const w = window as unknown as { __tfMapView?: ViewFn; __tfMapAim?: AimFn; __tfMapApp?: Application };
+  const w = window as unknown as { __tfMapView?: ViewFn; __tfMapAim?: AimFn; __tfMapApp?: Application; __tfMapProbe?: MapProbe };
   w.__tfMapApp = app; // Leistungsmessung (E2E)
+  if (probe) w.__tfMapProbe = probe; // Linien und Symbole an den Zeichen (E2E 34-routen-anker)
   w.__tfMapView = (lon, lat, scale) => {
     const { width, height } = app.screen;
     const p = xyOf(lon, lat);
@@ -25,12 +32,13 @@ export function installViewHook(app: Application, world: Container): () => void 
   };
   w.__tfMapAim = (col, row, fx, fy) => {
     const { width, height } = app.screen;
-    const p = hexCenterXY(col, row);
+    // Felder mit Zeichen (Hafen, Nest) werden über das Zeichen am Ufer getroffen (Routen-Anker), sonst die Feldmitte.
+    const p = probe?.markers().find((m) => m.col === col && m.row === row) ?? hexCenterXY(col, row);
     const s = world.scale.x;
     world.position.set(width * fx - p.x * s, height * fy - p.y * s);
     clampView(world, width, height);
     app.render();
     return { x: world.position.x + p.x * s, y: world.position.y + p.y * s };
   };
-  return () => { delete w.__tfMapView; delete w.__tfMapAim; delete w.__tfMapApp; };
+  return () => { delete w.__tfMapView; delete w.__tfMapAim; delete w.__tfMapApp; delete w.__tfMapProbe; };
 }

@@ -8,6 +8,7 @@ import type { CombatWeather } from "./weather.ts";
 import type { BattleSetup, BattleSetupSide } from "./battle-setup.ts";
 import type { Modifiers } from "./modifiers.ts";
 import { victoryRuleOf, type LootRule, type VictoryRule } from "./battle-victory.ts";
+import { withScoutGuests, type ScoutGuest } from "./scout-guests.ts"; // stationierte Verbündete aus der Aufklärung
 
 export interface ReportSimPreset {
   /** kampf: echter Kampf nachgestellt; aufklaerung: aufgeklärtes Ziel, Angreifer = eigener Bestand. */
@@ -195,12 +196,16 @@ function fromScout(data: Obj, names: [string, string]): ReportSimPreset | null {
   if (!hasAny(units) && !hasAny(defenses) && !hasAny(counts(scout.resources))) return null;
   const notes = ["Forschung und Admiral des Ziels unbekannt – mit 0 gerechnet.", "Angreifer: dein Bestand daheim mit deinen aktuellen Modifikatoren."];
   if (obj(scout.uncertain)) notes.push("Sichtung unsicher – Zahlen gerundet.");
+  // Stationierte Verbündete laut Aufklärung kämpfen mit (scout-guests.ts); nur als Größenklasse bekannte nicht.
+  const g = withScoutGuests({
+    units, defenses, resources: counts(scout.resources) as ResourceMap,
+    ...(typeof scout.protectedPerResource === "number" ? { protectedPerResource: scout.protectedPerResource } : {}),
+  }, Array.isArray(scout.guests) ? (scout.guests as ScoutGuest[]) : undefined);
+  if (g.guests === "unknown") notes.push("Stationierte Verbündete unbekannt (älterer Bericht).");
+  else if (g.guests === "partial") notes.push("Stationierte Verbündete, die nur als Größenklasse bekannt sind, fehlen.");
   return {
     source: "aufklaerung", mine: "attacker", names: ["Dein Verband", typeof data.targetName === "string" ? data.targetName : names[1]], attacker: null,
-    defender: {
-      units, defenses, resources: counts(scout.resources) as ResourceMap,
-      ...(typeof scout.protectedPerResource === "number" ? { protectedPerResource: scout.protectedPerResource } : {}),
-    },
+    defender: g.defender,
     luck: null, winner: null, rule: "landung", loot: { kind: "kampf" }, notes,
   };
 }

@@ -6,6 +6,7 @@ import { and, eq, gt, inArray, sql } from "drizzle-orm";
 import {
   activeUnits,
   applyDefenseResult,
+  combineModifiers,
   baseStrength,
   combatValue,
   combineForces,
@@ -42,6 +43,7 @@ import { lockRaid } from "./alliance-ops-raid.ts";
 import { KIND_TEXT, addRes, contributors, endWorldEvent, isOpen, lockWorldEvent, resText, systemMessage } from "./world-events.ts";
 import { siegeTick } from "./world-events-run.ts";
 import { finaleRaidFight } from "./finale-battle.ts"; // Saisonfinale
+import { admiralsAfterBattle, defenseAdmiral } from "./admirals-battle.ts"; // Hafenkommandant verteidigt immer
 
 const HOUR_MS = 3600000;
 
@@ -98,14 +100,16 @@ async function fightBase(tx: Tx, parts: Part[], joint: ReturnType<typeof combine
   }
   const weak = weakBy.length > 0;
   const attacker = { ...joint, priorAttacksInWindow: prior?.n ?? 0, weakTarget: weak };
-  const defender: DefenderInput = defenderFromBase(defenderBase, balance, targetMods);
+  const admD = await defenseAdmiral(tx, target.playerId, target.id, due); // Hafenkommandant wie beim Einzelüberfall
+  const defender: DefenderInput = defenderFromBase(defenderBase, balance, combineModifiers(targetMods, admD?.mods));
   const guests = await stationedGuests(tx, target.id); // stationierte Verbündete verteidigen mit
   const seed = randomSeed();
   const res = resolveBattle(attacker, withGuests(defender, guests), balance, seed, battleWeather(target.col, target.row, due));
   if (!res.ok) throw new Error(`battle: ${res.code}`);
+  const admirals = await admiralsAfterBattle(tx, res.report, seed, null, admD, due); // Erfahrung, Schicksal
   const [owner] = await tx.select({ name: tables.player.name }).from(tables.player).where(eq(tables.player.id, target.playerId));
   notify.push([[target.playerId], "base"], [[target.playerId], "reports"], [[target.playerId], "missions"]);
-  const extra: Record<string, unknown> = { protectedPerResource: defender.protectedPerResource ?? 0, seed, ...(weak ? { weakBy: [...new Set(weakBy)] } : {}) };
+  const extra: Record<string, unknown> = { protectedPerResource: defender.protectedPerResource ?? 0, seed, ...(weak ? { weakBy: [...new Set(weakBy)] } : {}), ...(admirals ? { admirals } : {}) };
   return {
     kind: "sammelangriff", title: `Sammelangriff auf ${target.name}`, defenderPlayerId: target.playerId, defenderBaseId: target.id, nestId: null,
     defenderName: owner?.name ?? "?", report: res.report, loot: res.report.loot, extra,
