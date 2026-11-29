@@ -12,6 +12,7 @@ import {
   weeklyView, type Engine,
 } from "../src/index.ts";
 import { setRandomSeedSource } from "../src/store.ts";
+import { compassFrom } from "../src/fields-core.ts";
 import { addSecondHarbor } from "./multi-base.ts";
 
 const url = process.env.TEST_DATABASE_URL;
@@ -168,6 +169,8 @@ test("Felder 2: Geleitabteilung begleitet Ertragskonvois, verteidigt nur gegen d
   const defFleet = (raid.report as { battle: { defender: { before: Record<string, number> } } }).battle.defender;
   const fought = defFleet.before;
   assert.equal(fought.korvette ?? 0, before.korvette ?? 0, `Geleit kämpft mit: ${JSON.stringify(defFleet)}`);
+  const [held] = await db.select().from(tables.message).where(and(eq(tables.message.toPlayerId, a.playerId), sql`${tables.message.subject} like 'Kartell vor %abgewehrt'`));
+  assert.match(held?.body ?? "", new RegExp(`Lage: Feld ${target.col}/${target.row}, (\\d+ km \\S+ von |direkt bei )`), "Meldung nennt die Lage des Felds");
   const after1 = (await missionRow(gid)).returning as Record<string, number>;
   assert.ok((after1.korvette ?? 0) >= 2, `Geleit noch da: ${JSON.stringify(after1)}`);
 
@@ -180,6 +183,7 @@ test("Felder 2: Geleitabteilung begleitet Ertragskonvois, verteidigt nur gegen d
   await runUntil(warn.dueAt.getTime() + 1000);
   const msgs = await db.select().from(tables.message).where(and(eq(tables.message.toPlayerId, a.playerId), sql`${tables.message.subject} like 'Angriff auf %erkannt'`));
   assert.equal(msgs.length, 1, "Meldung an den Besitzer");
+  assert.ok(msgs[0].body.includes(`Lage: Feld ${target.col}/${target.row}`), `Lage in der Meldung: ${msgs[0].body}`);
   const atkId = (atk as { missionId: number }).missionId;
   const detectedAt = ((await missionRow(atkId)).plan as { detectedAtMs?: number }).detectedAtMs;
   assert.ok(detectedAt && detectedAt < arrive, "Erkennung im Plan gemerkt");
@@ -282,4 +286,12 @@ test("Felder 2: Verstärkung aus demselben und aus einem anderen Hafen; Wochenzi
   const goal = w2.goals.find((x) => x.id === w.goals[0].id)!;
   assert.equal(goal.progress, 1, JSON.stringify(goal));
   assert.equal(goal.done, true);
+});
+
+test("Feldmeldungen: Himmelsrichtung vom Hafen zum Feld", () => {
+  assert.equal(compassFrom({ col: 40, row: 40 }, { col: 40, row: 30 }), "nördlich");
+  assert.equal(compassFrom({ col: 40, row: 40 }, { col: 40, row: 50 }), "südlich");
+  assert.equal(compassFrom({ col: 40, row: 40 }, { col: 50, row: 40 }), "östlich");
+  assert.equal(compassFrom({ col: 40, row: 40 }, { col: 30, row: 40 }), "westlich");
+  assert.equal(compassFrom({ col: 40, row: 40 }, { col: 46, row: 30 }), "nordöstlich");
 });

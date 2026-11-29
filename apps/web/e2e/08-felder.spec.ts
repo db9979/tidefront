@@ -40,3 +40,17 @@ test("Rohstofffeld besetzen", async ({ page, player, seed }) => {
   await expect(page.getByRole("dialog").getByRole("heading", { name: /^Meine Felder 1\// })).toBeVisible();
   await expectNoHorizontalOverflow(page, "Truppen mit eigenem Feld");
 });
+
+test("Feldmeldung: Lage im Text, „Auf der Karte zeigen“ und Push-Link ?feld= öffnen das Feld", async ({ page, player, seed }) => {
+  const field = await reserveField(seed.sql, player);
+  await seed.sql`insert into message (from_player_id, to_player_id, subject, body)
+    values (null, ${player.id}, 'Kartell hält auf Erzbucht (Stufe 1) zu', ${`Ein Kartellverband (11 Schnellboote) greift in etwa 60 Minuten dein Feld an.\nLage: Feld ${field.col}/${field.row}, 120 km östlich von Testhafen.`})`;
+  await page.goto("/?tab=post");
+  await page.getByText("Kartell hält auf Erzbucht (Stufe 1) zu").first().click();
+  await expect(page.getByRole("dialog").getByText(`Lage: Feld ${field.col}/${field.row}`)).toBeVisible();
+  await page.getByRole("button", { name: "Auf der Karte zeigen" }).click();
+  await expect(page.getByText(/^Ertrag: .* je Stunde/)).toBeVisible();
+
+  await page.goto(`/?tab=karte&feld=${field.col}-${field.row}`);
+  await expect(page.getByText(/^Ertrag: .* je Stunde/)).toBeVisible();
+});

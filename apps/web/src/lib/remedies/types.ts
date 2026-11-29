@@ -11,7 +11,7 @@ export type NavTarget =
   // side/qty: Order vorbelegen (z. B. „Proviant verkaufen“ bei 0 Talern).
   | { to: "market"; resource?: string; seg?: "handel" | "spieler" | "vertraege"; /* vertraege: Lagezentrum */ side?: "buy" | "sell"; qty?: number }
   | { to: "troops"; seg: "einsatz" | "ausbilden" | "abwehr" }
-  | { to: "map" }
+  | { to: "map"; /** Karte auf dieses Feld zentrieren und sein Blatt öffnen. */ col?: number; row?: number }
   | { to: "lage" } // Basis → Lage (Startseite „Was steht an?“)
   | { to: "sichtungen" } // Karte mit offenem Blatt „Sichtungen“ (früher Karte → Sichtungen)
   // Meldungen (UX 0.43, E-2/E-6): Berichte · Post („nachrichten“) · Allianz · Saison (Wertung „rangliste“, Bilanz, Erfolge,

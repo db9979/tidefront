@@ -46,6 +46,30 @@ export const FIELD_KIND_TEXT: Record<string, string> = {
 };
 export const fieldName = (f: { kind: string; tier: number }) => `${FIELD_KIND_TEXT[f.kind] ?? f.kind} (Stufe ${f.tier})`;
 
+const COMPASS = ["nördlich", "nordöstlich", "östlich", "südöstlich", "südlich", "südwestlich", "westlich", "nordwestlich"];
+
+/** Himmelsrichtung von a nach b (acht Richtungen, ebene Näherung auf der Seekarte). */
+export function compassFrom(a: { col: number; row: number }, b: { col: number; row: number }): string {
+  const p = hexCenter(a.col, a.row), q = hexCenter(b.col, b.row);
+  const dx = (q.lon - p.lon) * Math.cos(((p.lat + q.lat) / 2) * (Math.PI / 180));
+  const dy = q.lat - p.lat;
+  const deg = (Math.atan2(dx, dy) * 180) / Math.PI; // 0 = Nord, im Uhrzeigersinn
+  return COMPASS[Math.round(((deg + 360) % 360) / 45) % 8];
+}
+
+/** Lage eines Felds für Meldungen: „Feld 34/12, 180 km nordöstlich von Nordhafen“ (Bezug: Hafen der Besatzung). */
+export async function fieldWhere(db: DbOrTx, f: { col: number; row: number; baseId: number | null }): Promise<string> {
+  const at = `Feld ${f.col}/${f.row}`;
+  if (f.baseId === null) return at;
+  const [b] = await db.select({ name: tables.base.name, col: tables.base.col, row: tables.base.row }).from(tables.base).where(eq(tables.base.id, f.baseId));
+  if (!b) return at;
+  const km = Math.round(hexDistanceKm(b, f) / 10) * 10;
+  return km < 10 ? `${at}, direkt bei ${b.name}` : `${at}, ${km} km ${compassFrom(b, f)} von ${b.name}`;
+}
+
+/** Push-Link: Karte mit diesem Feld (App: ?feld=Spalte-Zeile). */
+export const fieldMapUrl = (f: { col: number; row: number }) => `/?tab=karte&feld=${f.col}-${f.row}`;
+
 export function rules(): FieldsBalance | null {
   return fieldsOf(balance);
 }

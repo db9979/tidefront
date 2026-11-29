@@ -13,7 +13,7 @@ import { systemMessage } from "./alliance-core.ts";
 import { detectedAtOf, detectIncoming, isDetected, markDetected, warnFactor } from "./radar.ts";
 import { RADAR_RECHECK_MS } from "./event-notices.ts";
 import { fmtClock, playerName, type Notes } from "./naval-common.ts";
-import { FIELD_TYPE, fieldById, fieldName, type FieldRow } from "./fields-core.ts";
+import { FIELD_TYPE, fieldById, fieldMapUrl, fieldName, fieldWhere, type FieldRow } from "./fields-core.ts";
 
 /** Vorwarnzeit (Minuten, ohne Tarnung) für Felder des Hafens `b` zum Zeitpunkt `atMs`. */
 export async function fieldWarnMinutes(db: DbOrTx, b: BaseRow, atMs: number): Promise<number> {
@@ -58,16 +58,17 @@ export async function fieldWarning(tx: Tx, payload: Record<string, unknown>, due
   const arrive = m.arriveAt.getTime();
   const left = minutesText(arrive - due);
   const name = fieldName(f);
+  const where = await fieldWhere(tx, f);
   const notify: Notes = [[[f.ownerId], "missions"]];
   await systemMessage(tx, notify, [f.ownerId], `Angriff auf ${name} erkannt`,
     `Das Radar von ${b.name} meldet einen Verband von ${attacker} auf dem Weg zu deinem Feld ${name}. Ankunft in ${left} ` +
-    `(${fmtClock(arrive)} Uhr). Deine Besatzung verteidigt; du kannst sie verstärken oder zurückrufen.`);
+    `(${fmtClock(arrive)} Uhr). Deine Besatzung verteidigt; du kannst sie verstärken oder zurückrufen.\nLage: ${where}.`);
   return {
     notify,
     push: [{ playerId: f.ownerId, notice: {
-      kind: "attack", url: "/?tab=truppen", tag: `field-attack-${m.id}`, title: `Angriff auf ${name} erkannt`,
+      kind: "attack", url: fieldMapUrl(f), tag: `field-attack-${m.id}`, title: `Angriff auf ${name} erkannt`,
       body: `${attacker} greift dein Feld an. Ankunft in ${left} (${fmtClock(arrive)} Uhr).`,
-      facts: [["Angreifer", attacker], ["Ziel", name], ["Ankunft in", left], ["Ankunft", `${fmtClock(arrive)} Uhr`]],
+      facts: [["Angreifer", attacker], ["Ziel", name], ["Lage", where], ["Ankunft in", left], ["Ankunft", `${fmtClock(arrive)} Uhr`]],
     } }],
   };
 }

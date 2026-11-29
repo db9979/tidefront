@@ -18,7 +18,7 @@ import { systemMessage } from "./alliance-core.ts";
 import { runningSeasonRow } from "./world-events.ts";
 import { activeBlockade, createConvoy } from "./naval.ts";
 import { pushNotice, storeNavalReport, type Notes } from "./naval-common.ts";
-import { HOUR_MS, allianceMap, garrisonMods, fieldById, fieldName, ownedBy, rules, spawnFields, zonesOf, type FieldRow } from "./fields-core.ts";
+import { HOUR_MS, allianceMap, garrisonMods, fieldById, fieldMapUrl, fieldName, fieldWhere, ownedBy, rules, spawnFields, zonesOf, type FieldRow } from "./fields-core.ts";
 import { endGarrison, releaseField } from "./fields-missions.ts";
 import { fieldEscortOf } from "./fields-escort.ts";
 import { garrisonAdmiral } from "./fields-admiral.ts";
@@ -103,8 +103,10 @@ async function fieldTick(tx: Tx, due: number): Promise<HandlerResult> {
       if (raid) {
         const at = due + r.cartelRaidLeadMinutes * 60000;
         await scheduleEvent(tx, "field_raid", at, { fieldId: f.id, ownerId: f.ownerId, units: raid }, null);
-        push.push(pushNotice(f.ownerId!, "attack", `Kartell hält auf ${fieldName(f)} zu`, `Ankunft in etwa ${r.cartelRaidLeadMinutes} Minuten. Deine Besatzung verteidigt (mit Geleitabteilung).`));
-        await systemMessage(tx, notify, [f.ownerId!], `Kartell hält auf ${fieldName(f)} zu`, `Ein Kartellverband (${nOf(raid.schnellboot ?? 0, "Schnellboot", "Schnellboote")}) greift in etwa ${r.cartelRaidLeadMinutes} Minuten dein Feld an.`);
+        const where = await fieldWhere(tx, f);
+        const warn = pushNotice(f.ownerId!, "attack", `Kartell hält auf ${fieldName(f)} zu`, `${where}. Ankunft in etwa ${r.cartelRaidLeadMinutes} Minuten. Deine Besatzung verteidigt (mit Geleitabteilung).`);
+        push.push({ ...warn, notice: { ...warn.notice, url: fieldMapUrl(f) } });
+        await systemMessage(tx, notify, [f.ownerId!], `Kartell hält auf ${fieldName(f)} zu`, `Ein Kartellverband (${nOf(raid.schnellboot ?? 0, "Schnellboot", "Schnellboote")}) greift in etwa ${r.cartelRaidLeadMinutes} Minuten dein Feld an.\nLage: ${where}.`);
       }
     }
   }
@@ -171,7 +173,8 @@ async function fieldRaid(tx: Tx, payload: Record<string, unknown>, due: number):
     kind: "feld", title, attackerPlayerId: null, defenderPlayerId: owner, defenderBaseId: f.baseId, winner: destroyed ? "attacker" : "defender", seed, atMs: due,
     report: { field: { id: f.id, kind: f.kind, tier: f.tier, outcome: destroyed ? "cartel" : "held" }, battle: { ...report, loot: {} }, attackerName: "Freibeuter-Kartell", defenderName: "Besatzung", targetName: name, attacker: { units }, ...(admirals ? { admirals } : {}) },
   });
-  await systemMessage(tx, notify, [owner], title, destroyed ? `Das Kartell hat deine Besatzung auf ${name} geschlagen. Das Feld ist wieder neutral.` : `Deine Besatzung auf ${name} hat den Kartellverband zurückgeschlagen.`);
+  const where = await fieldWhere(tx, f);
+  await systemMessage(tx, notify, [owner], title, (destroyed ? `Das Kartell hat deine Besatzung auf ${name} geschlagen. Das Feld ist wieder neutral.` : `Deine Besatzung auf ${name} hat den Kartellverband zurückgeschlagen.`) + `\nLage: ${where}.`);
   return { notify, push: [pushNotice(owner, "attack", title, destroyed ? "Das Feld ist wieder neutral." : "Das Feld bleibt deins.", "berichte", reportId)] };
 }
 

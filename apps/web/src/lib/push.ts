@@ -116,6 +116,7 @@ export type OpenTarget = {
   /** Mehrere Häfen: diesen Hafen aktiv machen. */ base?: number;
   /** E-Mail-Link: diesen Bericht öffnen. */ report?: number;
   /** E-Mail-Link „Im Kampfsimulator öffnen“ (&sim=1, nur mit bericht). */ sim?: boolean;
+  /** Karte auf dieses Feld (?feld=Spalte-Zeile, z. B. Warnung vor einem Angriff auf ein Rohstofffeld). */ hex?: { col: number; row: number };
 };
 
 const TABS = ["basis", "karte", "truppen", "berichte", "boerse"] as const;
@@ -138,6 +139,11 @@ const ALIAS: Record<string, { tab: NonNullable<OpenTarget["tab"]>; sub?: string 
 const SUBS = new Set(["lage", "hafen", "berichte", "nachrichten", "post", "allianz", "saison", "rangliste", "bilanz", "erfolge", "welt", "sichtungen", "lagebild"]);
 
 /** Ziel aus einer App-Adresse (Benachrichtigung): ?tab=berichte&sub=nachrichten, ?view=admin, ?base=12 (Hafen). */
+function hexParam(v: string | null): { col: number; row: number } | undefined {
+  const m = /^(\d{1,4})-(\d{1,4})$/.exec(v ?? "");
+  return m ? { col: Number(m[1]), row: Number(m[2]) } : undefined;
+}
+
 export function parseOpenUrl(url: string): OpenTarget {
   const q = new URL(url, location.origin).searchParams;
   const raw = q.get("tab") ?? "";
@@ -153,6 +159,7 @@ export function parseOpenUrl(url: string): OpenTarget {
     base: /^\d{1,9}$/.test(q.get("base") ?? "") ? Number(q.get("base")) : undefined,
     report: /^\d{1,9}$/.test(q.get("bericht") ?? "") ? Number(q.get("bericht")) : undefined,
     sim: q.get("sim") === "1" && /^\d{1,9}$/.test(q.get("bericht") ?? "") ? true : undefined,
+    hex: hexParam(q.get("feld")),
   };
 }
 

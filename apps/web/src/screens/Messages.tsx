@@ -9,6 +9,12 @@ import { Icon } from "../icons.tsx";
 import { useNav } from "../lib/nav.ts"; // UX-0.43 C3: Leerzustand mit Handlung
 
 type Msg = Outputs["social"]["messages"]["inbox"][number];
+
+/** Systemmeldung mit Ortsangabe („Feld 34/12“): Ziel für „Auf der Karte zeigen“. */
+function fieldOf(body: string): { col: number; row: number } | null {
+  const m = /\bFeld (\d{1,4})\/(\d{1,4})\b/.exec(body);
+  return m ? { col: Number(m[1]), row: Number(m[2]) } : null;
+}
 export interface Draft { to: { id: number; name: string } | null; subject: string; body: string }
 
 const SYSTEM = "Hafenmeisterei";
@@ -90,6 +96,9 @@ export function MessagesScreen({ setCompose }: { setCompose: (d: Draft) => void 
               {box === "inbox" ? "von" : "an"} <strong className="text-slate-200">{open.other?.name ?? SYSTEM}</strong> · {fmtTime(open.atMs)}
             </p>
             <p className="text-sm whitespace-pre-wrap break-words mb-4">{open.body}</p>
+            {!open.other && fieldOf(open.body) && (
+              <Button kind="secondary" className="w-full mb-2" onClick={() => { setOpen(null); nav.go({ to: "map", ...fieldOf(open.body)! }); }}>Auf der Karte zeigen</Button>
+            )}
             {open.other && (
               <Button className="w-full" onClick={() => reply(open)}>{box === "inbox" ? "Antworten" : "Noch einmal schreiben"}</Button>
             )}

@@ -124,7 +124,7 @@ function Game({ playerId, playerName, onLoggedOut }: { playerId: number; playerN
   usePlanRequests((r) => { views.closeAll(); setMapBig(false); setResearch(false); setPlan({ target: r.target, preset: { type: r.type, units: r.units }, seq: Date.now() }); });
   // Sprungziel für die Karte (z. B. „auf der Karte zeigen“). Die Karte verbraucht es beim Öffnen einmal; mapSeq erzwingt
   // dafür ein neues Kartenbild. Danach bleibt die Karte bei späterer Rückkehr ohne geöffnetes Missions-/Feldblatt.
-  const [mapFocus, setMapFocus] = useState<Target | null>(null);
+  const [mapFocus, setMapFocus] = useState<Target | null>(opened.hex ?? null); // Startlink ?feld=
   const [mapSeq, setMapSeq] = useState(0);
   const showOnMap = (t: Target) => { setMapFocus(t); setMapSeq((n) => n + 1); go("karte"); };
   // Sichtungen (früher Karte → Sichtungen): Blatt der Karte; wie mapFocus einmal beim Öffnen verbraucht.
@@ -191,6 +191,7 @@ function Game({ playerId, playerName, onLoggedOut }: { playerId: number; playerN
       if (t.tab === "basis") setBasisSub(t.sub === "hafen" ? "hafen" : "lage");
       if (t.tab === "berichte" && t.sub) setSub(asMeldungenTab(t.sub));
       if (t.tab === "karte" && t.sub === "sichtungen") { setMapSichtungen(true); setMapSeq((n) => n + 1); }
+      if (t.hex) { setMapFocus(t.hex); setMapSeq((n) => n + 1); }
       if (t.base) setActiveBase(t.base);
     };
     navigator.serviceWorker?.addEventListener("message", onMsg);
@@ -285,7 +286,7 @@ function Game({ playerId, playerName, onLoggedOut }: { playerId: number; playerN
         setMarketOrder(t.side ? { side: t.side, qty: t.qty } : undefined);
         break;
       case "troops": localStorage.setItem("tf-seg:truppen", t.seg); setSheet(null); go("truppen"); break;
-      case "map": setSheet(null); go("karte"); break;
+      case "map": setSheet(null); if (t.col !== undefined && t.row !== undefined) showOnMap({ col: t.col, row: t.row }); else go("karte"); break;
       case "view": setSheet(null); openView({ id: t.view, focus: t.focus ?? null }); break;
       case "meldungen":
         setSheet(null);
@@ -306,7 +307,7 @@ function Game({ playerId, playerName, onLoggedOut }: { playerId: number; playerN
       case "sichtungen": return false;
       case "market": return tab === "boerse" && !t.resource && !t.side && (localStorage.getItem("tf-seg:boerse") ?? "handel") === (t.seg ?? "handel");
       case "troops": return tab === "truppen" && localStorage.getItem("tf-seg:truppen") === t.seg;
-      case "map": return tab === "karte";
+      case "map": return t.col === undefined && tab === "karte";
       case "meldungen": return t.sub !== "lagebild" && tab === "berichte" && (sub === t.sub || (t.sub === "saison" && sub === "rangliste") || (t.sub === "rangliste" && sub === "saison"));
     }
   };
