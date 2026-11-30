@@ -114,19 +114,24 @@ after(async () => {
   await client.end();
 });
 
-test("Planung: erstes Ereignis nach Saisonbeginn, nie gegen Anfängerschutz, nächstes nach 2–4 Tagen", async () => {
+test("Planung: erstes Ereignis nach Saisonbeginn, gegen Anfängerschutz nur Schatzschiff, nächstes nach 2–4 Tagen", async () => {
   const season = (await runningSeason(db))!;
   const at = await ensureWorldEventPlanner(db, Date.now());
   assert.ok(at! >= season.startsAt.getTime() + w().firstSpawnAfterHours * HOUR);
   assert.equal(await ensureWorldEventPlanner(db, Date.now()), null, "nur ein geplantes Ereignis");
-  // Nur Anfänger: kein Ereignis, neuer Versuch nach retryHours.
+  // Nur Anfänger: höchstens ein Schatzschiff (greift niemanden an), nie Großflotte oder Belagerung – für jede gewünschte Art.
   await newPlayer("Neu", 30, true);
-  await db.update(tables.gameEvent).set({ dueAt: new Date() }).where(eq(tables.gameEvent.type, "world_event_spawn"));
-  const t0 = Date.now();
-  await processDue(engine, t0 + 1000);
-  assert.equal((await db.select().from(tables.worldEvent).where(sql`status <> 'ended'`)).length, 0);
+  for (const kind of ["grossflotte", "belagerung", "schatzschiff"] as const) {
+    await db.update(tables.gameEvent).set({ dueAt: new Date(), payload: sql`${tables.gameEvent.payload} || ${JSON.stringify({ kind })}::jsonb` })
+      .where(and(eq(tables.gameEvent.type, "world_event_spawn"), eq(tables.gameEvent.status, "pending")));
+    await processDue(engine, Date.now() + 1000);
+    const made = await db.select().from(tables.worldEvent).where(sql`status <> 'ended'`);
+    assert.deepEqual(made.map((e) => e.kind), ["schatzschiff"], `Anfänger, gewünscht ${kind}: Schatzschiff`);
+    await db.update(tables.worldEvent).set({ status: "ended", outcome: "test" });
+    await db.delete(tables.gameEvent).where(sql`${tables.gameEvent.type} in ('world_event_end', 'world_event_move')`);
+  }
   let [next] = await db.select().from(tables.gameEvent).where(and(eq(tables.gameEvent.type, "world_event_spawn"), eq(tables.gameEvent.status, "pending")));
-  assert.ok(Math.abs(next.dueAt.getTime() - t0 - w().retryHours * HOUR) < 60000);
+  assert.ok(next, "nächstes Ereignis geplant");
   // Ein erfahrener Spieler: das Ereignis entsteht, nächstes in 48–96 h.
   const p = await newPlayer("Alt", 31);
   await db.update(tables.gameEvent).set({ dueAt: new Date() }).where(eq(tables.gameEvent.id, next.id));

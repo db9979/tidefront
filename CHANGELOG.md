@@ -2,6 +2,10 @@
 
 Änderungen an TIDEFRONT, neueste zuerst. Die Version steht im Handbuch unten und auf dem Anmeldebildschirm.
 
+## 0.57.3 – 30.11.2026
+
+- Weltereignisse: Ein Schatzschiff kann schon in der ersten Woche auftauchen, auch wenn alle Häfen noch im Anfängerschutz sind. Es greift niemanden an, es ist reine Beute. Großflotte und Belagerung treffen weiterhin nie Häfen im Anfängerschutz.
+
 ## 0.57.2 – 30.11.2026
 
 - Karte: Ein Tipp auf einen Stapel („2“) zeigt immer die Liste der Zeichen an dieser Stelle. Liegen alle auf einem Feld, öffnet zusätzlich das Feldblatt.

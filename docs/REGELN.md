@@ -305,8 +305,10 @@ Zeitlich begrenzte Ereignisse auf der Karte, die alle Spieler betreffen und Zusa
   je eines im Abstand `spawnIntervalHours` (gleichverteilt, ganze Stunden). Die Art wird nach `kindWeights` gezogen;
   findet sie kein Ziel, wird eine andere Art versucht, sonst nach `retryHours` erneut. Endet die Saison in weniger als
   `minSeasonHoursLeft` Stunden, entsteht keines mehr.
-- **Ziele:** Häfen im Anfängerschutz sind nie Ziel und nie Bezug. Die Belagerung trifft nur einen Hafen ohne jeden Schutz,
-  der nicht schon belagert ist.
+- **Ziele:** Häfen im Anfängerschutz sind nie Ziel und nie Bezug von Großflotte und Belagerung. Die Belagerung trifft nur
+  einen Hafen ohne jeden Schutz, der nicht schon belagert ist. Ausnahme **Schatzschiff:** Es greift niemanden an und darf
+  deshalb auch neben Häfen im Anfängerschutz auftauchen (alle Häfen sind Ausgangspunkt und Bezug) – so gibt es auch in
+  der ersten Saisonwoche, solange alle Häfen geschützt sind, Ereignisse.
 - **Stärke:** Faktor `1 + seasonGrowth * Saisonfortschritt`. Bezugs-Lebenspunkte = Median der Verteidigungs-Lebenspunkte
   (wie beim Kartell-Überfall) der Bezugshäfen, mindestens `minReferenceHp`. Schnellboote =
   `max(Mindestzahl, round(Bezug * Anteil * Faktor / hp(schnellboot)))`.

@@ -1,6 +1,8 @@
 // Weltereignisse: Entstehen (game_event world_event_spawn). Wählt Art, Ziel und Route, stellt den Verband nach
 // Saisonfortschritt und Spielerstärke zusammen, plant Fahrt, Angriffe und Ende, kündigt per Nachricht und Push an.
-// Nie gegen Spieler im Anfängerschutz; die Belagerung trifft nur gerade ungeschützte Häfen.
+// Nie gegen Spieler im Anfängerschutz; die Belagerung trifft nur gerade ungeschützte Häfen. Ausnahme Schatzschiff: Es greift
+// niemanden an (reine Beute), darf also auch neben Häfen im Anfängerschutz auftauchen – sonst gäbe es in der ersten
+// Saisonwoche, solange alle Häfen geschützt sind, gar keine Ereignisse.
 import {
   armadaTargetHp,
   buildRoute,
@@ -89,7 +91,8 @@ function seaBfs(from: Hex, maxHops: number): Map<string, { hex: Hex; hops: numbe
   return seen;
 }
 
-async function candidates(tx: Tx, due: number): Promise<Candidate[]> {
+/** Alle Häfen (auch im Anfängerschutz, Feld `beginner`); Großflotte und Belagerung filtern die geschützten heraus. */
+async function candidates(tx: Tx, due: number): Promise<(Candidate & { beginner: boolean })[]> {
   const rows = await tx.select().from(tables.base);
   return rows
     .map((b) => {
@@ -97,9 +100,9 @@ async function candidates(tx: Tx, due: number): Promise<Candidate[]> {
       return {
         baseId: b.id, playerId: b.playerId, name: b.name, col: b.col, row: b.row, state, hp: defenseHp(state.units, state.defenses, balance),
         armadaHp: armadaTargetHp(state.units, state.defenses, balance),
+        beginner: isBeginnerProtected(state.protection, due, balance),
       };
-    })
-    .filter((c) => !isBeginnerProtected(c.state.protection, due, balance));
+    });
 }
 
 interface Draft {
@@ -223,13 +226,16 @@ export async function spawnWorldEvent(
   tx: Tx, due: number, wanted: WorldEventKind, seasonId: number | null, progress: number, focusBaseId?: number,
 ): Promise<{ id: number; kind: WorldEventKind; jobs: NoticeJob[] } | null> {
   const rng = mulberry32(randomSeed());
-  const cands = await candidates(tx, due);
+  const every = await candidates(tx, due);
+  const cands = every.filter((c) => !c.beginner);
   const focus = focusBaseId === undefined ? cands : cands.filter((c) => c.baseId === focusBaseId);
+  // Schatzschiff: alle Häfen als Ausgangspunkt und Bezug (auch im Anfängerschutz).
+  const treasureFocus = focusBaseId === undefined ? every : every.filter((c) => c.baseId === focusBaseId);
   const besieged = new Set((await openWorldEvents(tx)).filter((e) => e.kind === "belagerung").map((e) => e.targetBaseId!));
   const order = [wanted, ...WORLD_EVENT_KINDS.filter((k) => k !== wanted)];
   let d: Draft | null = null;
   for (const kind of order) {
-    d = kind === "schatzschiff" ? await draftTreasure(tx, rng, due, cands, progress, focus)
+    d = kind === "schatzschiff" ? await draftTreasure(tx, rng, due, every, progress, treasureFocus)
       : kind === "grossflotte" ? draftArmada(rng, due, cands, progress, focus)
       : await draftSiege(rng, due, focus, progress, besieged);
     if (d) break;
