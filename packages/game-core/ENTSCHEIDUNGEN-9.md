@@ -276,3 +276,12 @@ weil weniger Ware in Elektronik getauscht werden muss. Verworfen: höherer Unter
 und Nester, Proviant wird dadurch nicht gebraucht) und Versorgungshof 65 (hebt den Gewinn der Chipfabrik wieder auf; die
 KI verkauft Proviant für Taler). Offen: ein echter Proviant-Verbrauch (z. B. Proviant in Baukosten oder Forschung) –
 erst mit Simulation entscheiden. Wächter in allen Läufen gleich (nur die bekannte Warnung „KI-Sieg über Nest 6“).
+
+Nachtrag Proviant-Verbrauch (30.11.2026, Basis v1.39): Kein Gebäude kostet direkt Proviant, nur die Kostenverschiebung
+(`building.costShift`, 3 %/Stufe bis 35 % des Stahls, davon 35 % auf Proviant). Geprüft, Seed 4242, Punkte der KI an Tag 35:
+Basis 74.174 (KZ 10/10/10, 2 Warnungen) · P1 Verschiebung nur auf Proviant (Baukosten-Anteil Proviant bis Stufe 10:
+8 → 20 %) 70.006 (−6 %, KZ 9/8/8, 4 Warnungen: Lager > 48 h) · P2 dazu 5 %/Stufe bis 50 % (→ 31 %) 67.853 (−9 %, KZ
+9/9/9, Nest 4 erst Tag 29). Proviant-Lager sanken nicht verlässlich (P2 Tag 28: 141 h). **Verworfen.** Hinweis: Der
+Saisonlauf ist trotz gleichem Seed nicht deterministisch (Basis v1.39 mit Seed 4242 einmal 82.843, einmal 74.174
+Punkte), Unterschiede unter ~10 % sind Rauschen; die Richtung war in beiden Varianten aber einheitlich schlechter.
+Offene Idee: Proviant an Aktivität statt an den Ausbau binden (Verpflegung je Mission nach Truppenzahl und Dauer).
