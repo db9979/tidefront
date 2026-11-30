@@ -252,3 +252,27 @@ der Testumgebung.
   Spieler, die Tests selbst per `chooseBase` anlegen (20-kopfgeld, 32-alles-andere, 10-befunde), liegen in der Zone ihres
   eigenen Test-Hafens, sind aber nicht eigens reserviert. Häfen beendeter Tests bleiben stehen (Reservierung gilt nur für
   laufende Tests). 35-karte-ruhe „Hafen neben einem Handelshafen“ (anderer Entwickler) überspringt sich je nach Startplatz.
+
+## Rohstoffbalance: Chipfabrik 60 statt 45 (Balance v1.39, 30.11.2026)
+
+Anlass: Live-Saison (Tag 4) mit Elektronik-Engpass (Lager 4 h Produktion) und Proviant-Überschuss (77 h, KI 42 % Füllgrad,
+Börsenpreis unter Richtwert). Ursache in den Grundwerten: Anteil an der Produktion je Stufe Stahl 39 / Treibstoff 20 /
+Elektronik 15 / Proviant 26 %, Anteil an den Baukosten aller Gebäude bis Stufe 6 aber 54 / 15 / 26 / 4 %.
+
+Saisonlauf (`npm run sim:saison`, 42 Tage, drei KI-Spieler; Varianten per Wrapper, der `balance` vor dem Lauf ändert),
+Summe der KI-Punkte an Tag 35, Lager in Stunden Produktion (Mittel Tag 21/28):
+
+| Variante | Seed | Punkte | Ausbau | Elektronik h | Proviant h |
+|---|---|---|---|---|---|
+| Basis | 4242 | 74.525 | 40.357 | 44/47 | 90/88 |
+| Chipfabrik 60 | 4242 | 82.843 (+11 %) | 44.785 | 33/34 | 71/68 |
+| Chipfabrik 60, Unterhalt ×2,5 | 4242 | 59.500 (−20 %) | 33.600 | 56/66 | 108/129 |
+| Chipfabrik 60, Versorgungshof 65 | 4242 | 73.867 (−1 %) | 39.624 | 44/47 | 76/105 |
+| Basis | 777 | 77.321 | 40.616 | 44/45 | 83/109 |
+| Chipfabrik 60 | 777 | 80.851 (+5 %) | 44.026 | 43/38 | 55/68 |
+
+Entscheidung: **Chipfabrik `perHour` 45 → 60.** In beiden Seeds mehr Ausbau (+8 bis +11 %), Proviant staut sich weniger,
+weil weniger Ware in Elektronik getauscht werden muss. Verworfen: höherer Unterhalt (frisst Produktion, bremst Militär
+und Nester, Proviant wird dadurch nicht gebraucht) und Versorgungshof 65 (hebt den Gewinn der Chipfabrik wieder auf; die
+KI verkauft Proviant für Taler). Offen: ein echter Proviant-Verbrauch (z. B. Proviant in Baukosten oder Forschung) –
+erst mit Simulation entscheiden. Wächter in allen Läufen gleich (nur die bekannte Warnung „KI-Sieg über Nest 6“).

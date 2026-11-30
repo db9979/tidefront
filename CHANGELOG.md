@@ -2,6 +2,10 @@
 
 Änderungen an TIDEFRONT, neueste zuerst. Die Version steht im Handbuch unten und auf dem Anmeldebildschirm.
 
+## 0.58.0 – 30.11.2026
+
+- Balance v1.39: Die Chipfabrik liefert 60 statt 45 Elektronik je Stufe und Stunde. Elektronik war der Engpass beim Ausbau, während Proviant sich staute. In der Saisonsimulation kommen die Häfen damit rund 10 % schneller voran. Gilt sofort, auch in der laufenden Saison.
+
 ## 0.57.3 – 30.11.2026
 
 - Weltereignisse: Ein Schatzschiff kann schon in der ersten Woche auftauchen, auch wenn alle Häfen noch im Anfängerschutz sind. Es greift niemanden an, es ist reine Beute. Großflotte und Belagerung treffen weiterhin nie Häfen im Anfängerschutz.

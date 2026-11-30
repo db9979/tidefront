@@ -1,5 +1,5 @@
 {
-  "version": "v1.38",
+  "version": "v1.39",
   "resources": ["stahl", "treibstoff", "elektronik", "proviant"],
   "start": { "stahl": 2000, "treibstoff": 1000, "elektronik": 500, "proviant": 1000 },
   "baseTricklePerHour": { "stahl": 20, "treibstoff": 10, "elektronik": 5, "proviant": 15 },
@@ -17,7 +17,7 @@
     "kommandozentrale": { "cost": { "stahl": 400, "treibstoff": 100, "elektronik": 100 }, "seconds": 120, "commandPointsBase": 60, "commandPointsPerLevel": 30, "commandPointsLateFromLevel": 8, "commandPointsLatePerLevel": 60 },
     "stahlwerk": { "cost": { "stahl": 120, "treibstoff": 30, "elektronik": 0 }, "seconds": 20, "produces": "stahl", "perHour": 120, "powerPerLevel": 10 },
     "raffinerie": { "cost": { "stahl": 150, "treibstoff": 20, "elektronik": 10 }, "seconds": 25, "produces": "treibstoff", "perHour": 60, "powerPerLevel": 12 },
-    "chipfabrik": { "cost": { "stahl": 150, "treibstoff": 40, "elektronik": 10 }, "seconds": 40, "produces": "elektronik", "perHour": 45, "powerPerLevel": 15 },
+    "chipfabrik": { "cost": { "stahl": 150, "treibstoff": 40, "elektronik": 10 }, "seconds": 40, "produces": "elektronik", "perHour": 60, "powerPerLevel": 15 },
     "versorgungshof": { "cost": { "stahl": 100, "treibstoff": 20, "elektronik": 0 }, "costShiftTo": { "proviant": 0.5, "elektronik": 0.5 }, "seconds": 20, "produces": "proviant", "perHour": 80, "powerPerLevel": 6 },
     "kraftwerk": { "cost": { "stahl": 140, "treibstoff": 40, "elektronik": 10 }, "seconds": 25, "powerSupplyPerLevel": 60, "fuelPerHourPerLevel": 3 },
     "windpark": { "cost": { "stahl": 180, "treibstoff": 10, "elektronik": 40 }, "seconds": 30, "windPowerPerLevel": 90, "stormCutoff": 0.95 },
