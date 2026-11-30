@@ -2,6 +2,10 @@
 
 Änderungen an TIDEFRONT, neueste zuerst. Die Version steht im Handbuch unten und auf dem Anmeldebildschirm.
 
+## 0.57.2 – 30.11.2026
+
+- Karte: Ein Tipp auf einen Stapel („2“) zeigt immer die Liste der Zeichen an dieser Stelle. Liegen alle auf einem Feld, öffnet zusätzlich das Feldblatt.
+
 ## 0.57.1 – 29.11.2026
 
 - Verträge: Kann ein Handelspartner eine Lieferung gerade nicht bezahlen (zu wenig Taler für die Treuhand), ist „Du lieferst …“ schon in der Angebotsliste ausgegraut, und die Vorschau nennt den Grund – statt „Das Kontingent reicht dafür nicht (bis 0)“.

@@ -311,11 +311,12 @@ export function HexMap(props: HexMapProps) {
           }
           const st = s.stacks.hit(x, y, radius, sc);
           if (st && (!best || st.d <= best.d)) {
-            // Alle Einträge auf einem Feld: das Feld wählen (Infoblatt zeigt alles); sonst Auswahlliste am Stapel.
+            // Alle Einträge auf einem Feld: das Feld wählen (Infoblatt) und trotzdem die Liste am Stapel zeigen, damit
+            // sichtbar bleibt, was dort liegt; sonst nur die Auswahlliste.
             const hexes = st.entries.map((e) => (e.missionId === undefined && !e.convoy && e.hex ? e.hex() : null));
             const h0 = hexes[0];
             if (h0 && hexes.every((h) => h && h.col === h0.col && h.row === h0.row)) onSelectRef.current(h0);
-            else setPick({ entries: st.entries, x: st.at.x * sc + world.x, y: st.at.y * sc + world.y, w: app.screen.width, h: app.screen.height });
+            setPick({ entries: st.entries, x: st.at.x * sc + world.x, y: st.at.y * sc + world.y, w: app.screen.width, h: app.screen.height });
             return;
           }
           if (best && onMissionRef.current) {
