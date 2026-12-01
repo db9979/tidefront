@@ -2,6 +2,10 @@
 
 Änderungen an TIDEFRONT, neueste zuerst. Die Version steht im Handbuch unten und auf dem Anmeldebildschirm.
 
+## 0.59.0 – 01.12.2026
+
+- Balance v1.40: **Verpflegung.** Verbände nehmen beim Auslaufen Proviant mit: Unterhalt der Einheiten je Stunde mal der Stunden unterwegs, bei Patrouille und Feldzug für die ganze Fahrt. Die Planung zeigt die Menge neben dem Treibstoff. Reicht der Proviant nicht, läuft der Verband nicht aus. Wer viel und weit fährt, braucht damit Proviant; wer daheim bleibt, merkt nichts. Die KI-Spieler halten Proviant für ihre Fahrten zurück.
+
 ## 0.58.0 – 30.11.2026
 
 - Balance v1.39: Die Chipfabrik liefert 60 statt 45 Elektronik je Stufe und Stunde. Elektronik war der Engpass beim Ausbau, während Proviant sich staute. In der Saisonsimulation kommen die Häfen damit rund 10 % schneller voran. Gilt sofort, auch in der laufenden Saison.

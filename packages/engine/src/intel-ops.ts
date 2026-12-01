@@ -56,7 +56,7 @@ export async function previewIntelOp(engine: Engine, playerId: number, i: IntelO
     const m = r.mission as Mission & { patrol?: PatrolPlan };
     const far = i.op === "patrouille" ? Math.max(0, ...(i.waypoints ?? []).map((w) => hexDistanceKm(own, w))) : m.distanceKm;
     return {
-      ok: true as const, distanceKm: Math.round(far), travelSeconds: m.travelSeconds, route: m.route ?? null, fuelCost: m.fuelCost,
+      ok: true as const, distanceKm: Math.round(far), travelSeconds: m.travelSeconds, route: m.route ?? null, fuelCost: m.fuelCost, rationCost: m.rationCost ?? 0,
       arriveAtMs: m.arriveAtMs, returnAtMs: m.returnAtMs, sightKm: m.patrol?.sightKm ?? null, sonarKm: m.patrol?.sonarKm ?? null,
       cost: "cost" in r ? r.cost : null,
       turnPoints: ("turnPoints" in r ? r.turnPoints : null) as { x: number; y: number; km: number }[] | null, // Aufklärung auf Sicht: Wendepunkte der Kampagne

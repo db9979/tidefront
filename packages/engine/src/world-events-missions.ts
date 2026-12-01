@@ -150,7 +150,7 @@ export async function previewAgainstEvent(db: DbOrTx, playerId: number, own: Bas
     distanceKm,
     travelSeconds: r.mission.travelSeconds,
     route: r.mission.route ?? null, // Seewege
-    fuelCost: r.mission.fuelCost,
+    fuelCost: r.mission.fuelCost, rationCost: r.mission.rationCost ?? 0,
     arriveAtMs: r.mission.arriveAtMs,
     returnAtMs: r.mission.returnAtMs,
     target: { kind: "event", own: false },

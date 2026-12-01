@@ -22,7 +22,7 @@ test("Rohstofffeld besetzen", async ({ page, player, seed }) => {
   for (const name of ["Korvette", "Zerstörer"]) {
     await page.getByRole("listitem").filter({ hasText: new RegExp(`^${name}\\d`) }).getByRole("button", { name: "alle" }).click();
   }
-  await expect(page.getByText(/^Fahrt .* Treibstoff$/)).toBeVisible();
+  await expect(page.getByText(/^Fahrt .* Treibstoff( · .* Proviant)?$/)).toBeVisible();
   await expectNoHorizontalOverflow(page, "Besetzen planen");
   await page.getByRole("button", { name: "Auslaufen" }).click();
   await expect(page.getByRole("heading", { name: "Mission gestartet" })).toBeVisible();

@@ -19,10 +19,15 @@ export function pairBrakeText(pairFights: number, pairFactor: number, name: stri
     : `Paarbremse: schon ${pairFights} Kämpfe mit ${name} in ${windowHours} h – dieser zählt nicht für die Wertung.`;
 }
 
-/** Zeilen der Vorschau je Missionsart: Reisezeit, Treibstoff, Ankunft/Rückkehr wie planMission sie rechnet. */
-export function previewLines(type: string, p: { travelSeconds: number; fuelCost: number; arriveAtMs: number; returnAtMs: number }, fmt: (ms: number) => string): { travel: string; fuel: string; times: string } {
+/** Zeilen der Vorschau je Missionsart: Reisezeit, Treibstoff (samt Verpflegung), Ankunft/Rückkehr wie planMission sie rechnet. */
+export function previewLines(type: string, p: { travelSeconds: number; fuelCost: number; rationCost?: number; arriveAtMs: number; returnAtMs: number }, fmt: (ms: number) => string): { travel: string; fuel: string; times: string } {
   const travel = fmtSeconds(p.travelSeconds);
   const fuel = fmtNum(p.fuelCost);
+  const lines = previewFuelLines(type, p, travel, fuel, fmt);
+  return p.rationCost ? { ...lines, fuel: `${lines.fuel} · Verpflegung ${fmtNum(p.rationCost)} Proviant` } : lines;
+}
+
+function previewFuelLines(type: string, p: { arriveAtMs: number; returnAtMs: number }, travel: string, fuel: string, fmt: (ms: number) => string): { travel: string; fuel: string; times: string } {
   switch (type) {
     case "verlegung": // nur Hinfahrt (returnAtMs = arriveAtMs), Treibstoff einfach
       return { travel: `Reisezeit ${travel} (nur hin)`, fuel: `Treibstoff ${fuel} (nur hin)`, times: `Ankunft ${fmt(p.arriveAtMs)} – der Verband bleibt dort` };

@@ -154,7 +154,7 @@ test("Angriff auf Spielerhafen plant attack_warning nach Radar-Vorwarnzeit; Push
   });
   await pushSubscribe(db, other.playerId, { endpoint: "https://push.example/ok", keys: { p256dh: "p".repeat(20), auth: "a".repeat(16) } });
   await pushSubscribe(db, other.playerId, { endpoint: "https://push.example/gone", keys: { p256dh: "p".repeat(20), auth: "a".repeat(16) } });
-  await patchBase(admin.baseId, (s) => { s.units = { korvette: 2, landungsschiff: 1, schuetzen: 50 }; s.resources.treibstoff = 50000; s.buildings.hafenkommandantur = 4; });
+  await patchBase(admin.baseId, (s) => { s.units = { korvette: 2, landungsschiff: 1, schuetzen: 50 }; s.resources.treibstoff = 50000; s.resources.proviant = 50000; s.buildings.hafenkommandantur = 4; });
   // v1.6: Das Radar braucht Strom (Kraftwerk); Nebel am Hafen kürzt die Vorwarnzeit.
   await patchBase(other.baseId, (s) => { s.protection.createdAtMs = 0; s.buildings.radarstation = 2; s.buildings.kraftwerk = 1; });
   const m = await launchMission(engine, admin.playerId, key(), { type: "ueberfall", units: { korvette: 1, landungsschiff: 1, schuetzen: 50 }, col: other.col, row: other.row });

@@ -53,7 +53,7 @@ export function travelMs(a: { col: number; row: number }, b: { col: number; row:
 
 /** Gründe, aus denen das Geleit des Anbieters bei Annahme nicht ausläuft (Systemnachricht). */
 const ESCORT_FAIL: Record<string, string> = {
-  units_unavailable: "Schiffe fehlen im Hafen", fuel: "zu wenig Treibstoff", no_mission_slot: "alle Missionsplätze belegt",
+  units_unavailable: "Schiffe fehlen im Hafen", fuel: "zu wenig Treibstoff", rations: "zu wenig Proviant für die Verpflegung", no_mission_slot: "alle Missionsplätze belegt",
   command_points: "zu wenig Kommandopunkte",
   escort_ships_only: "nur Schiffe", empty_fleet: "keine Schiffe",
 };

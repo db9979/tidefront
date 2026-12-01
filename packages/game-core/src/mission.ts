@@ -142,10 +142,22 @@ export function fuelCost(units: Counts, distance: number, balance: Balance, mods
 }
 
 /**
+ * Verpflegung für eine Fahrt (Balance `rations`): Proviant-Unterhalt der Einheiten × Stunden unterwegs × Faktor,
+ * aufgerundet; 0 ohne den Block.
+ */
+export function rationCost(units: Counts, awayHours: number, balance: Balance): number {
+  const f = balance.rations?.perUpkeepHour ?? 0;
+  if (!(f > 0) || !(awayHours > 0)) return 0;
+  let sum = 0;
+  for (const [id, n] of entries(units)) sum += (balance.units[id]?.upkeepPerHour ?? 0) * n;
+  return Math.ceil(Math.round(sum * awayHours * f * 1e9) / 1e9);
+}
+
+/**
  * Plant eine Mission: prüft Verband, Missionsplatz, Treibstoff und Ladung, zieht Treibstoff
  * (und Transportgut) ab und verschiebt die Einheiten nach unitsAway.
  * Zusätzliche Codes: bad_type, no_mission_slot, target_protected, cargo_not_allowed, bad_cargo,
- * cargo_capacity, fuel, insufficient_resources, storm (reine Luftmission bei Sturm am Start).
+ * cargo_capacity, fuel, rations (Proviant für die Verpflegung), insufficient_resources, storm (reine Luftmission bei Sturm am Start).
  * Mehrere Häfen: „gruendung“ braucht genau ein Kolonieschiff (colony_ship, ohne Balance-Block expansion_off); Treibstoff
  * für das Kolonieschiff nur hin, für das Geleit hin und zurück. „verlegung“ fährt nur hin (Treibstoff einfach,
  * returnAtMs = arriveAtMs). Beide dürfen Ladung bis zur Kapazität mitführen.
@@ -213,6 +225,14 @@ export function planMission(
   if (!hasResources(next.resources, cargo)) return { ok: false, code: "insufficient_resources" };
   next.resources = subtractResources(next.resources, cargo);
 
+  const shipFactor = hasShips && input.weather ? input.weather.shipFactor : 1;
+  const rawSeconds = (travelSeconds(input.units, tripKm, balance, mods) ?? 0) * shipFactor;
+  const seconds = sr && turn ? sightTravelSeconds(rawSeconds, sr) : rawSeconds;
+  const travelMs = Math.ceil(seconds * 1000);
+  const rations = rationCost(input.units, ((type === "verlegung" ? 1 : 2) * travelMs) / 3_600_000, balance);
+  if ((next.resources.proviant ?? 0) < rations) return { ok: false, code: "rations" };
+  if (rations > 0) next.resources = subtractResources(next.resources, { proviant: rations });
+
   const units: Counts = {};
   for (const [id, n] of entries(input.units)) {
     units[id] = n;
@@ -225,10 +245,6 @@ export function planMission(
     if (input.playerHarbor && balance.pvp?.beginnerEndsOnPlayerRaid) next.protection = endBeginnerProtection(next.protection, nowMs, balance);
   }
 
-  const shipFactor = hasShips && input.weather ? input.weather.shipFactor : 1;
-  const rawSeconds = (travelSeconds(input.units, tripKm, balance, mods) ?? 0) * shipFactor;
-  const seconds = sr && turn ? sightTravelSeconds(rawSeconds, sr) : rawSeconds;
-  const travelMs = Math.ceil(seconds * 1000);
   const mission: Mission = {
     type,
     units,
@@ -237,6 +253,7 @@ export function planMission(
     distanceKm: distance,
     travelSeconds: seconds,
     fuelCost: fuel,
+    ...(rations > 0 ? { rationCost: rations } : {}),
     cargo,
     departAtMs: nowMs,
     arriveAtMs: nowMs + travelMs,

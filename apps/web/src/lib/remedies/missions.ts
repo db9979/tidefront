@@ -72,6 +72,15 @@ export const MISSIONS: RemedyTable = {
     };
   },
 
+  rations: ({ base, balance }) => {
+    const prod = producer(balance, "proviant");
+    return {
+      hint: "Unterwegs essen die Besatzungen aus dem Lager: Proviant je Stunde Unterhalt mal Fahrtstunden. Kleineren Verband oder näheres Ziel wählen, Proviant an der Börse kaufen oder den Versorgungshof ausbauen.",
+      summary: base ? `Im Lager: ${fmtNum(Math.floor(base.resources.proviant ?? 0))} Proviant` : undefined,
+      actions: [market("proviant"), ...(prod ? [build(prod)] : [])],
+    };
+  },
+
   storm: () => ({ hint: "Bei Sturm am eigenen Hafen starten keine reinen Luftverbände. Nimm mindestens ein Schiff mit oder warte, bis der Sturm abzieht (Wetter auf der Karte)." , actions: [mapAction] }),
 
   out_of_range: ({ balance, detail }) => {

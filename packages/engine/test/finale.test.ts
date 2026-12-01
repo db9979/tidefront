@@ -51,6 +51,7 @@ async function newPlayer(name: string, field: number, bot = false) {
     s.protection.createdAtMs = Date.now() - 30 * DAY;
     s.units = { ...FLEET };
     s.resources.treibstoff = 1_000_000;
+    s.resources.proviant = 1_000_000; // v1.40: Verpflegung je Mission
     s.buildings.kommandozentrale = 15;
     s.buildings.hafenkommandantur = 10;
     s.buildings.lagerkomplex = 15; // Platz für die Beute (das Lager begrenzt wie immer)

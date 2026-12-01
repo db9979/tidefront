@@ -1,5 +1,5 @@
 {
-  "version": "v1.39",
+  "version": "v1.40",
   "resources": ["stahl", "treibstoff", "elektronik", "proviant"],
   "start": { "stahl": 2000, "treibstoff": 1000, "elektronik": 500, "proviant": 1000 },
   "baseTricklePerHour": { "stahl": 20, "treibstoff": 10, "elektronik": 5, "proviant": 15 },
@@ -299,6 +299,7 @@
     }
   },
   "blockade": { "minHours": 2, "maxHours": 12, "minCommandPoints": 12, "productionFactor": 0.75, "deliveryHoldMinutes": 60 },
+  "rations": { "perUpkeepHour": 1 },
   "convoys": {
     "cartelBaseChance": 0.02, "cartelChancePer100Km": 0.01, "cartelChancePer1000Value": 0.004, "cartelMaxChance": 0.12, "cartelMinDistanceKm": 150,
     "cartelBoatsPer1000Value": 0.8, "cartelMinBoats": 2, "cartelMaxBoats": 12,

@@ -151,6 +151,7 @@ const ERRORS: Record<string, string> = {
   troop_capacity: "Zu wenig Platz auf den Landungsschiffen.",
   command_points: "Der Verband kostet zu viele Kommandopunkte.",
   fuel: "Nicht genug Treibstoff.",
+  rations: "Nicht genug Proviant für die Verpflegung unterwegs.",
   storm: "Sturm am Hafen – reine Luftmissionen starten nicht. Mit Schiffen auslaufen oder das Wetter abwarten.",
   out_of_range: "Ein Flugzeugtyp erreicht das Ziel nicht.",
   no_mission_slot: "Alle Missionsplätze sind belegt.",

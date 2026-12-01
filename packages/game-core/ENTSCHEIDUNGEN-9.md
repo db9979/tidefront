@@ -285,3 +285,22 @@ Basis 74.174 (KZ 10/10/10, 2 Warnungen) · P1 Verschiebung nur auf Proviant (Bau
 Saisonlauf ist trotz gleichem Seed nicht deterministisch (Basis v1.39 mit Seed 4242 einmal 82.843, einmal 74.174
 Punkte), Unterschiede unter ~10 % sind Rauschen; die Richtung war in beiden Varianten aber einheitlich schlechter.
 Offene Idee: Proviant an Aktivität statt an den Ausbau binden (Verpflegung je Mission nach Truppenzahl und Dauer).
+
+## Verpflegung je Mission (Balance v1.40, 01.12.2026)
+
+Proviant an Aktivität statt an den Ausbau gebunden: Beim Auslaufen kostet ein Verband Proviant = Unterhalt je Stunde ×
+Stunden unterwegs × `rations.perUpkeepHour` (Patrouille/Feldzug: ganze Fahrt). Saisonlauf, Punkte der KI an Tag 35:
+
+| Variante | Seed 4242 | Seed 777 |
+|---|---|---|
+| Basis v1.39 | 81.569 | 78.223 |
+| Faktor 1, KI ohne Reserve | 66.952 (−19 %) | 68.048 (−22 %) |
+| Faktor 2, KI ohne Reserve | 66.021 (−20 %) | 62.855 (−28 %) |
+| Faktor 0,5, KI mit Reserve | 87.061 (+7 %) | 84.194 (+8 %) |
+| Faktor 1, KI mit Reserve | 83.452 (+2 %) | 87.472 (+12 %) |
+
+(Basis der Läufe ohne Reserve: 83.023 / 86.939.) Ohne Reserve verkaufte die KI ihren Proviant und konnte danach nicht
+auslaufen (Nestsiege halbiert). Mit Reserve (Proviant für 24 h Fahrt aller Einheiten, `bots-econ.ts rationReserve`)
+kein Punkteverlust, keine neuen Warnungen. **Entscheidung: Faktor 1.** Proviant bekommt einen Zweck, der Spieler
+trifft, die viel und weit fahren; wer daheim bleibt, merkt nichts. Der Überschuss wird nicht abgebaut, sondern als
+Reserve gebunden (KI-Lager eher höher). Beobachten: Proviant-Füllgrad und Börsenpreis in der nächsten Saison.

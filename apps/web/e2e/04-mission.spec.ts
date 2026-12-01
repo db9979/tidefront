@@ -31,7 +31,7 @@ test("Überfall auf ein Nest planen, starten und auswerten", async ({ page, play
   await unitRow("Korvette").getByRole("button", { name: "alle" }).click();
   await unitRow("Landungsschiff").getByRole("button", { name: "alle" }).click();
   await unitRow("Schützen").getByRole("button", { name: "alle" }).click();
-  await expect(page.getByText(/^Fahrt .* Treibstoff$/)).toBeVisible();
+  await expect(page.getByText(/^Fahrt .* Treibstoff( · .* Proviant)?$/)).toBeVisible();
   await expectNoHorizontalOverflow(page, "Missionsplanung");
   await page.getByRole("button", { name: "Auslaufen" }).click();
   await expect(page.getByRole("heading", { name: "Mission gestartet" })).toBeVisible();

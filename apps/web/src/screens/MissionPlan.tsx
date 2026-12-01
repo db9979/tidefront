@@ -349,7 +349,7 @@ export function MissionPlan({ base, initialTarget, onClose, preset }: { base: Ba
             <div className="font-semibold truncate">{unitCount(Object.values(chosen).reduce((a, b) => a + b, 0))}{ownTarget ? ` → ${ownTarget.name}` : target ? ` · ${type === "gruendung" ? "Außenposten " : "Feld "}${target.col}/${target.row}` : ""}</div>
             {p && !p.ok && target && Object.keys(chosen).length > 0
               ? <ReasonInline code={p.code} open={barOpen} onToggle={() => setBarOpen(!barOpen)} />
-              : <div className="text-xs text-ink2 truncate">{!target ? "Ziel wählen" : Object.keys(chosen).length === 0 ? "Einheiten wählen" : !p ? "Berechne …" : p.ok ? `${dep.trip} ${fmtSeconds(p.travelSeconds)} · ${fmtNum(p.fuelCost)} Treibstoff` : errorText(p.code)}</div>}
+              : <div className="text-xs text-ink2 truncate">{!target ? "Ziel wählen" : Object.keys(chosen).length === 0 ? "Einheiten wählen" : !p ? "Berechne …" : p.ok ? `${dep.trip} ${fmtSeconds(p.travelSeconds)} · ${fmtNum(p.fuelCost)} Treibstoff${p.rationCost ? ` · ${fmtNum(p.rationCost)} Proviant` : ""}` : errorText(p.code)}</div>}
           </div>
           <Button
             className="shrink-0"

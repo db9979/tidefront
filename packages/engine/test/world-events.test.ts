@@ -86,6 +86,7 @@ async function arm(baseId: number, units: Record<string, number>) {
   await patchBase(baseId, (s) => {
     s.units = { ...units };
     s.resources.treibstoff = 1_000_000;
+    s.resources.proviant = 1_000_000; // v1.40: Verpflegung je Mission
     s.buildings.kommandozentrale = 15;
     s.buildings.hafenkommandantur = 10;
   });

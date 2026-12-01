@@ -154,7 +154,7 @@ export async function launchExpansion(
 export type ExpansionPreview =
   | { ok: false; code: string; distanceKm: number; weather?: ReturnType<typeof missionWeather> }
   | {
-    ok: true; distanceKm: number; travelSeconds: number; fuelCost: number; arriveAtMs: number; returnAtMs: number;
+    ok: true; distanceKm: number; travelSeconds: number; fuelCost: number; rationCost: number; arriveAtMs: number; returnAtMs: number;
     target: { kind: string; own: boolean }; intercept: null; weather: ReturnType<typeof missionWeather>; weatherFactor: number;
     route: MissionRoute | null; // Seewege
     /** Häfen: eigene, laufende Gründungen, erlaubt (Kommandozentrale des Heimathafens), Höchstzahl; v1.35 Gründungsgebühr. */
@@ -172,7 +172,7 @@ export async function previewExpansion(db: DbOrTx, playerId: number, own: BaseRo
     const bases = await db.select({ id: tables.base.id }).from(tables.base).where(eq(tables.base.playerId, playerId));
     const m = r.mission;
     return {
-      ok: true as const, distanceKm: m.distanceKm, travelSeconds: m.travelSeconds, route: m.route ?? null, fuelCost: m.fuelCost, arriveAtMs: m.arriveAtMs,
+      ok: true as const, distanceKm: m.distanceKm, travelSeconds: m.travelSeconds, route: m.route ?? null, fuelCost: m.fuelCost, rationCost: m.rationCost ?? 0, arriveAtMs: m.arriveAtMs,
       returnAtMs: m.returnAtMs, target: { kind: input.type === FOUNDING_TYPE ? SITE_TARGET : "base", own: input.type === TRANSFER_TYPE },
       intercept: null, weather: withArrival(weather, input.col, input.row, m.arriveAtMs, nowMs, own.state), weatherFactor: m.weather?.shipFactor ?? 1,
       expansion: { bases: bases.length, pending: await pendingFoundings(db, playerId), allowed: home ? allowedBases(home.state, balance) : 1, max: e.maxBases, fee },

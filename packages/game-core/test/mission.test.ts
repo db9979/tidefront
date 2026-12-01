@@ -5,6 +5,7 @@ import {
   EARTH_RADIUS_KM,
   createProtection,
   fuelCost,
+  rationCost,
   isNightShieldActive,
   planMission,
   recallMission,
@@ -159,7 +160,7 @@ test("planMission: Transport nimmt Ladung bis zur Ladekapazität mit", () => {
   );
   assert.ok(ok.ok);
   assert.equal(ok.base.resources.stahl, 500);
-  assert.equal(ok.base.resources.proviant, 500);
+  assert.equal(ok.base.resources.proviant, 485); // 500 Ladung, 15 Verpflegung (3 je Stunde × 5 h)
   assert.deepEqual(ok.mission.cargo, { stahl: 1500, proviant: 500 });
   const cases: [Partial<MissionInput>, Counts, string][] = [
     [{ type: "transport", cargo: { stahl: 4001 } }, { landungsschiff: 1 }, "cargo_capacity"],
@@ -231,4 +232,21 @@ test("Rückruf direkt nach der Abfahrt: sofort wieder daheim", () => {
   const r = recallMission(planned.mission, T0);
   assert.ok(r.ok);
   assert.equal(r.returnAtMs, T0);
+});
+
+test("Verpflegung je Mission: Unterhalt × Fahrtstunden × Faktor, beim Auslaufen abgezogen", () => {
+  const units = { korvette: 2, landungsschiff: 1, schuetzen: 50 }; // Unterhalt 4 + 3 + 5 = 12 je Stunde
+  assert.equal(rationCost(units, 12.5, { ...balance, rations: undefined }), 0); // ohne Balance-Block aus
+  const b = { ...balance, rations: { perUpkeepHour: 1 } };
+  assert.equal(rationCost(units, 12.5, balance), rationCost(units, 12.5, b)); // v1.40: Faktor 1
+  assert.equal(rationCost(units, 12.5, b), 150);
+  assert.equal(rationCost({ schuetzen: 3 }, 1, b), 1); // 0,3 → aufgerundet
+  const base = makeBase(b, { units: { korvette: 4, landungsschiff: 1, schuetzen: 80 } });
+  const res = planMission(base, input(units, 250), T0, b);
+  assert.ok(res.ok);
+  assert.equal(res.mission.rationCost, 150);
+  assert.equal(res.base.resources.proviant, (base.resources.proviant ?? 0) - 150);
+  const poor = makeBase(b, { units: { korvette: 4, landungsschiff: 1, schuetzen: 80 }, resources: { ...base.resources, proviant: 149 } });
+  const no = planMission(poor, input(units, 250), T0, b);
+  assert.ok(!no.ok && no.code === "rations");
 });

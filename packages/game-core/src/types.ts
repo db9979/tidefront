@@ -239,6 +239,8 @@ export interface Balance {
   mines?: MinesBalance;
   blockade?: BlockadeBalance;
   convoys?: ConvoysBalance;
+  /** Verpflegung je Mission (mission.ts rationCost): Proviant beim Auslaufen, Unterhalt × Fahrtstunden × Faktor; fehlt = aus. */
+  rations?: { perUpkeepHour: number };
   /** Mehrere Häfen: Gründung und Verlegung (expansion.ts); fehlt es, gibt es keine Außenposten. */
   expansion?: ExpansionDef;
   /** Lagebild (seit v1.17, intel.ts); fehlt es, sieht jeder alles (kein Kartennebel). */
@@ -430,6 +432,7 @@ export interface Mission {
   distanceKm: number;
   travelSeconds: number;
   fuelCost: number;
+  rationCost?: number; // Verpflegung beim Auslaufen (Proviant); fehlt = keine
   cargo: ResourceMap;
   departAtMs: number;
   arriveAtMs: number;

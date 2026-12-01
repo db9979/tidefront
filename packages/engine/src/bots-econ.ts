@@ -2,6 +2,7 @@
 // (trade, createOffer/acceptOffer, launchMission zur Gründung, train). Rohstofffelder: bots-fields.ts.
 import { and, eq, inArray } from "drizzle-orm";
 import {
+  rationCost,
   allowedBases,
   commandPoints,
   harborMarketUnlocked,
@@ -51,14 +52,27 @@ export async function marketTurn(c: TurnCtx, base: Base, mods: Modifiers): Promi
   const fuelNeed = c.nest6Hold === base.id ? nest6FuelNeed(base, mods) : 0;
   const need = nextBuildNeed(base.state);
   if (fuelNeed > 0) need.treibstoff = Math.max(need.treibstoff ?? 0, fuelNeed);
+  // Verpflegung je Mission: Proviant für einen Tag auf Fahrt aller Einheiten behalten, fehlenden zukaufen.
+  const rationNeed = rationReserve(base.state);
+  if (rationNeed > 0) need.proviant = Math.max(need.proviant ?? 0, rationNeed);
   const plan = botMarketPlan({
     stock: base.state.resources, perHour: productionRates(base.state, balance, mods, c.nowMs).perHour, need,
     room, price, maxLot: maxLots(), credits: view.credits - (c.creditReserve ?? 0), trader: c.cfg.trade,
   });
   for (const x of plan.sell) await doTrade(c, base, "sell", x.resource, x.qty);
   const short = Math.floor(fuelNeed - (base.state.resources.treibstoff ?? 0));
+  const hungry = Math.floor(rationNeed - (base.state.resources.proviant ?? 0));
   if (short > 0 && (room.treibstoff ?? 0) > 0) await doTrade(c, base, "buy", "treibstoff", Math.min(short, Math.floor(room.treibstoff), maxLots().treibstoff ?? short), mods);
+  else if (hungry > 0 && (room.proviant ?? 0) > 0) await doTrade(c, base, "buy", "proviant", Math.min(hungry, Math.floor(room.proviant), maxLots().proviant ?? hungry), mods);
   else if (plan.buy) await doTrade(c, base, "buy", plan.buy.resource, plan.buy.qty, mods);
+}
+
+/** Proviant-Reserve für die Verpflegung (Balance `rations`): alle Einheiten einen Tag auf Fahrt; 0 ohne Verpflegung. */
+export const RATION_RESERVE_HOURS = 24;
+export function rationReserve(state: BaseState): number {
+  const all: Record<string, number> = { ...state.units };
+  for (const [id, n] of Object.entries(state.unitsAway)) all[id] = (all[id] ?? 0) + n;
+  return rationCost(all, RATION_RESERVE_HOURS, balance);
 }
 
 /** Ab diesem Warenwert (Richtpreis) nehmen KI-Spieler bei Börsenkäufen das empfohlene Geleit, wenn Schiffe daheim sind. */

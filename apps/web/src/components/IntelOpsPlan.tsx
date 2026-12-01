@@ -113,7 +113,7 @@ export function IntelOpsPlan({ op, base, map, initial, onSent }: {
           : p.ok ? (
             <div className="text-sm space-y-0.5" data-testid="intel-preview">
               <div>Entfernung {fmtNum(p.distanceKm)} km · Hinfahrt {fmtSeconds(p.travelSeconds)}</div>
-              <div>Treibstoff {fmtNum(p.fuelCost)} (ganze Fahrt)</div>
+              <div>Treibstoff {fmtNum(p.fuelCost)} (ganze Fahrt){p.rationCost ? ` · Verpflegung ${fmtNum(p.rationCost)} Proviant` : ""}</div>
               <div>Ankunft {fmtTime(p.arriveAtMs)} · zurück etwa {fmtTime(p.returnAtMs)}</div>
               {p.sightKm !== null && <div>Sicht {fmtNum(p.sightKm)} km{p.sonarKm ? ` · Sonar ${fmtNum(p.sonarKm)} km` : ""}</div>}
               {p.turnPoints && p.turnPoints.some((t) => t.km > 0) && <div data-testid="campaign-turns">Aufklärung auf Sicht: Umkehr je {fmtNum(Math.round(Math.max(...p.turnPoints.map((t) => t.km))))} km vor dem Ziel, Lagebild dort</div>}
@@ -129,7 +129,7 @@ export function IntelOpsPlan({ op, base, map, initial, onSent }: {
           <div className="min-w-0 flex-1 text-sm leading-tight">
             <div className="font-semibold truncate"><Icon id={op === "postenangriff" ? "ueberfall" : op === "kampagne" ? "aufklaerung" : op} size={16} /> {label(op === "postenangriff" ? "ueberfall" : op)}</div>
             {p && !p.ok ? <ReasonInline code={p.code} open={barOpen} onToggle={() => setBarOpen(!barOpen)} />
-              : <div className="text-xs text-ink2 truncate">{!ready ? "Punkte und Einheiten wählen" : !p ? "Berechne …" : p.ok ? `Fahrt ${fmtSeconds(p.travelSeconds)} · ${fmtNum(p.fuelCost)} Treibstoff` : ""}</div>}
+              : <div className="text-xs text-ink2 truncate">{!ready ? "Punkte und Einheiten wählen" : !p ? "Berechne …" : p.ok ? `Fahrt ${fmtSeconds(p.travelSeconds)} · ${fmtNum(p.fuelCost)} Treibstoff${p.rationCost ? ` · ${fmtNum(p.rationCost)} Proviant` : ""}` : ""}</div>}
           </div>
           <Button className="shrink-0" disabled={!p?.ok || launch.busy} onBlocked={p && !p.ok && hasRemedy(p.code) ? () => setBarOpen(!barOpen) : undefined}
             onClick={async () => {

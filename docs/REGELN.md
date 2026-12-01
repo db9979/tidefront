@@ -23,6 +23,11 @@ Vier Ressourcen: `stahl`, `treibstoff`, `elektronik`, `proviant`. Strom ist eine
 - Dazu kommt immer die Grundrate `baseTricklePerHour`.
 - Strom (v1.6, „Wetter und Strom“): Erhält die Produktion nur den Anteil `f` ihres Bedarfs, wird die Gebäudeproduktion (nicht die Grundrate) mal `f` gerechnet.
 - Proviant-Unterhalt: Summe `upkeepPerHour * Anzahl` aller Einheiten des Stützpunkts wird von der Proviant-Rate abgezogen.
+- Verpflegung je Mission (Balance v1.40, `rations.perUpkeepHour` = 1): Beim Auslaufen kostet ein Verband zusätzlich
+  Proviant = Summe `upkeepPerHour * Anzahl` × Stunden unterwegs (Hin- und Rückfahrt; Verlegung nur hin) × Faktor,
+  aufgerundet. Patrouille und Feldzug zahlen die Zeit auf Station bzw. die weiteren Abschnitte dazu. Fehlt Proviant,
+  läuft der Verband nicht aus (`rations`). Kein Erstatten beim Rückruf. KI-Spieler behalten Proviant für einen Tag
+  Fahrt aller Einheiten und kaufen fehlenden an der Börse zu.
   Die Netto-Rate kann negativ sein; der Bestand fällt nie unter 0. Bei Bestand 0 und negativer Rate gilt `versorgungsmangel = true`
   (Ausbildungsstopp, Angriffswert aller eigenen Einheiten mal 0,8).
 - Lagerkapazität je Ressource: `capacityBase * capacityGrowth^L` (L = Stufe Lagerkomplex, ab 0).

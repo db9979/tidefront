@@ -64,7 +64,7 @@ export async function previewNaval(db: DbOrTx, playerId: number, own: BaseRow, i
       distanceKm: m.distanceKm,
       travelSeconds: m.travelSeconds,
       route: m.route ?? null, // Seewege
-      fuelCost: m.fuelCost,
+      fuelCost: m.fuelCost, rationCost: m.rationCost ?? 0,
       arriveAtMs: m.arriveAtMs,
       returnAtMs: m.returnAtMs,
       target: { kind: "naval", own: false },

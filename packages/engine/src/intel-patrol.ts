@@ -6,7 +6,7 @@
 // Meldung „Fremde Patrouille gesichtet“.
 import { eq, ne } from "drizzle-orm";
 import {
-  activeUnits, dronesShot, fuelCost, hasShipUnits, interceptChance, patrolCheck, patrolOf, patrolSightKm, slowestSpeedKmh, sonarKm,
+  activeUnits, dronesShot, fuelCost, rationCost, hasShipUnits, interceptChance, patrolCheck, patrolOf, patrolSightKm, slowestSpeedKmh, sonarKm,
   techLevel, type BaseState, type Counts, type Mission,
 } from "@tidefront/game-core";
 import { hexAtXY, hexCenterXY, hexDistanceKm, inGrid, loopRouteHexes, routePointsXY, seaRoute, terrainAt } from "@tidefront/world";
@@ -55,7 +55,13 @@ export async function planPatrol(db: DbOrTx, playerId: number, own: BaseRow, inp
     ...(hasShipUnits(input.units, balance) ? { loop: loopRouteHexes(input.waypoints) } : {}),
   };
   const travel = r.mission.arriveAtMs - r.mission.departAtMs;
-  const mission = { ...r.mission, fuelCost: r.mission.fuelCost + extra, returnAtMs: r.mission.arriveAtMs + input.hours * HOUR_MS + travel, patrol };
+  const returnAtMs = r.mission.arriveAtMs + input.hours * HOUR_MS + travel;
+  // Verpflegung für die Zeit auf Station (die Fahrt hin und zurück hat planMission schon verpflegt).
+  const rations = rationCost(input.units, Math.max(0, returnAtMs - r.mission.returnAtMs) / HOUR_MS, balance);
+  if ((r.base.resources.proviant ?? 0) < rations) return { ok: false as const, code: "rations" };
+  if (rations > 0) r.base.resources = { ...r.base.resources, proviant: (r.base.resources.proviant ?? 0) - rations };
+  const rationTotal = (r.mission.rationCost ?? 0) + rations;
+  const mission = { ...r.mission, fuelCost: r.mission.fuelCost + extra, ...(rationTotal > 0 ? { rationCost: rationTotal } : {}), returnAtMs, patrol };
   return { ok: true as const, base: r.base, mission, extraFuel: extra };
 }
 

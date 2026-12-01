@@ -5,7 +5,7 @@
 // Meldung „Aufklärer gesichtet“ (scoutSighted).
 import { and, eq, sql } from "drizzle-orm";
 import {
-  activeUnits, campaignCheck, liveLevelAt, campaignOf, fuelCost, hasShipUnits, reconRangeKm, sightTurn, travelSeconds, validateFleet,
+  activeUnits, campaignCheck, liveLevelAt, campaignOf, fuelCost, rationCost, hasShipUnits, reconRangeKm, sightTurn, travelSeconds, validateFleet,
   type BaseState, type Counts, type Mission, type MissionRoute, type SightTurn,
 } from "@tidefront/game-core";
 import { hexCenterXY, hexDistanceKm, seaRoute, seaRouteCopy, type Hex } from "@tidefront/world";
@@ -97,7 +97,13 @@ export async function planCampaign(db: DbOrTx, playerId: number, own: BaseRow, i
   if ((r.base.resources.treibstoff ?? 0) < extra) return { ok: false as const, code: "fuel" };
   r.base.resources = { ...r.base.resources, treibstoff: (r.base.resources.treibstoff ?? 0) - extra };
   const campaign: CampaignPlan = { targets, index: 0, legFrom: { col: own.col, row: own.row }, legDepartMs: nowMs };
-  const mission = { ...r.mission, fuelCost: r.mission.fuelCost + extra, returnAtMs: at + Math.ceil(legSec(homeKm) * 1000), campaign };
+  const returnAtMs = at + Math.ceil(legSec(homeKm) * 1000);
+  // Verpflegung für die zusätzlichen Abschnitte (die erste Fahrt hin und zurück hat planMission schon verpflegt).
+  const rations = rationCost(input.units, Math.max(0, returnAtMs - r.mission.returnAtMs) / 3_600_000, balance);
+  if ((r.base.resources.proviant ?? 0) < rations) return { ok: false as const, code: "rations" };
+  if (rations > 0) r.base.resources = { ...r.base.resources, proviant: (r.base.resources.proviant ?? 0) - rations };
+  const rationTotal = (r.mission.rationCost ?? 0) + rations;
+  const mission = { ...r.mission, fuelCost: r.mission.fuelCost + extra, ...(rationTotal > 0 ? { rationCost: rationTotal } : {}), returnAtMs, campaign };
   // Planung und Karte: Wendepunkte der Abschnitte (Projektions-km), null = bis ans Ziel.
   const turnPoints = turns.map((t, i) => t ? { x: t.x, y: t.y, km: t.rangeKm } : { ...hexCenterXY(targets[i].col, targets[i].row), km: 0 });
   return { ok: true as const, base: r.base, mission, targets, lastArriveAtMs: at, turnPoints };
