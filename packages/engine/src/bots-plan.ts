@@ -305,6 +305,8 @@ export function chooseTraining(c: PlanCtx, extra: Counts = {}): { orders: { id: 
       const transport = pick === "landungsschiff" && picks.length > 1;
       if ((holdings(s)[pick] ?? 0) >= (MAX_HOLD[pick] ?? Infinity)) continue;
       if (c.keepFree?.includes(balance.units[pick]?.builtIn ?? "")) { if (transport) break; continue; }
+      // KI: weiter ein Auftrag je Gebäude (keine Ausbildungsschlange) – wie vor v1.41 („queue_busy“).
+      if (s.trainingQueue.some((o) => o.builtIn === balance.units[pick]?.builtIn)) continue;
       // Losgröße: höchstens 45 % des Vorrats je Rohstoff (über der Rücklage) – früher 45 % des Gesamtwerts, dann nahmen
       // die Einheiten den knappen Stahl ganz und kein Ausbau kam mehr zustande. Reicht es nicht für ein Stück, wird gespart.
       const one = trainingCost(pick, 1, balance);

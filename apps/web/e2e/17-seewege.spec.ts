@@ -10,7 +10,7 @@ test("Missionsplanung zeigt den Seeweg und zeichnet die Route; die Karte zeichne
   test.slow(); // lange Abläufe; unter Parallel-Last sonst über 60 s
   await setBuildings(seed.sql, player.baseId, { werft: 3, kommandozentrale: 4, hafenkommandantur: 3, radarstation: 8, kraftwerk: 6 });
   await setUnits(seed.sql, player.baseId, { korvette: 4 });
-  await setResources(seed.sql, player.baseId, { treibstoff: 20000 });
+  await setResources(seed.sql, player.baseId, { treibstoff: 20000, proviant: 20000 }); // Verpflegung (v1.40)
   const busy = new Set((await seed.sql`select col, row from nest union all select col, row from base union all select col, row from resource_field`).map((r) => `${r.col},${r.row}`));
   // Ziel in der Nähe, das nur mit Umweg über Wasser erreichbar ist (Kap, Halbinsel, Insel).
   let target: Hex | null = null;

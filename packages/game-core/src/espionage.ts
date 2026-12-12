@@ -270,7 +270,7 @@ export function applySabotage(base: BaseState, target: string, nowMs: number, ba
     next.trainingQueue = next.trainingQueue.map((o) => {
       if (o.builtIn !== target || o.finishesAt <= nowMs) return o;
       training.push(o.finishesAt + shift);
-      return { ...o, finishesAt: o.finishesAt + shift };
+      return { ...o, startedAt: o.startedAt > nowMs ? o.startedAt + shift : o.startedAt, finishesAt: o.finishesAt + shift };
     });
   }
   return { ok: true, base: next, sabotage, training, research, build };

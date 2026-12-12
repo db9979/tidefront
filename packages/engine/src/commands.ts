@@ -163,12 +163,14 @@ export function train(engine: Engine, playerId: number, key: string, id: string,
   });
 }
 
-export function cancelTrain(engine: Engine, playerId: number, key: string, builtIn: string, baseId?: number) {
+/** Bricht einen Ausbildungsauftrag ab: `startedAt` benennt ihn in der Schlange des Gebäudes, ohne Angabe der laufende. */
+export function cancelTrain(engine: Engine, playerId: number, key: string, builtIn: string, baseId?: number, startedAt?: number) {
   return runCommand(engine, playerId, key, "cancelTrain", async (ctx) => {
     const b = await ownBaseLocked(ctx, baseId);
-    const r = cancelTraining(b.state, builtIn, ctx.nowMs, balance, await modsOf(ctx.tx, b, ctx.nowMs));
+    const r = cancelTraining(b.state, builtIn, ctx.nowMs, balance, await modsOf(ctx.tx, b, ctx.nowMs), startedAt);
     if (!r.ok) return r;
     await saveBase(ctx.tx, b.id, r.base);
+    await scheduleNextDelivery(ctx.tx, b.id, r.base); // nachgerückte Aufträge liefern früher
     ctx.notify.push([[playerId], "base"]);
     return { ok: true as const, refund: r.refund };
   });

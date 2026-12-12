@@ -86,9 +86,10 @@ export const ECONOMY: RemedyTable = {
 
   queue_busy: (ctx) => {
     const id = builtIn(ctx);
-    const order = id ? ctx.base?.trainingQueue.find((o) => o.builtIn === id) : undefined;
+    const orders = id ? ctx.base?.trainingQueue.filter((o) => o.builtIn === id) ?? [] : [];
+    const first = orders[0];
     return {
-      hint: `${id && id !== "anlagen" ? label(id) : "Dieses Gebäude"} bildet schon aus${order ? ` (fertig in ${fmtDuration(order.finishesAt - ctx.now)}, ${fmtTime(order.finishesAt)})` : ""}. Jedes Gebäude arbeitet einen Auftrag nach dem anderen ab – danach ist es wieder frei.`,
+      hint: `Die Ausbildungsschlange ${id && id !== "anlagen" ? `der ${label(id)}` : "dieses Gebäudes"} ist voll${orders.length > 0 ? ` (${orders.length} Aufträge)` : ""}${first ? `; der laufende ist fertig in ${fmtDuration(first.finishesAt - ctx.now)} (${fmtTime(first.finishesAt)})` : ""}. Danach ist wieder ein Platz frei – oder streiche einen wartenden Auftrag.`,
     };
   },
 

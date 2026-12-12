@@ -171,7 +171,10 @@ export async function expansionTurn(c: TurnCtx, bases: Base[], mods: Map<number,
     const cost = trainingCost(exp.colonyShip, 1, balance);
     if (Object.values(cost).some((n) => n > storageCapacity(home.state, balance, mods.get(home.id)))) boost.push("lagerkomplex");
     if (boost.length > 0 || prep) return { boost };
-    const r = startTraining(home.state, exp.colonyShip, 1, c.nowMs, balance, mods.get(home.id));
+    // KI: Werft belegt = warten (keine Ausbildungsschlange, wie vor v1.41).
+    const r = home.state.trainingQueue.some((o) => o.builtIn === yard)
+      ? { ok: false as const, code: "queue_busy" }
+      : startTraining(home.state, exp.colonyShip, 1, c.nowMs, balance, mods.get(home.id));
     if (!r.ok) return r.code === "insufficient_resources" || r.code === "queue_busy" ? { reserve: cost, keepFree: [yard] } : {};
     const t = await train(c.engine, c.bot.id, c.key("colonyship"), exp.colonyShip, 1, home.id);
     if (t.ok) c.log.push("Kolonieschiff in Auftrag gegeben.");

@@ -9,7 +9,7 @@ test("Fremdes Nest: ohne Sicht keine Stufe, in Radarreichweite schon", async ({ 
   // Radarstation 10 (550 km, bei dichtem Nebel mindestens 385 km) mit genug Strom.
   await setBuildings(seed.sql, player.baseId, { radarstation: 10, kraftwerk: 3, werft: 3, kommandozentrale: 4 });
   await setUnits(seed.sql, player.baseId, { korvette: 4 });
-  await setResources(seed.sql, player.baseId, { treibstoff: 20000 }); // Karte 2: Seeweg zum fernen Nest kann um Halbinseln führen
+  await setResources(seed.sql, player.baseId, { treibstoff: 20000, proviant: 20000 }); // Verpflegung (v1.40); Karte 2: Seeweg zum fernen Nest kann um Halbinseln führen
   const taken = new Set((await seed.sql`select col, row from nest union all select col, row from base`).map((r) => `${r.col},${r.row}`));
   /** Freies Feld in derselben Zeile, `minKm`–`maxKm` vom Hafen entfernt, abseits des Kartenrands. */
   const spot = (minKm: number, maxKm: number) => {

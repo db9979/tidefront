@@ -71,6 +71,13 @@ Zehn Spielereinheiten in drei Gattungen, dazu der Spion (kämpft nicht, siehe Na
   Veteranen, Verteidigung und Missionen ab diesem Zeitpunkt. Der Auftrag merkt sich die gelieferte Anzahl (`done`);
   als „in Ausbildung“ zählt nur der Rest `count − done` (Stellplätze, Höchstzahl der Spione, Spionage-Lagebild).
   Die Meldung „Ausbildung fertig“ kommt einmal, wenn der ganze Auftrag fertig ist.
+- Ausbildungsschlange (Balance v1.41): je ausführendem Gebäude (Werft, Kaserne, Flugfeld, Nachrichtendienst, Anlagen)
+  bis zu `building.trainingQueueSlots` (3) Aufträge, abgearbeitet nacheinander; fehlt der Wert: 1. Ein neuer Auftrag
+  beginnt beim Ende des letzten noch nicht fertigen Auftrags des Gebäudes (frühestens jetzt), bezahlt wird beim
+  Einreihen. Ist die Schlange voll: `queue_busy`. Dauer und Stromdehnung werden beim Einreihen ab dem eigenen Start
+  festgelegt (Gebäudestufe beim Einreihen). Stellplätze und Höchstzahl der Spione zählen wartende Aufträge mit.
+  Verschiedene Typen ergeben verschiedene Aufträge (z. B. 2 Zerstörer, dann 1 U-Boot). Sabotage am Gebäude verschiebt
+  alle Aufträge seiner Schlange. Die KI-Spieler nutzen die Schlange nicht (weiter ein Auftrag je Gebäude).
 - Flugzeuge brauchen Stellplätze: `slotsPerLevel * L` (Flugfeld).
 - Ein Verband darf höchstens die Kommandopunkte seines Startstützpunkts kosten.
 - Bodentruppen reisen nur in Landungsschiffen: Summe `size * Anzahl` ≤ Summe `troopSpace`.
@@ -135,6 +142,9 @@ Rückruf:
   `floor(Kosten * Restzeit / Gesamtdauer)`, auch über die Lagerkapazität. Der Bauplatz ist sofort frei.
   Ausbildung (Teillieferung): Fällige Einheiten werden vorher geliefert und bleiben; erstattet wird nur der Rest,
   `floor(Kosten(count − done) * (finishesAt − jetzt) / (finishesAt − Lieferzeit der Einheit done))`.
+- In der Ausbildungsschlange ist jeder Auftrag einzeln abbrechbar (benannt über seinen Start `startedAt`, ohne Angabe
+  der laufende). Ein wartender Auftrag wird voll erstattet. Die späteren Aufträge desselben Gebäudes rücken nach
+  (Start frühestens jetzt, gleiche Dauer).
 - In der Bauschlange ist jeder Auftrag einzeln abbrechbar. Ein noch nicht begonnener Auftrag wird voll erstattet.
   Die Aufträge dahinter rücken nach (Start frühestens jetzt, gleiche Dauer). Hätte ein späterer Auftrag danach eine
   ungültige Stufe (die vorige Stufe desselben Gebäudes fehlt oder der Deckel über die Kommandozentrale wäre

@@ -1,4 +1,5 @@
-// Ausbildung in Truppen (Segmente „Ausbilden“ und „Abwehr“): je Baugebäude eine Karte mit laufendem Auftrag und
+// Ausbildung in Truppen (Segmente „Ausbilden“ und „Abwehr“): je Baugebäude eine Karte mit laufendem und wartenden
+// Aufträgen (Ausbildungsschlange) und
 // einzeiligen Ausbildungszeilen (Symbol · Name · Bestand · Stepper · Bauen, ~64 px). Werte, Aufschlüsselung und
 // Kosten je Stück stehen im Infoblatt (ⓘ); Kosten und Dauer der gewählten Menge erscheinen kompakt unter der
 // Zeile, sobald die Menge ≥ 1 ist – also immer vor dem Bauen.
@@ -17,7 +18,7 @@ import { Icon, IconTile } from "../icons.tsx";
 import { cancelLoss, cancelQuestion, unitStats, unitText, unitTone } from "../lib/info.ts";
 import { Progress } from "../screens/Base.tsx";
 import { unitBreakdown } from "../lib/breakdown.ts";
-import { trainingDone, trainingReadyBy, trainingUnitAt } from "@tidefront/game-core"; // Teillieferung
+import { trainingDone, trainingQueueSlots, trainingReadyBy, trainingUnitAt } from "@tidefront/game-core"; // Teillieferung, Schlange
 import { Breakdown, RankBadge, VeteranLine } from "./Breakdown.tsx";
 
 /** Werte, die die Aufschlüsselung zeigt (aus der festen Werte-Tabelle ausgeblendet). */
@@ -42,41 +43,54 @@ export function scale(cost: Record<string, number> | undefined, n: number): Reco
 
 /** Eine Baugebäude-Karte (Werft, Kaserne, Flugfeld, Nachrichtendienst oder „anlagen“ = Verteidigungsanlagen). */
 export function TrainGroup({ builtIn, title, base, balance, now }: { builtIn: string; title: string; base: BaseData; balance: Balance; now: number }) {
-  const cancel = useCommand((i: { key: string; builtIn: string }) => trpcClient.base.cancelTraining.mutate(i), invalidateBase);
-  const order = base.trainingQueue.find((o) => o.builtIn === builtIn);
+  const cancel = useCommand((i: { key: string; builtIn: string; startedAt?: number }) => trpcClient.base.cancelTraining.mutate(i), invalidateBase);
+  // Ausbildungsschlange (v1.41): Aufträge des Gebäudes in Reihenfolge, der erste läuft, die übrigen warten.
+  const orders = base.trainingQueue.filter((o) => o.builtIn === builtIn);
+  const full = orders.length >= trainingQueueSlots(balance);
   const level = builtIn === "anlagen" ? 1 : base.buildings.find((b) => b.id === builtIn)?.level ?? 0;
   // Teillieferung: bis jetzt fertige Einheiten (live, auch bevor der Server sie verbucht hat) zählen sofort zum Bestand.
-  const ready = order ? trainingReadyBy(order, now) : 0;
-  const fresh = order ? Math.max(0, ready - trainingDone(order)) : 0;
-  const plus = (id: string) => (order && order.id === id ? fresh : 0);
+  const plus = (id: string) =>
+    orders.filter((o) => o.id === id).reduce((n, o) => n + Math.max(0, trainingReadyBy(o, now) - trainingDone(o)), 0);
   return (
     <Card title={<span className="flex items-center gap-2"><Icon id={builtIn === "anlagen" ? "kuestenbatterie" : builtIn} size={22} />{title}</span>} right={builtIn !== "anlagen" ? <span className="text-xs text-slate-400">Stufe {level}</span> : undefined}>
       {builtIn === "flugfeld" && <p className="text-xs text-slate-400 mb-1">Stellplätze {base.aircraftSlots.used}/{base.aircraftSlots.total}</p>}
       {builtIn === "nachrichtendienst" && base.intel && level > 0 && <p className="text-xs text-slate-400 mb-1">Spione {base.intel.spies.home + base.intel.spies.away + base.intel.spies.training}/{base.intel.cap} · Aufträge über „Mission planen“ → Spionage</p>}
-      {order && (
-        <div className="rounded-lg bg-paper border border-rule p-2 mb-2 flex items-center justify-between gap-2">
-          <div className="text-sm" data-training-order={order.id}>
-            {fmtNum(order.count)} × {label(order.id)}{order.count > 1 && ready > 0 && ready < order.count ? ` · ${fmtNum(ready)} fertig` : ""}
-            <div className="text-sea-300">{order.finishesAt <= now ? "wird abgeschlossen …"
-              : order.count > 1 && ready < order.count - 1 ? `nächste in ${fmtDuration(trainingUnitAt(order, ready + 1) - now)} · alle in ${fmtDuration(order.finishesAt - now)}`
-              : `noch ${fmtDuration(order.finishesAt - now)}`}</div>
-            <Progress start={order.startedAt} end={order.finishesAt} now={now} />
+      {orders.length > 1 && <p className="text-xs text-slate-400 mb-1" data-training-queue={builtIn}>Ausbildungsschlange {orders.length}/{trainingQueueSlots(balance)}</p>}
+      {orders.map((order) => {
+        const waiting = order.startedAt > now;
+        const ready = waiting ? 0 : trainingReadyBy(order, now);
+        return (
+          <div key={`${order.id}:${order.startedAt}`} className="rounded-lg bg-paper border border-rule p-2 mb-2 flex items-center justify-between gap-2">
+            <div className="text-sm" data-training-order={order.id}>
+              {fmtNum(order.count)} × {label(order.id)}{order.count > 1 && ready > 0 && ready < order.count ? ` · ${fmtNum(ready)} fertig` : ""}
+              <div className="text-sea-300">{order.finishesAt <= now ? "wird abgeschlossen …"
+                : waiting ? `wartet · beginnt in ${fmtDuration(order.startedAt - now)} · fertig in ${fmtDuration(order.finishesAt - now)}`
+                : order.count > 1 && ready < order.count - 1 ? `nächste in ${fmtDuration(trainingUnitAt(order, ready + 1) - now)} · alle in ${fmtDuration(order.finishesAt - now)}`
+                : `noch ${fmtDuration(order.finishesAt - now)}`}</div>
+              {!waiting && <Progress start={order.startedAt} end={order.finishesAt} now={now} />}
+            </div>
+            <Button
+              kind="danger"
+              disabled={cancel.busy || order.finishesAt <= now}
+              onClick={() => {
+                const def = balance.units[order.id] ?? balance.defenses[order.id];
+                const t = Date.now();
+                const later = orders.some((o) => o.startedAt > order.startedAt) ? " Die Aufträge dahinter rücken nach." : "";
+                if (order.startedAt > t) {
+                  // Noch nicht begonnen: volle Erstattung.
+                  if (confirm(`Wartenden Auftrag ${fmtNum(order.count)} × ${label(order.id)} streichen? Die Kosten werden voll erstattet.${later}`)) void cancel.run({ builtIn, startedAt: order.startedAt });
+                  return;
+                }
+                // Teillieferung: Gelieferte bleiben; erstattet wird der Rest anteilig nach der Restzeit seiner Spanne.
+                const got = trainingReadyBy(order, t);
+                const loss = cancelLoss(scale(def?.cost, order.count - got), trainingUnitAt(order, got), order.finishesAt, t);
+                const rest = got > 0 ? `der restlichen ${fmtNum(order.count - got)} × ${label(order.id)} (${fmtNum(got)} bleiben)` : `von ${fmtNum(order.count)} × ${label(order.id)}`;
+                if (confirm(cancelQuestion(`Ausbildung ${rest}`, loss) + later)) void cancel.run({ builtIn, startedAt: order.startedAt });
+              }}
+            >{waiting ? "Streichen" : "Abbrechen"}</Button>
           </div>
-          <Button
-            kind="danger"
-            disabled={cancel.busy || order.finishesAt <= now}
-            onClick={() => {
-              const def = balance.units[order.id] ?? balance.defenses[order.id];
-              // Teillieferung: Gelieferte bleiben; erstattet wird der Rest anteilig nach der Restzeit seiner Spanne.
-              const t = Date.now();
-              const got = trainingReadyBy(order, t);
-              const loss = cancelLoss(scale(def?.cost, order.count - got), trainingUnitAt(order, got), order.finishesAt, t);
-              const rest = got > 0 ? `der restlichen ${fmtNum(order.count - got)} × ${label(order.id)} (${fmtNum(got)} bleiben)` : `von ${fmtNum(order.count)} × ${label(order.id)}`;
-              if (confirm(cancelQuestion(`Ausbildung ${rest}`, loss))) void cancel.run({ builtIn });
-            }}
-          >Abbrechen</Button>
-        </div>
-      )}
+        );
+      })}
       <ErrorLine text={cancel.error} code={cancel.code} />
       {level < 1 ? (
         <>
@@ -91,10 +105,10 @@ export function TrainGroup({ builtIn, title, base, balance, now }: { builtIn: st
         <ul className="divide-y divide-navy-700">
           {builtIn === "anlagen"
             ? base.defenses.map((d) => (
-                <TrainRow key={d.id} id={d.id} have={d.count + plus(d.id)} away={0} base={base} balance={balance} busy={!!order} secondsEach={balance.defenses[d.id].seconds} cost={balance.defenses[d.id].cost} />
+                <TrainRow key={d.id} id={d.id} have={d.count + plus(d.id)} away={0} base={base} balance={balance} busy={full} secondsEach={balance.defenses[d.id].seconds} cost={balance.defenses[d.id].cost} />
               ))
             : base.units.filter((u) => u.builtIn === builtIn).map((u) => (
-                <TrainRow key={u.id} id={u.id} have={u.home + plus(u.id)} away={u.away} base={base} balance={balance} busy={!!order} secondsEach={u.secondsEach} cost={balance.units[u.id].cost} needLevel={(balance.units[u.id].requiresLevel ?? 1) > level ? balance.units[u.id].requiresLevel : undefined} />
+                <TrainRow key={u.id} id={u.id} have={u.home + plus(u.id)} away={u.away} base={base} balance={balance} busy={full} secondsEach={u.secondsEach} cost={balance.units[u.id].cost} needLevel={(balance.units[u.id].requiresLevel ?? 1) > level ? balance.units[u.id].requiresLevel : undefined} />
               ))}
         </ul>
       )}
@@ -125,7 +139,7 @@ function TrainRow(props: { id: string; have: number; away: number; base: BaseDat
   // Versorgungsmangel sperrt nur Einheiten; Anlagen lassen sich weiter bauen (Server: units.ts supply_shortage).
   const shortage = props.base.versorgungsmangel && !!props.balance.units[props.id];
   const why = props.busy
-    ? "Hier läuft schon ein Auftrag (oben) – neue Ausbildung erst nach Abschluss oder Abbruch."
+    ? "Die Ausbildungsschlange ist voll (oben) – neuer Auftrag erst, wenn einer fertig ist oder gestrichen wird."
     : shortage ? "Versorgungsmangel: keine Einheiten ausbilden (Anlagen gehen weiter)."
     : afford < 1 ? "Nicht genug Ressourcen für ein Stück."
     : n > afford ? `Nicht genug Ressourcen (höchstens ${fmtNum(afford)}).` : null;

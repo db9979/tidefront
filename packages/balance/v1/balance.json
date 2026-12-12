@@ -1,5 +1,5 @@
 {
-  "version": "v1.40",
+  "version": "v1.41",
   "resources": ["stahl", "treibstoff", "elektronik", "proviant"],
   "start": { "stahl": 2000, "treibstoff": 1000, "elektronik": 500, "proviant": 1000 },
   "baseTricklePerHour": { "stahl": 20, "treibstoff": 10, "elektronik": 5, "proviant": 15 },
@@ -11,6 +11,7 @@
     "levelCapAboveCommand": 3,
     "productionGrowth": 1.15,
     "queueSlots": 3,
+    "trainingQueueSlots": 3,
     "costShift": { "perLevel": 0.03, "max": 0.35, "to": { "elektronik": 0.65, "proviant": 0.35 } }
   },
   "buildings": {

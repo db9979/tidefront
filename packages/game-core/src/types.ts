@@ -163,6 +163,8 @@ export interface Balance {
     productionGrowth: number;
     /** Höchstzahl der Aufträge in der Bauschlange eines Stützpunkts. */
     queueSlots: number;
+    /** Höchstzahl der Ausbildungsaufträge je ausführendem Gebäude (Werft, Kaserne, Flugfeld, Anlagen …); fehlt: 1. */
+    trainingQueueSlots?: number;
     /** Stufenabhängige Kostenmischung (v1.29), siehe upgradeCost. */
     costShift?: CostShift;
   };

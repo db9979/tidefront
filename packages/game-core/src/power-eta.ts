@@ -14,12 +14,12 @@ export interface PoweredEta {
   nominal: number;
 }
 
-/** Ausbildung von `count` × `id` jetzt gestartet; null, wenn der Start scheitern würde (Ressourcen, Platz …). */
+/** Ausbildung von `count` × `id` jetzt in Auftrag gegeben (ggf. eingereiht); null, wenn der Start scheitern würde (Ressourcen, Platz …). */
 export function trainingEta(base: BaseState, id: string, count: number, nowMs: number, balance: Balance, mods?: Modifiers): PoweredEta | null {
   const r = startTraining(base, id, count, nowMs, balance, mods);
   if (!r.ok) return null;
   const def = balance.units[id];
-  const seconds = (r.order.finishesAt - nowMs) / 1000;
+  const seconds = (r.order.finishesAt - r.order.startedAt) / 1000; // eingereiht: Dauer ab eigenem Start
   const nominal = def ? trainingSecondsPerUnit(id, buildingLevel(base, def.builtIn ?? ""), balance, mods) * count : seconds;
   return { seconds, nominal };
 }

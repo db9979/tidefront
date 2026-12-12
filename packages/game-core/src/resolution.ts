@@ -9,6 +9,7 @@ import type {
   DefenderInput,
   ResourceMap,
   Result,
+  TrainingOrder,
 } from "./types.ts";
 import { addResources, bunkerProtection, buildingLevel, settle } from "./economy.ts";
 import { upgradeCost } from "./buildings.ts";
@@ -323,9 +324,11 @@ export function cancelUpgrade(
 }
 
 /**
- * Bricht den Ausbildungsauftrag eines Baugebäudes (oder des Platzes "anlagen") ab. Fällige Einheiten werden vorher
- * geliefert und bleiben (Teillieferung); erstattet wird nur der noch nicht gelieferte Rest, anteilig nach der Restzeit
- * seiner Spanne (letzte Lieferung bis finishesAt) – wie beim Ausbau. Codes: no_order, already_finished.
+ * Bricht einen Ausbildungsauftrag eines Baugebäudes (oder des Platzes "anlagen") ab: den mit Start `startedAt`, ohne
+ * Angabe den ersten (laufenden). Laufend: fällige Einheiten werden vorher geliefert und bleiben (Teillieferung);
+ * erstattet wird nur der noch nicht gelieferte Rest, anteilig nach der Restzeit seiner Spanne (letzte Lieferung bis
+ * finishesAt) – wie beim Ausbau. Eingereiht (noch nicht begonnen): volle Erstattung. Die späteren Aufträge desselben
+ * Gebäudes rücken nach (Start frühestens jetzt, Dauer unverändert). Codes: no_order, already_finished.
  */
 export function cancelTraining(
   base: BaseState,
@@ -333,15 +336,32 @@ export function cancelTraining(
   nowMs: number,
   balance: Balance,
   mods?: Modifiers,
+  startedAt?: number,
 ): Result<{ base: BaseState; refund: ResourceMap }> {
-  const order = base.trainingQueue.find((o) => o.builtIn === builtIn);
+  const pick = (q: TrainingOrder[]) =>
+    q.find((o) => o.builtIn === builtIn && (startedAt === undefined || o.startedAt === startedAt));
+  const order = pick(base.trainingQueue);
   if (order === undefined) return { ok: false, code: "no_order" };
   if (nowMs >= order.finishesAt) return { ok: false, code: "already_finished" };
   const next = settle(deliverTraining(base, nowMs, balance, mods).base, nowMs, balance, mods);
-  const rest = next.trainingQueue.find((o) => o.builtIn === builtIn) ?? order;
+  const rest = pick(next.trainingQueue) ?? order;
   const cost = trainingCost(rest.id, trainingLeft(rest), balance);
-  const refund = scaled(cost, refundShare(trainingUnitAt(rest, trainingDone(rest)), rest.finishesAt, nowMs));
-  next.trainingQueue = next.trainingQueue.filter((o) => o.builtIn !== builtIn);
+  const share = rest.startedAt > nowMs ? 1 : refundShare(trainingUnitAt(rest, trainingDone(rest)), rest.finishesAt, nowMs);
+  const refund = scaled(cost, share);
+  // Nachrücken: Aufträge des Gebäudes in Reihenfolge, die nach dem abgebrochenen beginnen schließen lückenlos an.
+  let prevEnd: number | null = null;
+  next.trainingQueue = next.trainingQueue
+    .filter((o) => o !== rest)
+    .map((o) => {
+      if (o.builtIn !== builtIn) return o;
+      let moved = o;
+      if (o.startedAt > rest.startedAt) {
+        const begin = Math.max(nowMs, prevEnd ?? nowMs);
+        moved = { ...o, startedAt: begin, finishesAt: begin + (o.finishesAt - o.startedAt) };
+      }
+      prevEnd = moved.finishesAt;
+      return moved;
+    });
   next.resources = addResources(next.resources, refund);
   return { ok: true, base: next, refund };
 }

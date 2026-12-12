@@ -120,7 +120,12 @@ export function deliverTraining(
   return { base: next, delivered, completed };
 }
 
-/** Auftrag eindeutig je Hafen: höchstens einer je ausführendem Gebäude. */
+/** Plätze der Ausbildungsschlange je ausführendem Gebäude (balance.building.trainingQueueSlots, Vorgabe 1). */
+export function trainingQueueSlots(balance: Balance): number {
+  return Math.max(1, balance.building.trainingQueueSlots ?? 1);
+}
+
+/** Auftrag eindeutig je Hafen: je Gebäude laufen die Aufträge nacheinander, ihr Start unterscheidet sie. */
 function orderKey(o: TrainingOrder): string {
   return `${o.builtIn}|${o.id}|${o.startedAt}`;
 }
@@ -164,9 +169,10 @@ export function aircraftSlotsUsed(base: BaseState, balance: Balance): number {
 }
 
 /**
- * Startet die Ausbildung von Einheiten oder den Bau von Verteidigungsanlagen.
- * Codes: unknown_unit, bad_count, building_required, building_level (Stufe unter requiresLevel), supply_shortage, queue_busy,
- * no_aircraft_slots, harbor_level (Kolonieschiff: Hafenkommandantur unter expansion.harborLevelForShip), insufficient_resources.
+ * Startet die Ausbildung von Einheiten oder den Bau von Verteidigungsanlagen. Laufen im Gebäude schon Aufträge, reiht sich
+ * der neue dahinter ein (Start beim Ende des letzten); bezahlt wird beim Einreihen.
+ * Codes: unknown_unit, bad_count, building_required, building_level (Stufe unter requiresLevel), supply_shortage, queue_busy
+ * (Schlange des Gebäudes voll), no_aircraft_slots, harbor_level (Kolonieschiff: Hafenkommandantur unter expansion.harborLevelForShip), insufficient_resources.
  */
 export function startTraining(
   base: BaseState,
@@ -197,7 +203,10 @@ export function startTraining(
   } else {
     secondsEach = defenseSecondsEach(id, balance, mods);
   }
-  if (base.trainingQueue.some((o) => o.builtIn === builtIn)) return { ok: false, code: "queue_busy" };
+  // Ausbildungsschlange (v1.41): bis zu trainingQueueSlots Aufträge je Gebäude, nacheinander abgearbeitet.
+  const same = base.trainingQueue.filter((o) => o.builtIn === builtIn && o.finishesAt > nowMs); // fertige zählen nicht
+  if (same.length >= trainingQueueSlots(balance)) return { ok: false, code: "queue_busy" };
+  const startAt = same.reduce((m, o) => Math.max(m, o.finishesAt), nowMs);
   if (isUnit && balance.units[id].branch === "luft") {
     if (aircraftSlotsUsed(base, balance) + count > aircraftSlots(base, balance)) {
       return { ok: false, code: "no_aircraft_slots" };
@@ -219,14 +228,14 @@ export function startTraining(
     id,
     count,
     builtIn,
-    startedAt: nowMs,
-    finishesAt: nowMs + workMs,
+    startedAt: startAt,
+    finishesAt: startAt + workMs,
   };
   // Strom (v1.6): Werft, Kaserne und Flugfeld sind Verbraucher im Rang 3. Die Fertigstellung wird beim Start
   // mit der Stromprognose (Wetter deterministisch) bestimmt und bleibt danach fest.
   if (isUnit && (balance.buildings[builtIn]?.powerPerLevel ?? 0) > 0) {
     const probe = { ...next, trainingQueue: [...next.trainingQueue, { ...order, finishesAt: Infinity }] };
-    order.finishesAt = poweredFinishMs(probe, nowMs, workMs, "training", balance, mods);
+    order.finishesAt = poweredFinishMs(probe, startAt, workMs, "training", balance, mods);
   }
   next.trainingQueue = [...next.trainingQueue, order];
   return { ok: true, base: next, order: { ...order } };

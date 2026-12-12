@@ -69,12 +69,13 @@ test("startTraining zieht Kosten ab; Bauzeit skaliert mit Anzahl und Stufe", () 
   assert.equal(base.resources.stahl, 1e7);
 });
 
-test("ein Auftrag je Gebäude, verschiedene Gebäude parallel", () => {
-  const base = makeBase(balance, { resources: rich, buildings: { werft: 1, kaserne: 1 } });
-  const a = startTraining(base, "korvette", 1, T0, balance);
+test("ohne Ausbildungsschlange ein Auftrag je Gebäude, verschiedene Gebäude parallel", () => {
+  const one = { ...balance, building: { ...balance.building, trainingQueueSlots: undefined } };
+  const base = makeBase(one, { resources: rich, buildings: { werft: 1, kaserne: 1 } });
+  const a = startTraining(base, "korvette", 1, T0, one);
   assert.ok(a.ok);
-  assert.deepEqual(startTraining(a.base, "zerstoerer", 1, T0, balance), { ok: false, code: "queue_busy" });
-  const b = startTraining(a.base, "schuetzen", 5, T0, balance);
+  assert.deepEqual(startTraining(a.base, "zerstoerer", 1, T0, one), { ok: false, code: "queue_busy" });
+  const b = startTraining(a.base, "schuetzen", 5, T0, one);
   assert.ok(b.ok);
   assert.equal(b.base.trainingQueue.length, 2);
 });
@@ -133,7 +134,9 @@ test("Verteidigungsanlagen: ohne Gebäude, eigener Bauplatz", () => {
   assert.equal(res.order.kind, "defense");
   assert.equal(res.order.finishesAt, T0 + 2 * 240 * 1000);
   assert.equal(res.base.resources.elektronik, 1e7 - 300);
-  assert.deepEqual(startTraining(res.base, "bunkerlinie", 1, T0, balance), { ok: false, code: "queue_busy" });
+  const queued = startTraining(res.base, "bunkerlinie", 1, T0, balance); // Ausbildungsschlange: wartet dahinter
+  assert.ok(queued.ok);
+  assert.equal(queued.order.startedAt, res.order.finishesAt);
   const done = completeTraining(res.base, T0 + 480000, balance);
   assert.ok(done.ok);
   assert.equal(done.base.defenses.flakstellung, 2);

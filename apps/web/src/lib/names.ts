@@ -141,7 +141,7 @@ const ERRORS: Record<string, string> = {
   not_outbound: "Der Verband ist schon auf der Rückfahrt.",
   already_recalled: "Der Verband wurde schon zurückgerufen.",
   already_arrived: "Der Verband ist schon am Ziel angekommen.",
-  queue_busy: "Dieses Gebäude bildet schon aus.",
+  queue_busy: "Die Ausbildungsschlange dieses Gebäudes ist voll.",
   max_level: "Höchststufe erreicht.",
   command_cap: "Erst die Kommandozentrale ausbauen.",
   building_required: "Dafür fehlt das passende Gebäude.",

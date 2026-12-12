@@ -166,8 +166,8 @@ export const appRouter = t.router({
       .input(z.object({ key, id: z.string().max(40), count: z.number().int().min(1).max(10000), ...baseRef }))
       .mutation(({ ctx, input }) => train(ctx.engine, ctx.player.id, input.key, input.id, input.count, input.baseId)),
     cancelTraining: authed
-      .input(z.object({ key, builtIn: z.string().max(40), ...baseRef }))
-      .mutation(({ ctx, input }) => cancelTrain(ctx.engine, ctx.player.id, input.key, input.builtIn, input.baseId)),
+      .input(z.object({ key, builtIn: z.string().max(40), startedAt: z.number().int().min(0).optional(), ...baseRef }))
+      .mutation(({ ctx, input }) => cancelTrain(ctx.engine, ctx.player.id, input.key, input.builtIn, input.baseId, input.startedAt)),
     nightShield: authed
       .input(z.object({ key, startHour: z.number().int().min(0).max(23).nullable(), tzOffsetMinutes: z.number().int().min(-840).max(840), timeZone: tzName, ...baseRef }))
       .mutation(({ ctx, input }) => setNightShield(ctx.engine, ctx.player.id, input.key, input.startHour, input.tzOffsetMinutes, input.baseId, input.timeZone ?? null)),
